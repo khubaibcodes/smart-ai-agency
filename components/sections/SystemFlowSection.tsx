@@ -72,7 +72,7 @@ export default function SystemFlowSection() {
                         },
                       }
                 }
-                style={reduced ? undefined : { opacity: 0, scale: 0.94 }}
+                initial={reduced ? false : { opacity: 0, scale: 0.94 }}
                 className="relative mx-auto w-full max-w-sm"
               >
                 <div className="conic-ring rounded-2xl p-px">
@@ -183,7 +183,7 @@ function FlowColumn({
                     },
                   }
             }
-            style={reduced ? undefined : { opacity: 0, y: 12 }}
+            initial={reduced ? false : { opacity: 0, y: 12 }}
             className="panel flex items-center gap-2.5 px-3 py-3"
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-brand-primary/20 bg-brand-primary/[0.08] text-brand-primary">
@@ -221,7 +221,7 @@ function FlowConnector({
                 },
               }
         }
-        style={reduced ? undefined : { opacity: 0, scaleX: 0.4 }}
+        initial={reduced ? false : { opacity: 0, scaleX: 0.4 }}
       />
       <ArrowRight className="size-4 text-brand-primary/80" />
     </div>
