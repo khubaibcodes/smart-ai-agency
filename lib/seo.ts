@@ -27,7 +27,7 @@ const OG_IMAGE = {
 export const rootMetadata: Metadata = {
   metadataBase: new URL(AGENCY.domain),
   title: {
-    default: `${siteName} | Intelligent AI Automation`,
+    default: `${siteName} | AI Solutions for Every Business`,
     template: `%s | ${siteName}`,
   },
   description: defaultDescription,
@@ -53,13 +53,13 @@ export const rootMetadata: Metadata = {
     locale: "en_US",
     url: AGENCY.domain,
     siteName,
-    title: `${siteName} | Intelligent AI Automation`,
+    title: `${siteName} | AI Solutions for Every Business`,
     description: defaultDescription,
     images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteName} | Intelligent AI Automation`,
+    title: `${siteName} | AI Solutions for Every Business`,
     description: defaultDescription,
     images: [OG_IMAGE.url],
   },

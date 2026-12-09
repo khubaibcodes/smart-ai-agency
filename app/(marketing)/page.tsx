@@ -1,8 +1,9 @@
 import { createPageMetadata } from "@/lib/seo";
 import HeroSection from "@/components/sections/HeroSection";
 import TechBar from "@/components/sections/TechBar";
-import BookingWebsites from "@/components/sections/BookingWebsites";
+import SystemFlowSection from "@/components/sections/SystemFlowSection";
 import BentoServices from "@/components/sections/BentoServices";
+import BookingWebsites from "@/components/sections/BookingWebsites";
 import IndustriesSection from "@/components/sections/IndustriesSection";
 import ExamplesSection from "@/components/sections/ExamplesSection";
 import WorkflowGraph from "@/components/sections/WorkflowGraph";
@@ -11,29 +12,26 @@ import ResourcesSection from "@/components/sections/ResourcesSection";
 import CTASection from "@/components/sections/CTASection";
 
 export const metadata = createPageMetadata({
-  title: "Smart AI Solutions | Intelligent AI Automation",
+  title: "Smart AI Solutions | AI Solutions for Every Business",
   description:
-    "AI agents that answer your calls, reply to WhatsApp and email, and clear repetitive admin around the clock. Voice, messaging, document and workflow automation for growing businesses.",
+    "AI solutions for every business — voice agents, WhatsApp, email, websites, documents, and workflow automation that answer, book, and clear admin around the clock.",
   path: "/",
 });
 
 /**
- * Section order alternates texture deliberately: atmospheric hero, dense
- * marquee, open bento, then the pipeline band. Previously six card grids ran
- * back to back and the page read as one long template.
+ * Story arc: promise → tech proof → how the system flows → full catalogue →
+ * websites deep-dive → industries → pipeline → examples → Claude → CTA.
  */
 export default function HomePage() {
   return (
     <>
       <HeroSection />
       <TechBar />
-      <BookingWebsites />
+      <SystemFlowSection />
       <BentoServices />
+      <BookingWebsites />
       <IndustriesSection />
       <WorkflowGraph />
-      {/* ExamplesSection replaces StoriesSection: the three client stories had
-          no client sign-off, so until a verified story exists this shows
-          clearly-labelled illustrative scenarios instead. */}
       <ExamplesSection />
       <ClaudeSection />
       <CTASection />

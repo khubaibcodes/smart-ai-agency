@@ -6,7 +6,7 @@ import { SERVICES } from "./services";
 export const AGENCY = {
   name: "Smart AI Solutions",
   shortName: "Smart AI",
-  tagline: "Intelligent AI Automation",
+  tagline: "AI Solutions for Every Business",
   domain: "https://genzai.agency",
   email: "smrtaisolutions@gmail.com",
   /** Display format. */

@@ -225,6 +225,15 @@
     }
   }
 
+  /*
+   * Below-fold sections skip layout/paint work until near the viewport.
+   * Safe for static marketing blocks; do not put on the hero.
+   */
+  .section-cv {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+  }
+
   .glass-card {
     @apply rounded-xl border border-[var(--border)] bg-brand-card/80 backdrop-blur-sm;
   }
@@ -511,6 +520,18 @@
   .flow-dash {
     stroke-dasharray: 4 8;
     animation: dash-flow 1.4s linear infinite;
+  }
+
+  .flow-packet {
+    transform-origin: center;
+    will-change: opacity, transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow-dash,
+    .flow-packet {
+      animation: none !important;
+    }
   }
 
   .scrollbar-hide {

@@ -11,11 +11,12 @@ export default function CTASection() {
     >
       <div className="container-site text-center">
         <h2 className="text-3xl font-bold tracking-[-0.02em] md:text-[2.6rem]">
-          What would you stop doing tomorrow?
+          Ready for AI that actually helps?
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-          Tell us the job that eats your week. We&apos;ll say honestly whether AI can take it
-          off you — and what that would cost. Book a {AGENCY.discoveryCall}, no commitment.
+          Tell us what&apos;s eating your week — calls, messages, bookings, or admin. We&apos;ll
+          map a simple plan and say honestly what AI can take off you. Book a{" "}
+          {AGENCY.discoveryCall}.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Magnetic className="w-full sm:w-auto">

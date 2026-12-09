@@ -117,8 +117,8 @@ All content is static TypeScript — no CMS.
 | Module | Key exports | Used by |
 |--------|-------------|---------|
 | `agency.ts` | `AGENCY`, `NAV_LINKS`, `HERO_STATS`, `TECH_STACK`, `FOOTER_*` | Layout, Footer, Contact, Hero |
-| `content.ts` | `HOME_HERO`, `CLAUDE_SECTION`, `CLAUDE_OFFERINGS`, `HOME_SERVICE_HIGHLIGHTS`, `TESTIMONIALS`, `FAQ_ITEMS` | Home, About, Contact |
-| `services.ts` | `SERVICES` | Services page, footer links, home highlights |
+| `content.ts` | `HOME_HERO`, `SYSTEM_FLOW`, `SOLUTION_CATALOG`, `POSITIONING`, `HOME_SERVICE_HIGHLIGHTS`, `CLAUDE_*`, `FAQ_ITEMS` | Home, About, Contact |
+| `services.ts` | `SERVICES` (incl. `short` blurbs) | Services page, footer links, home highlights |
 | `demo.ts` | `AGENT_TRACES`, `BOOKING_TRACE`, `WORKFLOW_NODES`, `WORKFLOW_EDGES` | AgentConsole, WorkflowGraph |
 | `booking.ts` | `BOOKING_SECTION`, `ADOPTION_STATS`, `BOOKING_STATS`, `BOOKING_STEPS`, `BOOKING_COMPARISON` | BookingWebsites |
 | `industries.ts` | `INDUSTRIES`, `INDUSTRIES_SECTION` | IndustriesSection |
@@ -129,7 +129,10 @@ All content is static TypeScript — no CMS.
 
 **Derived data (DRY):**
 - `FOOTER_SERVICE_LINKS` — built from `SERVICES`
-- `HOME_SERVICE_HIGHLIGHTS` — built from a `SERVICES` subset (keep at six; the bento grid sizes tiles by position)
+- `HOME_SERVICE_HIGHLIGHTS` — built from a `SERVICES` subset (keep at seven; bento spans match)
+- `SOLUTION_CATALOG` — all `SERVICES` as chip links under the home bento
+
+**Homepage story arc:** Hero → TechBar → SystemFlow (channels → AI → tools) → BentoServices + catalogue → BookingWebsites → Industries → WorkflowGraph → Examples → Claude → CTA → Resources.
 
 ---
 

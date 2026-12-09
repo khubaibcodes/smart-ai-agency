@@ -47,7 +47,7 @@ export default function WorkflowGraph() {
   const assembled = WORKFLOW_NODES.length * NODE_STEP + EDGE_DRAW;
 
   return (
-    <section className="noise-overlay relative overflow-hidden border-y border-border bg-brand-bg-2 section-padding">
+    <section className="section-cv noise-overlay relative overflow-hidden border-y border-border bg-brand-bg-2 section-padding">
       <div
         className="pointer-events-none absolute inset-0 hero-grid opacity-[0.35]"
         aria-hidden="true"
@@ -66,7 +66,7 @@ export default function WorkflowGraph() {
               One pipeline behind <span className="gradient-text">every agent</span>
             </>
           }
-          subtitle="Retrieve, reason, act, verify. The same architecture whether it answers a document question, takes a phone call, or moves a record between systems."
+          subtitle="A clear path every time: take the request in, look things up, decide, act, then check the result. Same idea for a phone call, a WhatsApp booking, or a document question."
         />
 
         {/* ---------- graph (lg and up) ---------- */}
