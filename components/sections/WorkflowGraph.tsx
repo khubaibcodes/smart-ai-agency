@@ -98,13 +98,14 @@ export default function WorkflowGraph() {
                       stroke="rgba(232,228,220,0.10)"
                       strokeWidth={1.5}
                       vectorEffect="non-scaling-stroke"
+                      initial={reduced ? false : { pathLength: 0, opacity: 0 }}
                       variants={
                         reduced
                           ? undefined
                           : {
                               visible: {
-                                pathLength: [0, 1],
-                                opacity: [0, 1],
+                                pathLength: 1,
+                                opacity: 1,
                                 transition: {
                                   duration: EDGE_DRAW,
                                   delay: drawDelay,
@@ -113,7 +114,6 @@ export default function WorkflowGraph() {
                               },
                             }
                       }
-                      style={reduced ? undefined : { pathLength: 0, opacity: 0 }}
                     />
                     {/* travelling packet — only flows once the rail exists */}
                     <motion.path
@@ -123,17 +123,17 @@ export default function WorkflowGraph() {
                       strokeWidth={1.5}
                       vectorEffect="non-scaling-stroke"
                       className="flow-dash"
+                      initial={reduced ? false : { opacity: 0 }}
                       variants={
                         reduced
                           ? undefined
                           : {
                               visible: {
-                                opacity: [0, 1],
+                                opacity: 1,
                                 transition: { duration: 0.4, delay: assembled },
                               },
                             }
                       }
-                      style={reduced ? undefined : { opacity: 0 }}
                     />
                   </g>
                 );
@@ -147,19 +147,19 @@ export default function WorkflowGraph() {
                 style={{ left: `${node.x}%`, top: `${node.y}%` }}
               >
                 <motion.div
+                  initial={reduced ? false : { opacity: 0, scale: 0.85, y: 10 }}
                   variants={
                     reduced
                       ? undefined
                       : {
                           visible: {
-                            opacity: [0, 1],
-                            scale: [0.85, 1],
-                            y: [10, 0],
+                            opacity: 1,
+                            scale: 1,
+                            y: 0,
                             transition: { ...SPRING_ENTRANCE, delay: index * NODE_STEP },
                           },
                         }
                   }
-                  style={reduced ? undefined : { opacity: 0 }}
                   className="panel panel-elevated flex w-40 flex-col items-center gap-2 px-3 py-4 text-center"
                 >
                   <div className="flex size-9 items-center justify-center rounded-lg border border-brand-primary/20 bg-brand-primary/[0.08] text-brand-primary">
