@@ -7,7 +7,7 @@ import { SERVICES } from "./services";
 export const AGENCY = {
   name: "Smart AI Solutions",
   shortName: "Smart AI",
-  tagline: "Intelligent AI Automation",
+  tagline: "AI Solutions for Every Business",
   /**
    * Resolved from `NEXT_PUBLIC_SITE_URL` at build time — see lib/site-url.ts.
    * Never hardcode a domain here: this single value feeds canonicals, OG tags,

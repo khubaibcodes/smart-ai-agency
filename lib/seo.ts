@@ -7,7 +7,7 @@ const siteName = AGENCY.name;
 
 /** The brand's primary search line. Also the homepage `<title>`. */
 export const DEFAULT_TITLE =
-  "Smart AI Solutions | AI Voice Agents & Automation for Growing Businesses";
+  "Smart AI Solutions | AI Solutions for Every Business";
 
 const defaultDescription =
   "AI agents that answer your calls, reply to WhatsApp and email, and clear repetitive admin around the clock — plus instant answers from your own documents.";

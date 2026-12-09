@@ -4,6 +4,7 @@ import type {
   MissionValue,
   ResourceCard,
   ServiceHighlight,
+  SystemFlowNode,
   TeamMember,
   FaqItem,
 } from "@/lib/types";
@@ -41,26 +42,32 @@ export const HOME_SERVICE_HIGHLIGHTS: ServiceHighlight[] = HOME_SERVICE_IDS.map(
     id: service.id,
     icon: service.icon as IconName,
     title: service.title,
-    description: service.paragraphs[0],
+    description: service.short,
     href: HOME_SERVICE_HREF_OVERRIDES[service.id] ?? `/services#${service.id}`,
   };
 });
 
+/** Full catalogue chip strip — proves breadth without another card wall. */
+export const SOLUTION_CATALOG = SERVICES.map((service) => ({
+  id: service.id,
+  label: service.title,
+  href: `/services#${service.id}`,
+}));
+
 /**
  * Homepage hero copy.
  *
- * Written for a business owner scanning for ten seconds, not an engineer. The
- * headline names three concrete outcomes; mechanism ("RAG", "vector search")
- * is deliberately absent and appears later as supporting proof.
+ * Written for a business owner scanning for ten seconds, not an engineer.
+ * Lead with who it's for (every business), then the concrete outcomes.
  */
 export const HOME_HERO = {
-  eyebrow: "AI Automation Agency · Available worldwide",
-  /** Each line animates in separately. Last line renders in the violet gradient. */
-  headline: ["Answer every call.", "Reply to every message.", "Never miss a booking."],
+  eyebrow: "AI Solutions for Every Business · Worldwide",
+  /** Each line animates in separately. Last line renders in the amber gradient. */
+  headline: ["AI that answers,", "books,", "and runs the busywork."],
   subtitle:
-    "One AI system running the front line of your business — the phone, the inbox, the calendar. It works nights, weekends and lunch breaks, and it never calls in sick.",
+    "Voice, WhatsApp, email, websites, documents, and workflows — one simple AI system for clinics, trades, salons, offices, and everyone in between.",
   primaryCta: { label: "Book a Free Call", href: "/contact" },
-  secondaryCta: { label: "Meet Your Voice Agent", href: "/voice-agents" },
+  secondaryCta: { label: "See All Solutions", href: "/#services" },
 } as const;
 
 /**
@@ -73,17 +80,50 @@ export const POSITIONING = {
     "We build AI systems that run the parts of your business that used to need a person answering the phone, replying to messages, and booking the calendar.",
   /** Reframes the service list as one hire with several duties. */
   framing: {
-    title: "One system. Not six tools.",
-    body: "Most agencies sell you a chatbot, then a booking widget, then an email tool, and leave you to make them talk to each other. We build one agent that does all of it and shares one calendar, one customer record and one conversation history — because your customer doesn't care which channel they used.",
+    title: "Many solutions. One clear system.",
+    body: "You don't need six separate tools fighting each other. We connect the channels your customers already use to the calendar, CRM, and documents you already trust — so work moves without you chasing it.",
     jobs: [
       "Answers the phone",
       "Replies on WhatsApp & SMS",
       "Clears the inbox",
       "Books the calendar",
       "Finds the document",
-      "Chases the follow-up",
+      "Automates the follow-up",
     ],
   },
+} as const;
+
+/**
+ * Visual system map: channels → AI → your tools.
+ * Keeps the homepage story readable for non-technical buyers.
+ */
+export const SYSTEM_FLOW = {
+  badge: "Simple System",
+  titleLead: "See how work",
+  titleAccent: "flows",
+  subtitle:
+    "Customers reach you on the channels they already use. Our AI understands the request, takes the next step, and updates your tools — or hands off to your team.",
+  channels: [
+    { id: "phone", label: "Phone", icon: "mic" },
+    { id: "whatsapp", label: "WhatsApp", icon: "message-circle" },
+    { id: "email", label: "Email", icon: "mail" },
+    { id: "web", label: "Website", icon: "globe" },
+  ] as const satisfies readonly SystemFlowNode[],
+  core: {
+    label: "Smart AI",
+    sublabel: "Understand · Act · Escalate",
+  },
+  systems: [
+    { id: "calendar", label: "Calendar", icon: "workflow" },
+    { id: "crm", label: "CRM", icon: "handshake" },
+    { id: "docs", label: "Documents", icon: "file-text" },
+    { id: "team", label: "Your team", icon: "bot" },
+  ] as const satisfies readonly SystemFlowNode[],
+  steps: [
+    { title: "Listen", body: "Call, message, form, or email comes in." },
+    { title: "Decide", body: "AI reads intent and checks your live data." },
+    { title: "Do", body: "Books, replies, updates records, or alerts you." },
+  ],
 } as const;
 
 /**

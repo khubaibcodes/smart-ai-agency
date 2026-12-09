@@ -9,13 +9,13 @@ import type { Industry } from "@/lib/types";
  */
 
 export const INDUSTRIES_SECTION = {
-  badge: "Who We Work With",
-  titleLead: "It's the same job in",
-  titleAccent: "every industry",
+  badge: "Built for Every Business",
+  titleLead: "Same AI system.",
+  titleAccent: "Your industry.",
   subtitle:
-    "Somebody has to answer the phone, reply to the message, and write the booking down. That job looks identical whether you fix cars or fill teeth — which is why one system handles all of it.",
+    "Clinics, trades, salons, agencies, shops — if people call, message, or book with you, the system fits. We start with the channel costing you the most.",
   closing:
-    "Your industry not listed? If your business takes calls, messages or bookings, it's a fit. The work is the same underneath.",
+    "Don't see your industry? If you take calls, messages, or bookings, you're already a fit.",
 } as const;
 
 export const INDUSTRIES: Industry[] = [

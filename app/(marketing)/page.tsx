@@ -4,10 +4,11 @@ import { ArrowRight } from "lucide-react";
 import HeroSection from "@/components/sections/HeroSection";
 import TechBar from "@/components/sections/TechBar";
 import VoiceDemo from "@/components/sections/VoiceDemo";
+import SystemFlowSection from "@/components/sections/SystemFlowSection";
 import SectionHeader from "@/components/ui/section-header";
 import { Button } from "@/components/ui/button";
-import BookingWebsites from "@/components/sections/BookingWebsites";
 import BentoServices from "@/components/sections/BentoServices";
+import BookingWebsites from "@/components/sections/BookingWebsites";
 import IndustriesSection from "@/components/sections/IndustriesSection";
 import ExamplesSection from "@/components/sections/ExamplesSection";
 import WorkflowGraph from "@/components/sections/WorkflowGraph";
@@ -19,14 +20,13 @@ import CTASection from "@/components/sections/CTASection";
 export const metadata = createPageMetadata({
   title: DEFAULT_TITLE,
   description:
-    "AI agents that answer your calls, reply to WhatsApp and email, and clear repetitive admin around the clock. Voice, messaging, document and workflow automation for growing businesses.",
+    "AI solutions for every business — voice agents, WhatsApp, email, websites, documents, and workflow automation that answer, book, and clear admin around the clock.",
   path: "/",
 });
 
 /**
- * Section order alternates texture deliberately: atmospheric hero, dense
- * marquee, open bento, then the pipeline band. Previously six card grids ran
- * back to back and the page read as one long template.
+ * Story arc: promise → tech → live voice demo → system map → catalogue →
+ * websites → industries → pipeline → examples → Claude → FAQ → CTA.
  */
 export default function HomePage() {
   return (
@@ -60,22 +60,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      <BookingWebsites />
+      <SystemFlowSection />
       <BentoServices />
+      <BookingWebsites />
       <IndustriesSection />
       <WorkflowGraph />
-      {/* ExamplesSection replaces StoriesSection: the three client stories had
-          no client sign-off, so until a verified story exists this shows
-          clearly-labelled illustrative scenarios instead. */}
       <ExamplesSection />
       <ClaudeSection />
       {/* The FAQ carries this page's FAQPage markup — the questions an answer
           engine is most likely to quote, on the URL most likely to be cited.
           /contact shows the same questions for visitors but leaves the schema
           to this page so the two don't compete for the same query. */}
-      <FaqSection
-        subtitle="The questions we get asked before every project starts."
-      />
+      <FaqSection subtitle="The questions we get asked before every project starts." />
       <CTASection />
       <ResourcesSection />
     </>

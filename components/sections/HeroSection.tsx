@@ -1,16 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { HERO_STATS, HOME_HERO } from "@/lib/constants";
 import AnimatedStat from "@/components/ui/animated-stat";
 import KineticText from "@/components/ui/kinetic-text";
-import ShaderField from "@/components/ui/shader-field";
 import { Magnetic } from "@/components/ui/motion-primitives";
 import AgentConsole from "@/components/sections/AgentConsole";
 import { Button } from "@/components/ui/button";
+
+/** WebGL atmosphere loads after paint — keeps first paint light on mobile. */
+const ShaderField = dynamic(() => import("@/components/ui/shader-field"), {
+  ssr: false,
+  loading: () => null,
+});
 
 const fadeUp = {
   hidden: { opacity: 0, y: 18 },

@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
  */
 export default function IndustriesSection() {
   return (
-    <section id="industries" className="scroll-mt-[var(--navbar-h)] section-padding">
+    <section id="industries" className="section-cv scroll-mt-[var(--navbar-h)] section-padding">
       <div className="container-site">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div className="lg:sticky lg:top-[calc(var(--navbar-h)+3rem)] lg:self-start">

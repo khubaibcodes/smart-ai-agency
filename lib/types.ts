@@ -74,10 +74,19 @@ export interface ServiceDetail {
   badge: string;
   icon: IconName;
   title: string;
+  /** One-line home/catalog blurb — keep under ~12 words. */
+  short: string;
   paragraphs: string[];
   features: string[];
   cta: string;
   reverse?: boolean;
+}
+
+/** One column in the homepage system / data-flow diagram. */
+export interface SystemFlowNode {
+  id: string;
+  label: string;
+  icon: IconName;
 }
 
 export interface LegalSection {
