@@ -1,7 +1,6 @@
 import { createPageMetadata, DEFAULT_TITLE } from "@/lib/seo";
 import HomeShortHero from "@/components/sections/HomeShortHero";
 import TalkToSara from "@/components/sections/TalkToSara";
-import HomeProductShowcase from "@/components/sections/HomeProductShowcase";
 import HomeBenefits from "@/components/sections/HomeBenefits";
 import HomeWhoFor from "@/components/sections/HomeWhoFor";
 import HomeClose from "@/components/sections/HomeClose";
@@ -14,14 +13,14 @@ export const metadata = createPageMetadata({
 });
 
 /**
- * Clean short homepage: hero → Talk to Sara → product visuals → benefits → who it’s for → CTA.
+ * Clean short homepage: hero → Talk to Sara (audio) → 3 benefits → who it’s for → CTA.
+ * Long-form content lives on /services, /about, /contact.
  */
 export default function HomePage() {
   return (
     <>
       <HomeShortHero />
       <TalkToSara />
-      <HomeProductShowcase />
       <HomeBenefits />
       <HomeWhoFor />
       <HomeClose />
