@@ -113,7 +113,11 @@ export default function TalkToSara({ className }: { className?: string }) {
         </div>
 
         <div className="relative mx-auto mt-10 max-w-lg">
-          <div className="panel depth-card overflow-hidden">
+          <div
+            className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-brand-primary/[0.07] blur-2xl"
+            aria-hidden="true"
+          />
+          <div className="panel depth-card relative overflow-hidden ring-1 ring-brand-primary/10">
             {/* Call header */}
             <div className="flex items-center gap-3 border-b border-[var(--hairline)] px-5 py-4">
               <span
