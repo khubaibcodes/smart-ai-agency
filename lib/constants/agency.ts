@@ -119,10 +119,11 @@ export const SERVICE_OPTIONS = [
   { value: "other", label: "Not Sure / Other" },
 ] as const;
 
+/** All packages stay under $1,000 — clear starter → pro bands. */
 export const BUDGET_OPTIONS = [
-  { value: "under-1k", label: "Under $1,000" },
-  { value: "500-5k", label: "$500 – $5,000" },
-  { value: "5-15k", label: "$5,000 – $15,000" },
-  { value: "15k-plus", label: "$15,000+" },
+  { value: "under-250", label: "Starter — Under $250" },
+  { value: "250-500", label: "Setup — $250 – $500" },
+  { value: "500-750", label: "Growth — $500 – $750" },
+  { value: "750-1000", label: "Pro — $750 – $1,000" },
   { value: "unsure", label: "Not sure yet" },
 ] as const;

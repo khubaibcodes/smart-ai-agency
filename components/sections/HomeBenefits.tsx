@@ -7,16 +7,28 @@ export default function HomeBenefits() {
   return (
     <section className="py-16 md:py-20">
       <div className="container-site">
-        <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-3">
+        <p className="text-center mono-label">Why businesses switch</p>
+        <h2 className="mx-auto mt-3 max-w-lg text-center text-2xl font-bold tracking-[-0.03em] md:text-3xl">
+          Three things Sara does every night
+        </h2>
+        <div className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-3">
           {HOME_SHORT.benefits.map((item, index) => {
             const Icon = ICONS[index] ?? CheckCircle2;
             return (
-              <article key={item.title} className="panel depth-card p-6 text-center sm:text-left">
-                <span className="mx-auto flex size-10 items-center justify-center rounded-xl border border-brand-primary/25 bg-brand-primary/[0.08] text-brand-primary sm:mx-0">
+              <article
+                key={item.title}
+                className="panel depth-card group relative overflow-hidden p-6 text-center transition-colors hover:border-brand-primary/30 sm:text-left"
+              >
+                <div
+                  className="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-brand-primary/[0.06] blur-2xl transition-opacity group-hover:opacity-100"
+                  aria-hidden="true"
+                />
+                <span className="relative mx-auto flex size-11 items-center justify-center rounded-2xl border border-brand-primary/25 bg-brand-primary/[0.1] text-brand-primary sm:mx-0">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-lg font-semibold tracking-tight">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+                <p className="relative mt-4 mono-label">0{index + 1}</p>
+                <h3 className="relative mt-2 text-lg font-semibold tracking-tight">{item.title}</h3>
+                <p className="relative mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
               </article>
             );
           })}
