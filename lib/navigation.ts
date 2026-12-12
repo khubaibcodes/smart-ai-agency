@@ -1,10 +1,22 @@
 import type { HomeScrollSection } from "@/lib/constants/agency";
 
-const ROUTE_TO_HOME_SECTION: Partial<Record<string, HomeScrollSection>> = {
-  "/": "home",
-  "/services": "services",
-  "/contact": "contact",
-};
+function sectionFromHref(href: string): HomeScrollSection | null {
+  if (href === "/") return "home";
+  if (href.startsWith("/#")) {
+    const id = href.slice(2);
+    if (
+      id === "home" ||
+      id === "demo" ||
+      id === "services" ||
+      id === "about" ||
+      id === "contact"
+    ) {
+      return id;
+    }
+  }
+  if (href === "/contact") return "contact";
+  return null;
+}
 
 export function resolveActiveNavLink(
   href: string,
@@ -12,12 +24,12 @@ export function resolveActiveNavLink(
   activeSection: HomeScrollSection,
 ): boolean {
   if (pathname === "/") {
-    const section = ROUTE_TO_HOME_SECTION[href];
+    const section = sectionFromHref(href);
     return section ? activeSection === section : false;
   }
 
-  if (href === "/") {
-    return pathname === "/";
+  if (href === "/" || href.startsWith("/#")) {
+    return false;
   }
 
   return pathname === href || pathname.startsWith(`${href}/`);
