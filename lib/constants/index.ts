@@ -9,3 +9,5 @@ export * from "./industries";
 export * from "./examples";
 export * from "./voice";
 export * from "./saraDemo";
+
+export * from "./productVisuals";
