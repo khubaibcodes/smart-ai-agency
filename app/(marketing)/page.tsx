@@ -1,18 +1,17 @@
 import { createPageMetadata, DEFAULT_TITLE } from "@/lib/seo";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import HeroSection from "@/components/sections/HeroSection";
+import CinematicHero from "@/components/sections/CinematicHero";
 import TechBar from "@/components/sections/TechBar";
 import VoiceDemo from "@/components/sections/VoiceDemo";
 import SystemFlowSection from "@/components/sections/SystemFlowSection";
 import SectionHeader from "@/components/ui/section-header";
-import { Button } from "@/components/ui/button";
 import BentoServices from "@/components/sections/BentoServices";
 import BookingWebsites from "@/components/sections/BookingWebsites";
 import IndustriesSection from "@/components/sections/IndustriesSection";
-import ExamplesSection from "@/components/sections/ExamplesSection";
 import WorkflowGraph from "@/components/sections/WorkflowGraph";
+import AgentTraceSignature from "@/components/sections/AgentTraceSignature";
+import ExamplesSection from "@/components/sections/ExamplesSection";
 import ClaudeSection from "@/components/sections/ClaudeSection";
+import TeamSection from "@/components/sections/TeamSection";
 import ResourcesSection from "@/components/sections/ResourcesSection";
 import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
@@ -25,17 +24,16 @@ export const metadata = createPageMetadata({
 });
 
 /**
- * Story arc: promise → tech → live voice demo → system map → catalogue →
- * websites → industries → pipeline → examples → Claude → FAQ → CTA.
+ * Scrollcraft chaptered live-surface:
+ * curiosity → recognition → confidence → clarity → substance → PEAK trace → trust → resolve.
+ * All prior messaging/demos kept; depth + signature move added.
  */
 export default function HomePage() {
   return (
     <>
-      <HeroSection />
+      <CinematicHero />
       <TechBar />
 
-      {/* Voice is the service clients ask for by name, so the homepage lets
-          visitors try it before it explains anything else. */}
       <section id="demo" className="scroll-mt-[var(--navbar-h)] section-padding">
         <div className="container-site">
           <SectionHeader
@@ -46,16 +44,10 @@ export default function HomePage() {
             }
             subtitle="Pick a business like yours and play the call through. Scripted demo — the same shape as the calls a live agent handles."
           />
-          <div className="mx-auto max-w-5xl">
-            <VoiceDemo />
-          </div>
-          <div className="mt-10 text-center">
-            <Button asChild variant="outline" size="lg" className="rounded-full">
-              <Link href="/voice-agents">
-                How voice agents work
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
+          <div className="mx-auto max-w-5xl depth-stage">
+            <div className="panel depth-card overflow-hidden p-2 sm:p-3">
+              <VoiceDemo />
+            </div>
           </div>
         </div>
       </section>
@@ -65,12 +57,12 @@ export default function HomePage() {
       <BookingWebsites />
       <IndustriesSection />
       <WorkflowGraph />
+      <AgentTraceSignature />
       <ExamplesSection />
       <ClaudeSection />
-      {/* The FAQ carries this page's FAQPage markup — the questions an answer
-          engine is most likely to quote, on the URL most likely to be cited.
-          /contact shows the same questions for visitors but leaves the schema
-          to this page so the two don't compete for the same query. */}
+      <div id="about" className="scroll-mt-[var(--navbar-h)]">
+        <TeamSection />
+      </div>
       <FaqSection subtitle="The questions we get asked before every project starts." />
       <CTASection />
       <ResourcesSection />

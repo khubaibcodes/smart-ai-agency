@@ -335,6 +335,38 @@
       var(--surface-2);
   }
 
+  /* Cinematic depth helpers — photographic layering, not purple glow. */
+  .cinematic-hero {
+    background: #0f0f14;
+  }
+
+  .depth-stage {
+    perspective: 1400px;
+    transform-style: preserve-3d;
+  }
+
+  .depth-card {
+    transform: translateZ(0);
+    box-shadow:
+      0 1px 0 rgba(233, 233, 241, 0.05) inset,
+      0 28px 60px -36px rgba(0, 0, 0, 0.85);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .depth-card {
+      transition: transform var(--dur-base) var(--ease-out-expo);
+    }
+    .depth-card:hover {
+      transform: translateY(-3px) rotateX(1.5deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .depth-card:hover {
+      transform: none;
+    }
+  }
+
   /* ---------- hero device mockup ---------- */
 
   /* Perspective stage — children can rotate in real 3D space. */
