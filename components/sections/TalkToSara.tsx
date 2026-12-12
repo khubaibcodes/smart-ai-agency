@@ -218,7 +218,7 @@ export default function TalkToSara({ className }: { className?: string }) {
               />
             </div>
 
-            <div className="mt-4 max-h-48 space-y-2.5 overflow-y-auto px-5 pb-2">
+            <div className="mt-4 max-h-64 space-y-2.5 overflow-y-auto px-5 pb-2">
               {demo.turns.map((turn, index) => {
                 const visible = phase === "ended" || index <= activeTurn;
                 if (!visible && phase !== "idle") return null;
@@ -393,3 +393,4 @@ function SpeakerCard({
     </div>
   );
 }
+
