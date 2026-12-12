@@ -1,0 +1,335 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Check, Phone, PhoneOff, RotateCcw, User, X } from "lucide-react";
+import { SARA_DEMO } from "@/lib/constants/saraDemo";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type Phase = "idle" | "calling" | "in-progress" | "ended";
+
+/**
+ * Talk to Sara — plays a real multi-speaker MP3 booking call, then shows
+ * a confirmation modal when the audio ends. Scripted demo, labelled as such.
+ */
+export default function TalkToSara({ className }: { className?: string }) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [activeTurn, setActiveTurn] = useState<number>(-1);
+  const [progress, setProgress] = useState(0);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [error, setError] = useState("");
+
+  const cleanupAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    audio.onended = null;
+    audio.ontimeupdate = null;
+    audio.onerror = null;
+  }, []);
+
+  useEffect(() => () => cleanupAudio(), [cleanupAudio]);
+
+  const hangUp = useCallback(() => {
+    cleanupAudio();
+    setPhase("idle");
+    setActiveTurn(-1);
+    setProgress(0);
+    setError("");
+  }, [cleanupAudio]);
+
+  const startCall = useCallback(async () => {
+    setError("");
+    setShowConfirm(false);
+    setActiveTurn(-1);
+    setProgress(0);
+    cleanupAudio();
+
+    const audio = new Audio(SARA_DEMO.audioSrc);
+    audio.preload = "auto";
+    audioRef.current = audio;
+
+    setPhase("calling");
+
+    audio.ontimeupdate = () => {
+      if (!audio.duration || Number.isNaN(audio.duration)) return;
+      setProgress(audio.currentTime / audio.duration);
+      const t = audio.currentTime;
+      let idx = 0;
+      for (let i = 0; i < SARA_DEMO.turns.length; i++) {
+        if (t >= SARA_DEMO.turns[i].at) idx = i;
+      }
+      setActiveTurn(idx);
+    };
+
+    audio.onended = () => {
+      setPhase("ended");
+      setActiveTurn(-1);
+      setProgress(1);
+      setShowConfirm(true);
+    };
+
+    audio.onerror = () => {
+      setError("Couldn't play the demo audio. Please try again.");
+      setPhase("idle");
+    };
+
+    try {
+      await audio.play();
+      setPhase("in-progress");
+    } catch {
+      setError("Tap again to allow audio playback.");
+      setPhase("idle");
+    }
+  }, [cleanupAudio]);
+
+  const buttonLabel =
+    phase === "calling"
+      ? SARA_DEMO.button.calling
+      : phase === "in-progress"
+        ? SARA_DEMO.button.inProgress
+        : phase === "ended"
+          ? SARA_DEMO.button.ended
+          : SARA_DEMO.button.idle;
+
+  const busy = phase === "calling" || phase === "in-progress";
+
+  return (
+    <section
+      id="talk-to-sara"
+      className={cn("scroll-mt-[var(--navbar-h)] py-16 md:py-24", className)}
+    >
+      <div className="container-site">
+        <div className="mx-auto max-w-xl text-center">
+          <p className="mono-label">Live demo</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] md:text-4xl">
+            Talk to <span className="gradient-text">Sara</span>
+          </h2>
+          <p className="mt-3 text-sm text-muted-foreground md:text-base">
+            Hear a real booking call — then watch the confirmation land.
+          </p>
+        </div>
+
+        <div className="relative mx-auto mt-10 max-w-lg">
+          <div className="panel depth-card overflow-hidden">
+            {/* Call header */}
+            <div className="flex items-center gap-3 border-b border-[var(--hairline)] px-5 py-4">
+              <span
+                className={cn(
+                  "flex size-10 items-center justify-center rounded-full border",
+                  busy
+                    ? "border-brand-primary/40 bg-brand-primary/10 text-brand-primary"
+                    : "border-[var(--hairline)] text-brand-dim",
+                )}
+              >
+                <Phone className="size-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 text-left">
+                <p className="text-sm font-semibold">
+                  {SARA_DEMO.agentName}
+                  <span className="font-normal text-muted-foreground">
+                    {" "}
+                    · {SARA_DEMO.context}
+                  </span>
+                </p>
+                <p className="mono-label mt-0.5" aria-live="polite">
+                  {phase === "calling" && "Calling…"}
+                  {phase === "in-progress" && "Call in progress"}
+                  {phase === "ended" && "Call ended"}
+                  {phase === "idle" && "Ready"}
+                </p>
+              </div>
+            </div>
+
+            {/* Speakers */}
+            <div className="grid grid-cols-2 gap-3 px-5 pt-5">
+              <SpeakerCard
+                name={SARA_DEMO.agentName}
+                role="AI agent"
+                active={busy && activeTurn >= 0 && SARA_DEMO.turns[activeTurn]?.speaker === "agent"}
+                agent
+              />
+              <SpeakerCard
+                name={SARA_DEMO.callerLabel}
+                role="Human"
+                active={busy && activeTurn >= 0 && SARA_DEMO.turns[activeTurn]?.speaker === "caller"}
+              />
+            </div>
+
+            {/* Progress */}
+            <div className="mx-5 mt-4 h-1 overflow-hidden rounded-full bg-white/[0.06]">
+              <div
+                className="h-full rounded-full bg-brand-primary transition-[width] duration-150"
+                style={{ width: `${Math.round(progress * 100)}%` }}
+              />
+            </div>
+
+            {/* Transcript */}
+            <div className="mt-4 max-h-48 space-y-2.5 overflow-y-auto px-5 pb-2">
+              {SARA_DEMO.turns.map((turn, index) => {
+                const visible = phase === "ended" || index <= activeTurn;
+                if (!visible && phase !== "idle") return null;
+                if (phase === "idle") return null;
+                return (
+                  <div
+                    key={`${turn.speaker}-${index}`}
+                    className={cn(
+                      "rounded-xl px-3.5 py-2.5 text-left text-sm leading-relaxed",
+                      turn.speaker === "agent"
+                        ? "bg-brand-primary/[0.08] text-[var(--brand-text)]"
+                        : "bg-white/[0.04] text-brand-muted",
+                      index === activeTurn && busy && "ring-1 ring-brand-primary/35",
+                    )}
+                  >
+                    <span className="mono-label mb-1 block">
+                      {turn.speaker === "agent" ? SARA_DEMO.agentName : SARA_DEMO.callerLabel}
+                    </span>
+                    {turn.text}
+                  </div>
+                );
+              })}
+              {phase === "idle" ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  After-hours dental cleaning. Press the button to hear the full call.
+                </p>
+              ) : null}
+            </div>
+
+            {/* Controls */}
+            <div className="flex flex-col items-center gap-3 border-t border-[var(--hairline)] px-5 py-5">
+              {error ? (
+                <p className="text-center text-sm text-red-400" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
+                {!busy ? (
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="w-full rounded-full sm:w-auto sm:min-w-[200px]"
+                    onClick={phase === "ended" ? () => { hangUp(); void startCall(); } : () => void startCall()}
+                  >
+                    {phase === "ended" ? (
+                      <>
+                        <RotateCcw className="size-4" />
+                        {buttonLabel}
+                      </>
+                    ) : (
+                      <>
+                        <Phone className="size-4" />
+                        {buttonLabel}
+                      </>
+                    )}
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    className="w-full rounded-full sm:w-auto sm:min-w-[200px]"
+                    onClick={hangUp}
+                  >
+                    <PhoneOff className="size-4" />
+                    End call
+                  </Button>
+                )}
+              </div>
+              <p className="text-center text-xs text-brand-dim">{SARA_DEMO.disclaimer}</p>
+            </div>
+          </div>
+
+          {/* Confirmation modal */}
+          {showConfirm ? (
+            <div
+              className="absolute inset-0 z-20 flex items-center justify-center bg-[#0F0F14]/75 p-4 backdrop-blur-sm"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="sara-confirm-title"
+            >
+              <div className="panel depth-card w-full max-w-sm p-6 text-center shadow-2xl">
+                <button
+                  type="button"
+                  className="absolute right-3 top-3 inline-flex size-9 items-center justify-center rounded-lg text-brand-dim hover:bg-white/[0.06] hover:text-[var(--brand-text)]"
+                  aria-label="Close confirmation"
+                  onClick={() => setShowConfirm(false)}
+                >
+                  <X className="size-4" />
+                </button>
+                <span className="mx-auto flex size-12 items-center justify-center rounded-full border border-brand-primary/35 bg-brand-primary/15 text-brand-primary">
+                  <Check className="size-6" aria-hidden="true" />
+                </span>
+                <h3 id="sara-confirm-title" className="mt-4 text-xl font-bold tracking-tight">
+                  {SARA_DEMO.confirmation.title}
+                </h3>
+                <ul className="mt-4 space-y-2 text-sm text-[var(--brand-text)]">
+                  {SARA_DEMO.confirmation.lines.map((line) => (
+                    <li key={line} className="rounded-lg border border-[var(--hairline)] bg-white/[0.03] px-3 py-2.5">
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  type="button"
+                  className="mt-5 w-full rounded-full"
+                  onClick={() => setShowConfirm(false)}
+                >
+                  Got it
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SpeakerCard({
+  name,
+  role,
+  active,
+  agent,
+}: {
+  name: string;
+  role: string;
+  active: boolean;
+  agent?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-2xl border px-3 py-3 text-center transition-colors",
+        active
+          ? "border-brand-primary/45 bg-brand-primary/[0.1]"
+          : "border-[var(--hairline)] bg-white/[0.02]",
+      )}
+    >
+      <span
+        className={cn(
+          "mx-auto flex size-9 items-center justify-center rounded-full border",
+          active
+            ? "border-brand-primary/40 text-brand-primary"
+            : "border-[var(--hairline)] text-brand-dim",
+        )}
+      >
+        {agent ? <Phone className="size-3.5" /> : <User className="size-3.5" />}
+      </span>
+      <p className="mt-2 text-sm font-semibold">{name}</p>
+      <p className="text-[11px] text-brand-dim">{role}</p>
+      {active ? (
+        <span className="mt-1.5 inline-flex gap-0.5" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <span
+              key={i}
+              className="inline-block w-0.5 animate-pulse rounded-full bg-brand-primary"
+              style={{ height: 10 + i * 3, animationDelay: `${i * 120}ms` }}
+            />
+          ))}
+        </span>
+      ) : null}
+    </div>
+  );
+}

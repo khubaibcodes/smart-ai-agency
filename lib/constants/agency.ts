@@ -48,28 +48,26 @@ export const AGENCY = {
   discoveryCall: "free 30-minute discovery call",
 } as const;
 
-/** Slim site: one story page + contact (+ legal). Extra routes redirect home. */
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Solutions", href: "/#services" },
-  { label: "Voice", href: "/#demo" },
-  { label: "About", href: "/#about" },
+  { label: "Talk to Sara", href: "/#talk-to-sara" },
+  { label: "Services", href: "/services" },
   { label: "Contact", href: "/contact" },
 ] as const;
 
 /** Homepage section ids observed by navbar scroll-spy. */
-export const HOME_SCROLL_SECTIONS = ["home", "demo", "services", "about", "contact"] as const;
+export const HOME_SCROLL_SECTIONS = ["home", "talk-to-sara", "contact"] as const;
 export type HomeScrollSection = (typeof HOME_SCROLL_SECTIONS)[number];
 
 export const FOOTER_SERVICE_LINKS = SERVICES.map((service) => ({
   label: service.title,
-  href: `/#services`,
+  href: `/services#${service.id}`,
 }));
 
 export const FOOTER_COMPANY_LINKS = [
-  { label: "Solutions", href: "/#services" },
-  { label: "Voice Demo", href: "/#demo" },
-  { label: "About", href: "/#about" },
+  { label: "Talk to Sara", href: "/#talk-to-sara" },
+  { label: "Services", href: "/services" },
+  { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Service", href: "/terms" },

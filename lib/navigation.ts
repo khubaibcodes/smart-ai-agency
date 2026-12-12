@@ -2,18 +2,7 @@ import type { HomeScrollSection } from "@/lib/constants/agency";
 
 function sectionFromHref(href: string): HomeScrollSection | null {
   if (href === "/") return "home";
-  if (href.startsWith("/#")) {
-    const id = href.slice(2);
-    if (
-      id === "home" ||
-      id === "demo" ||
-      id === "services" ||
-      id === "about" ||
-      id === "contact"
-    ) {
-      return id;
-    }
-  }
+  if (href === "/#talk-to-sara" || href === "#talk-to-sara") return "talk-to-sara";
   if (href === "/contact") return "contact";
   return null;
 }
