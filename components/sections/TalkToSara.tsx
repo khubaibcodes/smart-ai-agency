@@ -2,23 +2,31 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Phone, PhoneOff, RotateCcw, User, X } from "lucide-react";
-import { SARA_DEMO } from "@/lib/constants/saraDemo";
+import {
+  SARA_BUSINESS_DEMOS,
+  SARA_DEMO_META,
+  type SaraBusinessDemo,
+} from "@/lib/constants/saraDemo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type Phase = "idle" | "calling" | "in-progress" | "ended";
 
 /**
- * Talk to Sara — plays a real multi-speaker MP3 booking call, then shows
- * a confirmation modal when the audio ends. Scripted demo, labelled as such.
+ * Talk to Sara — plays a real multi-speaker MP3 booking call for Dental, Gym,
+ * or HVAC, then shows a confirmation modal when the audio ends.
  */
 export default function TalkToSara({ className }: { className?: string }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [demoId, setDemoId] = useState(SARA_BUSINESS_DEMOS[0].id);
   const [phase, setPhase] = useState<Phase>("idle");
   const [activeTurn, setActiveTurn] = useState<number>(-1);
   const [progress, setProgress] = useState(0);
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
+
+  const demo =
+    SARA_BUSINESS_DEMOS.find((item) => item.id === demoId) ?? SARA_BUSINESS_DEMOS[0];
 
   const cleanupAudio = useCallback(() => {
     const audio = audioRef.current;
@@ -40,6 +48,20 @@ export default function TalkToSara({ className }: { className?: string }) {
     setError("");
   }, [cleanupAudio]);
 
+  const selectBusiness = useCallback(
+    (next: SaraBusinessDemo) => {
+      if (next.id === demoId) return;
+      cleanupAudio();
+      setDemoId(next.id);
+      setPhase("idle");
+      setActiveTurn(-1);
+      setProgress(0);
+      setShowConfirm(false);
+      setError("");
+    },
+    [cleanupAudio, demoId],
+  );
+
   const startCall = useCallback(async () => {
     setError("");
     setShowConfirm(false);
@@ -47,7 +69,7 @@ export default function TalkToSara({ className }: { className?: string }) {
     setProgress(0);
     cleanupAudio();
 
-    const audio = new Audio(SARA_DEMO.audioSrc);
+    const audio = new Audio(demo.audioSrc);
     audio.preload = "auto";
     audioRef.current = audio;
 
@@ -58,8 +80,8 @@ export default function TalkToSara({ className }: { className?: string }) {
       setProgress(audio.currentTime / audio.duration);
       const t = audio.currentTime;
       let idx = 0;
-      for (let i = 0; i < SARA_DEMO.turns.length; i++) {
-        if (t >= SARA_DEMO.turns[i].at) idx = i;
+      for (let i = 0; i < demo.turns.length; i++) {
+        if (t >= demo.turns[i].at) idx = i;
       }
       setActiveTurn(idx);
     };
@@ -83,16 +105,16 @@ export default function TalkToSara({ className }: { className?: string }) {
       setError("Tap again to allow audio playback.");
       setPhase("idle");
     }
-  }, [cleanupAudio]);
+  }, [cleanupAudio, demo]);
 
   const buttonLabel =
     phase === "calling"
-      ? SARA_DEMO.button.calling
+      ? SARA_DEMO_META.button.calling
       : phase === "in-progress"
-        ? SARA_DEMO.button.inProgress
+        ? SARA_DEMO_META.button.inProgress
         : phase === "ended"
-          ? SARA_DEMO.button.ended
-          : SARA_DEMO.button.idle;
+          ? SARA_DEMO_META.button.ended
+          : SARA_DEMO_META.button.idle;
 
   const busy = phase === "calling" || phase === "in-progress";
 
@@ -108,17 +130,45 @@ export default function TalkToSara({ className }: { className?: string }) {
             Talk to <span className="gradient-text">Sara</span>
           </h2>
           <p className="mt-3 text-sm text-muted-foreground md:text-base">
-            Hear a real booking call — then watch the confirmation land.
+            Pick a business — hear a real booking call, then watch the confirmation land.
           </p>
         </div>
 
-        <div className="relative mx-auto mt-10 max-w-lg">
+        <div
+          className="mx-auto mt-8 flex max-w-lg flex-wrap items-center justify-center gap-2"
+          role="tablist"
+          aria-label="Business type"
+        >
+          {SARA_BUSINESS_DEMOS.map((item) => {
+            const selected = item.id === demo.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                disabled={busy}
+                onClick={() => selectBusiness(item)}
+                className={cn(
+                  "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                  selected
+                    ? "border-brand-primary/50 bg-brand-primary/15 text-[var(--brand-text)]"
+                    : "border-[var(--hairline)] bg-white/[0.03] text-brand-muted hover:border-brand-primary/30 hover:text-[var(--brand-text)]",
+                  busy && !selected && "opacity-50",
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative mx-auto mt-8 max-w-lg">
           <div
             className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-brand-primary/[0.07] blur-2xl"
             aria-hidden="true"
           />
           <div className="panel depth-card relative overflow-hidden ring-1 ring-brand-primary/10">
-            {/* Call header */}
             <div className="flex items-center gap-3 border-b border-[var(--hairline)] px-5 py-4">
               <span
                 className={cn(
@@ -132,10 +182,10 @@ export default function TalkToSara({ className }: { className?: string }) {
               </span>
               <div className="min-w-0 text-left">
                 <p className="text-sm font-semibold">
-                  {SARA_DEMO.agentName}
+                  {SARA_DEMO_META.agentName}
                   <span className="font-normal text-muted-foreground">
                     {" "}
-                    · {SARA_DEMO.context}
+                    · {demo.context}
                   </span>
                 </p>
                 <p className="mono-label mt-0.5" aria-live="polite">
@@ -147,22 +197,20 @@ export default function TalkToSara({ className }: { className?: string }) {
               </div>
             </div>
 
-            {/* Speakers */}
             <div className="grid grid-cols-2 gap-3 px-5 pt-5">
               <SpeakerCard
-                name={SARA_DEMO.agentName}
+                name={SARA_DEMO_META.agentName}
                 role="AI agent"
-                active={busy && activeTurn >= 0 && SARA_DEMO.turns[activeTurn]?.speaker === "agent"}
+                active={busy && activeTurn >= 0 && demo.turns[activeTurn]?.speaker === "agent"}
                 agent
               />
               <SpeakerCard
-                name={SARA_DEMO.callerLabel}
+                name={SARA_DEMO_META.callerLabel}
                 role="Human"
-                active={busy && activeTurn >= 0 && SARA_DEMO.turns[activeTurn]?.speaker === "caller"}
+                active={busy && activeTurn >= 0 && demo.turns[activeTurn]?.speaker === "caller"}
               />
             </div>
 
-            {/* Progress */}
             <div className="mx-5 mt-4 h-1 overflow-hidden rounded-full bg-white/[0.06]">
               <div
                 className="h-full rounded-full bg-brand-primary transition-[width] duration-150"
@@ -170,15 +218,14 @@ export default function TalkToSara({ className }: { className?: string }) {
               />
             </div>
 
-            {/* Transcript */}
             <div className="mt-4 max-h-48 space-y-2.5 overflow-y-auto px-5 pb-2">
-              {SARA_DEMO.turns.map((turn, index) => {
+              {demo.turns.map((turn, index) => {
                 const visible = phase === "ended" || index <= activeTurn;
                 if (!visible && phase !== "idle") return null;
                 if (phase === "idle") return null;
                 return (
                   <div
-                    key={`${turn.speaker}-${index}`}
+                    key={`${demo.id}-${turn.speaker}-${index}`}
                     className={cn(
                       "rounded-xl px-3.5 py-2.5 text-left text-sm leading-relaxed",
                       turn.speaker === "agent"
@@ -188,20 +235,19 @@ export default function TalkToSara({ className }: { className?: string }) {
                     )}
                   >
                     <span className="mono-label mb-1 block">
-                      {turn.speaker === "agent" ? SARA_DEMO.agentName : SARA_DEMO.callerLabel}
+                      {turn.speaker === "agent"
+                        ? SARA_DEMO_META.agentName
+                        : SARA_DEMO_META.callerLabel}
                     </span>
                     {turn.text}
                   </div>
                 );
               })}
               {phase === "idle" ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">
-                  After-hours dental cleaning. Press the button to hear the full call.
-                </p>
+                <p className="py-8 text-center text-sm text-muted-foreground">{demo.idleHint}</p>
               ) : null}
             </div>
 
-            {/* Controls */}
             <div className="flex flex-col items-center gap-3 border-t border-[var(--hairline)] px-5 py-5">
               {error ? (
                 <p className="text-center text-sm text-red-400" role="alert">
@@ -214,7 +260,14 @@ export default function TalkToSara({ className }: { className?: string }) {
                     type="button"
                     size="lg"
                     className="w-full rounded-full sm:w-auto sm:min-w-[200px]"
-                    onClick={phase === "ended" ? () => { hangUp(); void startCall(); } : () => void startCall()}
+                    onClick={
+                      phase === "ended"
+                        ? () => {
+                            hangUp();
+                            void startCall();
+                          }
+                        : () => void startCall()
+                    }
                   >
                     {phase === "ended" ? (
                       <>
@@ -241,11 +294,10 @@ export default function TalkToSara({ className }: { className?: string }) {
                   </Button>
                 )}
               </div>
-              <p className="text-center text-xs text-brand-dim">{SARA_DEMO.disclaimer}</p>
+              <p className="text-center text-xs text-brand-dim">{SARA_DEMO_META.disclaimer}</p>
             </div>
           </div>
 
-          {/* Confirmation modal */}
           {showConfirm ? (
             <div
               className="absolute inset-0 z-20 flex items-center justify-center bg-[#0F0F14]/75 p-4 backdrop-blur-sm"
@@ -253,7 +305,7 @@ export default function TalkToSara({ className }: { className?: string }) {
               aria-modal="true"
               aria-labelledby="sara-confirm-title"
             >
-              <div className="panel depth-card w-full max-w-sm p-6 text-center shadow-2xl">
+              <div className="panel depth-card relative w-full max-w-sm p-6 text-center shadow-2xl">
                 <button
                   type="button"
                   className="absolute right-3 top-3 inline-flex size-9 items-center justify-center rounded-lg text-brand-dim hover:bg-white/[0.06] hover:text-[var(--brand-text)]"
@@ -266,11 +318,15 @@ export default function TalkToSara({ className }: { className?: string }) {
                   <Check className="size-6" aria-hidden="true" />
                 </span>
                 <h3 id="sara-confirm-title" className="mt-4 text-xl font-bold tracking-tight">
-                  {SARA_DEMO.confirmation.title}
+                  {demo.confirmation.title}
                 </h3>
+                <p className="mt-1 text-xs text-brand-dim">{demo.label}</p>
                 <ul className="mt-4 space-y-2 text-sm text-[var(--brand-text)]">
-                  {SARA_DEMO.confirmation.lines.map((line) => (
-                    <li key={line} className="rounded-lg border border-[var(--hairline)] bg-white/[0.03] px-3 py-2.5">
+                  {demo.confirmation.lines.map((line) => (
+                    <li
+                      key={line}
+                      className="rounded-lg border border-[var(--hairline)] bg-white/[0.03] px-3 py-2.5"
+                    >
                       {line}
                     </li>
                   ))}
