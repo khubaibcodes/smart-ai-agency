@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { createPageMetadata } from "@/lib/seo";
 import PageHero from "@/components/sections/PageHero";
 import BentoServices from "@/components/sections/BentoServices";
@@ -22,6 +23,22 @@ export default function ServicesPage() {
         title="Everything we build"
         description="Deep dive into the agents and systems behind Sara — voice, messaging, booking sites, and more."
       />
+      <section className="pb-10 md:pb-14">
+        <div className="container-site">
+          <figure className="panel depth-card relative mx-auto max-w-5xl overflow-hidden">
+            <div className="relative aspect-[21/9] w-full">
+              <Image
+                src="/images/product/ui-montage.jpg"
+                alt="Smart AI Solutions product suite — voice, messaging, workflows, knowledge, and dashboard"
+                fill
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="object-cover object-center"
+                priority={false}
+              />
+            </div>
+          </figure>
+        </div>
+      </section>
       <BentoServices />
       <SystemFlowSection />
       <BookingWebsites />
