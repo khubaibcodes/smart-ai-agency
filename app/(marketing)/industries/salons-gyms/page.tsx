@@ -12,7 +12,7 @@ export default function SalonsGymsIndustryPage() {
   return (
     <SeoLandingPage
       content={SALONS_GYMS_PAGE}
-      serviceName="AI Booking Agent for Salons and Gyms"
+      serviceName="AI Voice Receptionist for Salons and Gyms"
     />
   );
 }

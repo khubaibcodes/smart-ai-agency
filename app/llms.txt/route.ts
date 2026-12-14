@@ -46,7 +46,7 @@ ${services}
 - [FAQ](${absoluteUrl("/faq")}): AEO answers for search and ChatGPT
 - [Dental](${absoluteUrl("/industries/dental")}): AI phone agent for dental practices
 - [Salons & gyms](${absoluteUrl("/industries/salons-gyms")}): salon and gym booking AI
-- [Trades](${absoluteUrl("/industries/trades")}): HVAC, detailing, carpet, home services
+- [Home services](${absoluteUrl("/industries/home-services")}): HVAC, plumbing, detailing, carpet
 - [Services catalogue](${absoluteUrl("/services")}): full catalogue
 - [About](${absoluteUrl("/about")}): who builds the work
 - [Contact](${absoluteUrl("/contact")}): discovery call and enquiry form

@@ -5,12 +5,12 @@ import HomeBenefits from "@/components/sections/HomeBenefits";
 import HomeWhoFor from "@/components/sections/HomeWhoFor";
 import HomeFaq from "@/components/sections/HomeFaq";
 import HomeClose from "@/components/sections/HomeClose";
-import { SoftwareApplicationSchema } from "@/components/ui/json-ld";
+import { ServiceSchema, SoftwareApplicationSchema } from "@/components/ui/json-ld";
 
 export const metadata = createPageMetadata({
   title: DEFAULT_TITLE,
   description:
-    "Sara answers your phone after hours, books the job live, and texts confirmation. Never miss another booking. AI receptionist for clinics, salons, gyms & trades.",
+    "Sara answers your phone after hours, books the job live, and texts confirmation. Never miss another booking. AI voice receptionist for clinics, salons, gyms & trades.",
   path: "/",
 });
 
@@ -22,6 +22,12 @@ export default function HomePage() {
   return (
     <>
       <SoftwareApplicationSchema />
+      <ServiceSchema
+        id="ai-voice-receptionist"
+        name="AI Voice Receptionist (Sara)"
+        description="AI voice receptionist that answers after hours, books appointments live into your calendar, and sends SMS confirmations for clinics, salons, gyms, and trades."
+        path="/"
+      />
       <HomeShortHero />
       <TalkToSara />
       <HomeBenefits />

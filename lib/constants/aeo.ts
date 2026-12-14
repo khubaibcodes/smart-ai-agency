@@ -7,9 +7,9 @@ import type { FaqItem } from "@/lib/types";
 
 export const HOME_FAQ_ITEMS: FaqItem[] = [
   {
-    question: "What is an AI receptionist?",
+    question: "What is an AI voice receptionist?",
     answer:
-      "An AI receptionist is software that answers your business phone in a natural voice, handles common questions, and can book appointments into your live calendar — including after hours, when a human front desk is closed.",
+      "An AI voice receptionist is software that answers your business phone in a natural voice, handles common questions, and books appointments into your live calendar — including after hours, when a human front desk is closed.",
   },
   {
     question: "Can AI book appointments?",
@@ -36,14 +36,19 @@ export const AEO_FAQ_ITEMS: FaqItem[] = [
       "Smart AI Solutions scopes every build under $1,000 for starter packages, plus a monthly run cost that scales with call minutes. After a free 30-minute discovery call we send a fixed quote — and we’ll say if your volume is too low to be worth it.",
   },
   {
-    question: "Is there an AI phone agent for dental practices?",
+    question: "Is there an AI voice agent for dental practices?",
     answer:
-      "Yes. Sara is built for clinics: after-hours cleaning and appointment requests, calendar booking, and SMS confirmation — so patients aren’t left on voicemail during procedures or overnight.",
+      "Yes. Sara is an AI voice receptionist for dental offices: after-hours cleanings and appointments, live calendar booking, and SMS confirmation so patients aren’t left on voicemail overnight.",
+  },
+  {
+    question: "Do you offer an AI answering service for HVAC and plumbing?",
+    answer:
+      "Yes. Sara answers after-hours HVAC and plumbing calls, books jobs into your calendar for daytime visits, and texts confirmation — so nights and weekends don’t go to a competitor.",
   },
   {
     question: "Can AI handle salon and gym booking calls?",
     answer:
-      "Yes. Sara books tours, memberships, cuts, and appointments against your real calendar, corrects impossible times (like 10 PM when you’re closed), and texts confirmation so chairs and trainers stay full.",
+      "Yes. Sara books tours, memberships, cuts, and appointments against your real calendar, corrects impossible times, and texts confirmation so chairs and trainers stay full.",
   },
   {
     question: "Do you offer an AI phone agent in New Zealand?",
@@ -58,12 +63,12 @@ export const AEO_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What is Sara AI voice agent?",
     answer:
-      "Sara is Smart AI Solutions’ AI voice agent: she answers after hours, books appointments live, and texts confirmations for clinics, salons, gyms, trades, and other booking businesses. You can hear a real demo on smartaisolutions.com.",
+      "Sara is Smart AI Solutions’ AI voice receptionist: she answers after hours, books appointments live, and texts confirmations for clinics, salons, gyms, HVAC, plumbing, and other booking businesses.",
   },
   {
-    question: "AI answering service vs human receptionist — what’s the difference?",
+    question: "Is an AI voice agent good for small business?",
     answer:
-      "A human receptionist is limited to shift hours and one call at a time. An AI answering service covers nights and weekends, books into your calendar automatically, and costs a fraction of overnight staff — while still handing complex calls to a person when needed.",
+      "Yes — especially if missed calls cost you jobs. An AI answering service covers nights and weekends at a fraction of overnight staff, while booking into your real calendar and handing complex calls to a person when needed.",
   },
 ];
 
@@ -85,8 +90,8 @@ export const VOICE_AI_PAGE: SeoLandingContent = {
   path: "/services/voice-ai-agents",
   title: "AI Voice Agents That Book Appointments",
   description:
-    "AI voice agents for business that answer after hours, book appointments live, and text confirmation. Built for clinics, salons, gyms & trades.",
-  badge: "Voice AI",
+    "AI voice agents that answer after hours, book appointments live, and text confirmation. Built for clinics, salons, gyms, HVAC & home services.",
+  badge: "AI Voice Agents",
   h1: "AI voice agents that never miss the call",
   lead: "Sara answers your phone after hours, books the job into your live calendar, and texts confirmation — so you stop losing bookings overnight.",
   answerFirst:
@@ -106,9 +111,9 @@ export const VOICE_AI_PAGE: SeoLandingContent = {
     },
   ],
   bullets: [
-    "AI voice agents for small business",
+    "Best AI voice agent for small business workflows",
     "Works on your existing number",
-    "Dental, salon, gym, trades & clinics",
+    "Dental, salon, gym, HVAC, plumbing & clinics",
     "Hand-off to a human when needed",
   ],
   faqs: [
@@ -124,7 +129,7 @@ export const VOICE_AI_PAGE: SeoLandingContent = {
     },
   ],
   related: [
-    { label: "AI receptionist", href: "/services/ai-receptionist" },
+    { label: "AI voice receptionist", href: "/services/ai-receptionist" },
     { label: "How it works", href: "/how-it-works" },
     { label: "Pricing", href: "/pricing" },
     { label: "Talk to Sara", href: "/#talk-to-sara" },
@@ -133,22 +138,22 @@ export const VOICE_AI_PAGE: SeoLandingContent = {
 
 export const AI_RECEPTIONIST_PAGE: SeoLandingContent = {
   path: "/services/ai-receptionist",
-  title: "AI Receptionist for Small Business",
+  title: "AI Voice Receptionist | 24/7 AI Voice Agent That Books Appointments",
   description:
-    "24/7 AI receptionist and after-hours AI answering service that books appointments and texts confirmation. Never miss another booking call.",
-  badge: "AI Receptionist",
-  h1: "AI receptionist for small business",
-  lead: "A virtual receptionist that answers after hours, books appointments, and texts confirmation — without overnight staff.",
+    "AI voice receptionist that answers every call, books appointments in real time, and sends SMS confirmations. Perfect for dental, HVAC, salons, and home service businesses.",
+  badge: "AI Voice Receptionist",
+  h1: "24/7 AI voice receptionist that books appointments",
+  lead: "An AI virtual receptionist that answers after hours, books into your live calendar, and texts confirmation — without overnight staff.",
   answerFirst:
-    "An AI receptionist answers your business phone like a front desk: greets callers, books appointments, and confirms by SMS — day or night.",
+    "An AI voice receptionist answers your business phone like a front desk: greets callers, books appointments in real time, and confirms by SMS — day or night.",
   sections: [
     {
       heading: "24/7 AI receptionist coverage",
-      body: "Stop missing calls when you’re closed or with a customer. Your AI virtual receptionist picks up, captures the request, and books when it can.",
+      body: "Stop missing calls when you’re closed or with a customer. Your AI voice receptionist picks up, captures the request, and books when it can.",
     },
     {
       heading: "After-hours AI answering service",
-      body: "Ideal for clinics, salons, gyms, and trades that can’t staff nights. Sara is the AI that answers the phone after hours and keeps the calendar filling.",
+      body: "Ideal for clinics, salons, gyms, HVAC, and plumbing teams that can’t staff nights. Sara is the AI that answers the phone after hours and keeps the calendar filling.",
     },
     {
       heading: "Built for booking businesses",
@@ -163,7 +168,7 @@ export const AI_RECEPTIONIST_PAGE: SeoLandingContent = {
   ],
   faqs: [
     {
-      question: "Is an AI receptionist good for small business?",
+      question: "Is an AI voice receptionist good for small business?",
       answer:
         "Yes — especially if missed calls cost you jobs. An AI answering service covers nights and weekends at a fraction of human overnight staffing, while booking into your real calendar.",
     },
@@ -171,21 +176,21 @@ export const AI_RECEPTIONIST_PAGE: SeoLandingContent = {
   related: [
     { label: "AI voice agents", href: "/services/voice-ai-agents" },
     { label: "Dental", href: "/industries/dental" },
+    { label: "Home services", href: "/industries/home-services" },
     { label: "Salons & gyms", href: "/industries/salons-gyms" },
-    { label: "Trades", href: "/industries/trades" },
   ],
 };
 
 export const DENTAL_PAGE: SeoLandingContent = {
   path: "/industries/dental",
-  title: "AI Phone Agent for Dental Practices",
+  title: "AI Voice Receptionist for Dental Practices | Never Miss a Booking",
   description:
-    "Best AI voice agent for dental practices: after-hours booking, live calendar, SMS confirmation. Stop missing patient calls overnight.",
+    "AI voice agent for dental offices. Answers after-hours calls, books cleanings and appointments live, and texts confirmation so you never lose a patient.",
   badge: "Dental & clinics",
-  h1: "AI phone agent for dental practices",
+  h1: "AI voice receptionist for dental practices",
   lead: "Patients call after hours. Sara answers, books the cleaning or consult, and texts confirmation — while your team is offline.",
   answerFirst:
-    "An AI phone agent for dental practices answers after-hours calls, books against the practice calendar, and sends SMS confirmation so patients aren’t left on voicemail.",
+    "An AI voice receptionist for dental practices answers after-hours calls, books against the practice calendar, and sends SMS confirmation so patients aren’t left on voicemail.",
   sections: [
     {
       heading: "Never miss a dental booking call",
@@ -197,13 +202,13 @@ export const DENTAL_PAGE: SeoLandingContent = {
     },
   ],
   bullets: [
-    "After-hours dental appointment booking",
-    "Cleaning and consult requests",
+    "AI receptionist for dental offices",
+    "Cleaning and consult booking",
     "SMS confirmation to the patient",
     "Fits physio and medical clinics too",
   ],
   related: [
-    { label: "AI receptionist", href: "/services/ai-receptionist" },
+    { label: "AI voice receptionist", href: "/services/ai-receptionist" },
     { label: "Talk to Sara (Dental demo)", href: "/#talk-to-sara" },
     { label: "Pricing", href: "/pricing" },
   ],
@@ -211,14 +216,14 @@ export const DENTAL_PAGE: SeoLandingContent = {
 
 export const SALONS_GYMS_PAGE: SeoLandingContent = {
   path: "/industries/salons-gyms",
-  title: "AI Booking Agent for Salons & Gyms",
+  title: "AI Voice Receptionist for Salons & Gyms | Book Appointments 24/7",
   description:
-    "AI phone agent for salons and gyms — book cuts, tours, and memberships after hours with live calendar and SMS confirmation.",
+    "AI voice agent for salons and gyms. Answers the phone, books memberships and appointments live, and sends confirmation texts automatically.",
   badge: "Salons & gyms",
-  h1: "AI that books salons and gyms after hours",
+  h1: "AI voice receptionist for salons & gyms",
   lead: "Tours, memberships, and cuts don’t wait for opening hours. Sara answers, books the slot, and texts confirmation.",
   answerFirst:
-    "An AI booking agent for salons and gyms answers after-hours calls, books against your live calendar, and texts confirmation so chairs and trainers stay full.",
+    "An AI voice receptionist for salons and gyms answers after-hours calls, books against your live calendar, and texts confirmation so chairs and trainers stay full.",
   sections: [
     {
       heading: "Salon AI receptionist",
@@ -230,56 +235,60 @@ export const SALONS_GYMS_PAGE: SeoLandingContent = {
     },
   ],
   bullets: [
-    "AI phone agent for salons",
+    "AI receptionist for salons",
     "Gym tour and membership booking",
     "One calendar, fewer double-books",
     "Hear the Gym and Salon demos on the homepage",
   ],
   related: [
-    { label: "Voice AI agents", href: "/services/voice-ai-agents" },
+    { label: "AI voice agents", href: "/services/voice-ai-agents" },
     { label: "Talk to Sara", href: "/#talk-to-sara" },
     { label: "How it works", href: "/how-it-works" },
   ],
 };
 
-export const TRADES_PAGE: SeoLandingContent = {
-  path: "/industries/trades",
-  title: "AI Phone Agent for Trades & Home Services",
+/** Primary home-services URL (HVAC, plumbing, detailing). */
+export const HOME_SERVICES_PAGE: SeoLandingContent = {
+  path: "/industries/home-services",
+  title: "AI Voice Receptionist for HVAC & Plumbing | Book Jobs After Hours",
   description:
-    "AI call handling for HVAC, car wash, carpet cleaning and trades. After-hours booking into your calendar with SMS confirmation.",
-  badge: "Trades & home services",
-  h1: "AI phone agent for trades",
+    "AI answering service for HVAC and plumbing companies. Answers every call, books jobs into your calendar, and confirms by SMS — even nights and weekends.",
+  badge: "Home services",
+  h1: "AI voice receptionist for HVAC & plumbing",
   lead: "You’re on a job. The phone rings. Sara answers, captures the work, books the visit, and texts confirmation.",
   answerFirst:
-    "An AI phone agent for trades answers while you’re on-site, books service calls against your calendar, and texts confirmation so after-hours jobs don’t go to a competitor.",
+    "An AI answering service for HVAC and plumbing answers while you’re on-site, books jobs against your calendar, and texts confirmation so after-hours calls don’t go to a competitor.",
   sections: [
     {
-      heading: "HVAC and emergency-style calls",
-      body: "After-hours AC and service requests need a bookable daytime slot. Sara negotiates hours and locks the tech visit.",
+      heading: "HVAC after-hours booking",
+      body: "AC and heating calls at night need a bookable daytime slot. Sara negotiates hours and locks the tech visit before the caller hangs up.",
     },
     {
-      heading: "Detailing, carpet & home services",
-      body: "Car wash detailing and carpet cleaning booking calls convert when someone answers nights and weekends — Sara does that on your line.",
+      heading: "Plumbing and home service jobs",
+      body: "Plumbing, detailing, carpet cleaning, and other home-service booking calls convert when someone answers nights and weekends — Sara does that on your line.",
     },
   ],
   bullets: [
-    "AI call handling for trades",
-    "HVAC, detailing, carpet cleaning",
+    "AI receptionist for HVAC & plumbing",
+    "AI voice agent for home services",
     "Live calendar + SMS confirmation",
     "Built by Smart AI Solutions (NZ, worldwide)",
   ],
   related: [
-    { label: "AI receptionist", href: "/services/ai-receptionist" },
+    { label: "AI voice receptionist", href: "/services/ai-receptionist" },
     { label: "Talk to Sara", href: "/#talk-to-sara" },
     { label: "Pricing", href: "/pricing" },
   ],
 };
 
+/** @deprecated Prefer HOME_SERVICES_PAGE — kept for redirects/imports. */
+export const TRADES_PAGE = HOME_SERVICES_PAGE;
+
 export const HOW_IT_WORKS_PAGE: SeoLandingContent = {
   path: "/how-it-works",
-  title: "How Our AI Voice Agent Works",
+  title: "How Our AI Voice Receptionist Works",
   description:
-    "How Sara works: answer the call, book the appointment live, text confirmation. Simple AI call handling for booking businesses.",
+    "How Sara works: answer the call, book the appointment live, text confirmation. Simple AI voice agent flow for booking businesses.",
   badge: "How it works",
   h1: "How Sara books the call",
   lead: "Three steps. No new phone number required. You keep control of the calendar.",
@@ -288,7 +297,7 @@ export const HOW_IT_WORKS_PAGE: SeoLandingContent = {
   sections: [
     {
       heading: "1. Answer",
-      body: "Caller dials your business. Sara greets them as your AI receptionist and understands what they need — booking, reschedule, or a message.",
+      body: "Caller dials your business. Sara greets them as your AI voice receptionist and understands what they need — booking, reschedule, or a message.",
     },
     {
       heading: "2. Book",
@@ -306,7 +315,7 @@ export const HOW_IT_WORKS_PAGE: SeoLandingContent = {
     "Free discovery call to scope fit",
   ],
   related: [
-    { label: "Voice AI agents", href: "/services/voice-ai-agents" },
+    { label: "AI voice agents", href: "/services/voice-ai-agents" },
     { label: "Pricing", href: "/pricing" },
     { label: "FAQ", href: "/faq" },
     { label: "Book a call", href: "/contact" },
@@ -315,14 +324,14 @@ export const HOW_IT_WORKS_PAGE: SeoLandingContent = {
 
 export const PRICING_PAGE: SeoLandingContent = {
   path: "/pricing",
-  title: "AI Receptionist Pricing",
+  title: "AI Voice Receptionist Pricing",
   description:
-    "AI receptionist and voice agent packages under $1,000 to start. Book a free discovery call for a fixed quote from Smart AI Solutions.",
+    "AI voice receptionist and voice agent packages under $1,000 to start. Book a free discovery call for a fixed quote from Smart AI Solutions.",
   badge: "Pricing",
   h1: "Simple pricing for AI that answers",
   lead: "Starter builds stay under $1,000. Monthly run cost scales with call minutes. No surprise invoices.",
   answerFirst:
-    "Smart AI Solutions scopes AI receptionist builds under $1,000 for starter packages, then a monthly run fee based on call volume — quoted after a free discovery call.",
+    "Smart AI Solutions scopes AI voice receptionist builds under $1,000 for starter packages, then a monthly run fee based on call volume — quoted after a free discovery call.",
   sections: [
     {
       heading: "Starter → Pro (all under $1,000)",

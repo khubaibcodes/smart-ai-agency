@@ -7,7 +7,7 @@ const ICONS = [Stethoscope, Scissors, Wrench, Building2];
 const HREFS = [
   "/industries/dental",
   "/industries/salons-gyms",
-  "/industries/trades",
+  "/industries/home-services",
   "/services/ai-receptionist",
 ] as const;
 

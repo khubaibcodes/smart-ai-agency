@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
         destination: "/services/voice-ai-agents",
         permanent: true,
       },
+      {
+        source: "/industries/trades",
+        destination: "/industries/home-services",
+        permanent: true,
+      },
     ];
   },
 };

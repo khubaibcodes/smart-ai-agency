@@ -8,9 +8,9 @@ import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
 
 export const metadata = createPageMetadata({
-  title: "AI Services — Voice, WhatsApp & Automation",
+  title: "AI Agents for Business — Voice, WhatsApp & Automation",
   description:
-    "AI voice agents, AI receptionist, WhatsApp booking, email agents, document AI, and workflow automation from Smart AI Solutions.",
+    "AI voice receptionist, WhatsApp AI agents, email agents, document AI, custom AI agents, and automation for small business from Smart AI Solutions.",
   path: "/services",
 });
 

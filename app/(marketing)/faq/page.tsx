@@ -7,9 +7,9 @@ import SectionBadge from "@/components/ui/section-badge";
 import { BreadcrumbSchema } from "@/components/ui/json-ld";
 
 export const metadata = createPageMetadata({
-  title: "AI Receptionist FAQ",
+  title: "AI Voice Receptionist FAQ | How AI Voice Agents Book Appointments",
   description:
-    "What is an AI receptionist? Can AI book appointments? Cost, dental, New Zealand, SMS confirmation — answered for search and AI overviews.",
+    "Answers to common questions about AI voice receptionists. How they book appointments, cost, after-hours coverage, and whether they work for small businesses.",
   path: "/faq",
 });
 
@@ -19,8 +19,8 @@ export default function FaqPage() {
       <BreadcrumbSchema trail={[{ name: "FAQ", path: "/faq" }]} />
       <PageHero
         badge={<SectionBadge>AEO FAQ</SectionBadge>}
-        title="AI receptionist & voice agent FAQ"
-        description="Direct answers to questions people ask Google, ChatGPT, and Perplexity about AI that answers the phone and books appointments."
+        title="AI voice receptionist FAQ"
+        description="Direct answers people ask Google, ChatGPT, and Perplexity about AI voice agents that answer after hours and book appointments."
       />
       <FaqSection
         items={AEO_FAQ_ITEMS}

@@ -10,6 +10,9 @@ export const metadata = createPageMetadata({
 
 export default function DentalIndustryPage() {
   return (
-    <SeoLandingPage content={DENTAL_PAGE} serviceName="AI Phone Agent for Dental" />
+    <SeoLandingPage
+      content={DENTAL_PAGE}
+      serviceName="AI Voice Receptionist for Dental Practices"
+    />
   );
 }
