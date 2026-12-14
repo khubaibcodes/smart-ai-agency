@@ -35,7 +35,7 @@ export default function Navbar() {
       "w-full max-w-sm rounded-lg px-4 py-3 text-center text-sm font-medium transition-colors",
       isActive
         ? "border border-brand-primary/25 bg-brand-primary/10 text-brand-primary"
-        : "text-brand-muted hover:bg-secondary hover:text-[var(--brand-text)]",
+        : "text-brand-muted hover:bg-muted hover:text-[var(--brand-text)]",
     );
   };
 

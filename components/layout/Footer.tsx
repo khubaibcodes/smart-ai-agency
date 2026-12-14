@@ -7,7 +7,7 @@ import { AGENCY, FOOTER_COMPANY_LINKS, FOOTER_SERVICE_LINKS } from "@/lib/consta
 export default function Footer() {
   return (
     <footer className="border-t border-border bg-brand-bg-2">
-      <div className="container-site grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="container-site grid gap-10 py-12 sm:grid-cols-2 sm:py-14 lg:grid-cols-4">
         <div className="text-center sm:text-left">
         <div className="flex justify-center sm:justify-start">
           <BrandLogo size="sm" />

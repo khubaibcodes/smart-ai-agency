@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  */
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div className={cn("panel text-card-foreground", className)} {...props} />
+    <div className={cn("panel bg-card text-card-foreground", className)} {...props} />
   );
 }
 

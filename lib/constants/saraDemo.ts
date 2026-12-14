@@ -34,7 +34,7 @@ export const SARA_DEMO_META = {
   },
 } as const;
 
-/** Dental / Gym / HVAC — longer natural dual-voice booking negotiations. */
+/** Multi-business dual-voice booking negotiations (Dental → Salon). */
 export const SARA_BUSINESS_DEMOS: SaraBusinessDemo[] = [
   {
     id: "dental",
@@ -207,6 +207,177 @@ export const SARA_BUSINESS_DEMOS: SaraBusinessDemo[] = [
       ],
     },
   },
+  {
+    id: "car-wash",
+    label: "Car Wash",
+    context: "Car wash · after hours",
+    idleHint: "After-hours detailing call — hear Sara fix the time and book a bay.",
+    audioSrc: "/sara-car-wash-demo.mp3",
+    turns: [
+      {
+        speaker: "caller",
+        text: "Hi — I need a full detail on my SUV. Can I bring it in tomorrow at 10 PM?",
+        at: 0,
+      },
+      {
+        speaker: "agent",
+        text: "Thanks for calling. We're open eight to six, so ten at night isn't available. I can get you a bay tomorrow morning though.",
+        at: 5.31,
+      },
+      {
+        speaker: "caller",
+        text: "Okay. What about eleven AM?",
+        at: 13.23,
+      },
+      {
+        speaker: "agent",
+        text: "Eleven is open for a full detail. Want me to reserve that bay?",
+        at: 16.69,
+      },
+      {
+        speaker: "caller",
+        text: "Yes please. Alex Morgan.",
+        at: 21.23,
+      },
+      {
+        speaker: "agent",
+        text: "Booked, Alex. Full detail tomorrow at eleven. Plan on about two hours — I've texted the confirmation and the bay entrance notes.",
+        at: 24.4,
+      },
+      {
+        speaker: "caller",
+        text: "Sounds good, thanks.",
+        at: 33.24,
+      },
+      {
+        speaker: "agent",
+        text: "You're welcome. See you tomorrow.",
+        at: 35.48,
+      },
+    ],
+    confirmation: {
+      title: "Booking confirmed",
+      lines: [
+        "Alex Morgan — Full detail",
+        "Tomorrow at 11:00 AM",
+        "Bay reserved · SMS sent",
+      ],
+    },
+  },
+  {
+    id: "carpet",
+    label: "Carpet Cleaner",
+    context: "Carpet cleaning · after hours",
+    idleHint: "After-hours carpet call — hear Sara negotiate hours and book a visit.",
+    audioSrc: "/sara-carpet-demo.mp3",
+    turns: [
+      {
+        speaker: "caller",
+        text: "Hey — I need the carpets cleaned. Can someone come tomorrow at 10 PM?",
+        at: 0,
+      },
+      {
+        speaker: "agent",
+        text: "Thanks for calling. Our techs finish by six, so ten at night isn't a bookable slot. I can schedule a daytime visit tomorrow.",
+        at: 4.8,
+      },
+      {
+        speaker: "caller",
+        text: "Alright — do you have anything after lunch?",
+        at: 13.28,
+      },
+      {
+        speaker: "agent",
+        text: "One PM is open for living room and hallway. Shall I book that?",
+        at: 15.95,
+      },
+      {
+        speaker: "caller",
+        text: "Yes. Priya Patel.",
+        at: 20.63,
+      },
+      {
+        speaker: "agent",
+        text: "Booked, Priya. Carpet clean tomorrow at one. Please clear small furniture if you can — I've texted the confirmation.",
+        at: 23.68,
+      },
+      {
+        speaker: "caller",
+        text: "Will do, thank you.",
+        at: 31.61,
+      },
+      {
+        speaker: "agent",
+        text: "You're welcome. See you tomorrow afternoon.",
+        at: 33.75,
+      },
+    ],
+    confirmation: {
+      title: "Booking confirmed",
+      lines: [
+        "Priya Patel — Living room + hallway",
+        "Tomorrow at 1:00 PM",
+        "Tech notes · SMS sent",
+      ],
+    },
+  },
+  {
+    id: "salon",
+    label: "Salon",
+    context: "Hair salon · after hours",
+    idleHint: "After-hours salon call — hear Sara correct hours and book a cut.",
+    audioSrc: "/sara-salon-demo.mp3",
+    turns: [
+      {
+        speaker: "caller",
+        text: "Hi — I need a haircut. Can I come in tomorrow at 10 PM?",
+        at: 0,
+      },
+      {
+        speaker: "agent",
+        text: "Thanks for calling. We close at seven, so ten at night isn't available. I do have openings tomorrow afternoon.",
+        at: 4.35,
+      },
+      {
+        speaker: "caller",
+        text: "Cool. What about two PM?",
+        at: 12.03,
+      },
+      {
+        speaker: "agent",
+        text: "Two is open for a cut and style. Want me to hold that?",
+        at: 15.2,
+      },
+      {
+        speaker: "caller",
+        text: "Yes please. Sam Torres.",
+        at: 19.36,
+      },
+      {
+        speaker: "agent",
+        text: "Got it, Sam. You're booked tomorrow at two. Please arrive five minutes early — I've texted the confirmation.",
+        at: 22.63,
+      },
+      {
+        speaker: "caller",
+        text: "Perfect, thanks so much.",
+        at: 30.31,
+      },
+      {
+        speaker: "agent",
+        text: "You're welcome. See you tomorrow.",
+        at: 32.74,
+      },
+    ],
+    confirmation: {
+      title: "Booking confirmed",
+      lines: [
+        "Sam Torres — Haircut + style",
+        "Tomorrow at 2:00 PM",
+        "Stylist reserved · SMS sent",
+      ],
+    },
+  },
 ];
 
 /** Prefer SARA_BUSINESS_DEMOS + SARA_DEMO_META — kept for stray imports. */
@@ -243,8 +414,8 @@ export const HOME_SHORT = {
   ],
   whoFor: [
     { label: "Clinics", line: "Dental, physio, medical" },
-    { label: "Gyms", line: "Fitness, memberships, tours" },
-    { label: "Trades", line: "HVAC, garages, home services" },
+    { label: "Gyms & salons", line: "Fitness, memberships, hair" },
+    { label: "Trades & home", line: "HVAC, carpet, detailing" },
     { label: "Any booking business", line: "If the phone matters, it fits" },
   ],
   close: {

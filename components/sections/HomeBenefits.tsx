@@ -5,25 +5,25 @@ const ICONS = [CheckCircle2, CalendarCheck, MessageSquare];
 
 export default function HomeBenefits() {
   return (
-    <section className="py-16 md:py-20">
+    <section className="py-14 sm:py-16 md:py-20">
       <div className="container-site">
         <p className="text-center mono-label">Why businesses switch</p>
         <h2 className="mx-auto mt-3 max-w-lg text-center text-2xl font-bold tracking-[-0.03em] md:text-3xl">
           Three things Sara does every night
         </h2>
-        <div className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-3">
+        <div className="mx-auto mt-8 grid max-w-5xl gap-4 sm:mt-10 sm:grid-cols-3">
           {HOME_SHORT.benefits.map((item, index) => {
             const Icon = ICONS[index] ?? CheckCircle2;
             return (
               <article
                 key={item.title}
-                className="panel depth-card group relative overflow-hidden p-6 text-center transition-colors hover:border-brand-primary/30 sm:text-left"
+                className="panel depth-card group relative overflow-hidden bg-card p-5 text-center transition-colors hover:border-brand-primary/30 sm:p-6 sm:text-left"
               >
                 <div
-                  className="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-brand-primary/[0.06] blur-2xl transition-opacity group-hover:opacity-100"
+                  className="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-accent/40 blur-2xl transition-opacity group-hover:opacity-100"
                   aria-hidden="true"
                 />
-                <span className="relative mx-auto flex size-11 items-center justify-center rounded-2xl border border-brand-primary/25 bg-brand-primary/[0.1] text-brand-primary sm:mx-0">
+                <span className="relative mx-auto flex size-11 items-center justify-center rounded-2xl border border-brand-primary/20 bg-brand-primary/[0.08] text-brand-primary sm:mx-0">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <p className="relative mt-4 mono-label">0{index + 1}</p>

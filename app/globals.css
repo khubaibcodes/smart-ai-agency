@@ -1,65 +1,49 @@
 @import "tailwindcss";
 
 /* ============================================
-   SMART AI SOLUTIONS — BRAND DESIGN SYSTEM
-   Near-black ground + a single violet accent
+   SMART AI SOLUTIONS — COBALT & ICE
+   Bright ice ground + cobalt primary + teal secondary
 
-   Concept: "instrument panel" — one light source
-   on machined near-black. Depth comes from layered
-   translucency and hairlines, never drop shadows.
-
-   The accent exists in two steps, and the split is
-   load-bearing: --brand-primary (#7C87E8) is the
-   text/icon/border tone and clears 5.8:1 on the
-   ground, while --brand-primary-dark (#5E6AD2) is
-   the fill tone for buttons and glows, where the
-   bar is 3:1 and the deeper violet reads better.
-   Using #5E6AD2 for small text would fail AA.
+   Concept: clean studio light on #F7FAFF. Depth from
+   white cards, soft cobalt shadows, and ice-blue rings.
    ============================================ */
 
 :root {
-  --background: #0F0F14;
-  --foreground: #E9E9F1;
-  --card: #191921;
-  --card-foreground: #E9E9F1;
-  --popover: #1C1C26;
-  --popover-foreground: #E9E9F1;
-  --primary: #7C87E8;
-  --primary-foreground: #0F0F14;
-  --secondary: #20202B;
-  --secondary-foreground: #E9E9F1;
-  --muted: #191921;
-  --muted-foreground: #A2A2B4;
-  --accent: #20202B;
-  --accent-foreground: #E9E9F1;
+  --background: #F7FAFF;
+  --foreground: #122038;
+  --card: #FFFFFF;
+  --card-foreground: #122038;
+  --popover: #FFFFFF;
+  --popover-foreground: #122038;
+  --primary: #184CCB;
+  --primary-foreground: #FFFFFF;
+  --secondary: #155E75;
+  --secondary-foreground: #FFFFFF;
+  --muted: #E8F0FA;
+  --muted-foreground: #516078;
+  --accent: #A5DFFF;
+  --accent-foreground: #122038;
   --destructive: #ef4444;
-  --border: rgba(233, 233, 241, 0.09);
-  --input: rgba(233, 233, 241, 0.12);
-  --ring: rgba(124, 135, 232, 0.45);
+  --border: rgba(18, 32, 56, 0.1);
+  --input: rgba(18, 32, 56, 0.12);
+  --ring: #184CCB;
   --radius: 0.75rem;
 
-  --brand-primary: #7C87E8;
-  --brand-primary-dark: #5E6AD2;
-  --brand-accent: #A9B0F5;
+  --brand-primary: #184CCB;
+  --brand-primary-dark: #143DA8;
+  --brand-accent: #A5DFFF;
   --brand-bg: var(--elev-0);
   --brand-bg-2: var(--elev-1);
   --brand-card: var(--elev-2);
   --brand-elevated: var(--elev-3);
-  --brand-text: #E9E9F1;
-  --brand-text-muted: #A2A2B4;
-  /* Third step down, still 4.9:1 on the ground — dim is quiet, not unreadable. */
-  --brand-text-dim: #82828F;
+  --brand-text: #122038;
+  --brand-text-muted: #516078;
+  /* Quiet supporting text — still ≥4.5:1 on ice ground. */
+  --brand-text-dim: #6B7A90;
   --navbar-h: 4.5rem;
 
-  /*
-   * Screen accent — a desaturated teal used ONLY for the "real product screen"
-   * glow on the hero device mockup. It exists to visually separate "an actual
-   * interface" from the ambient violet brand light, and must never be used for
-   * text, CTAs, or decorative atmosphere. Pulled away from blue deliberately:
-   * against a violet accent a blue-grey screen would read as a third brand
-   * colour rather than as a lit display.
-   */
-  --screen-glow: #5E9AA8;
+  /* Screen accent stays teal-adjacent for product mockups only. */
+  --screen-glow: #155E75;
 
   /* ---- motion tokens ---- */
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
@@ -85,19 +69,18 @@
 
   /*
    * ---- elevation ladder (solid tones) ----
-   * Four surface steps from page ground to highest card. Depth reads through
-   * these tonal shifts first; borders and blur are secondary.
+   * Ice ground → soft panels → white cards → lifted white.
    */
-  --elev-0: #0F0F14;
-  --elev-1: #14141B;
-  --elev-2: #191921;
-  --elev-3: #1F1F28;
+  --elev-0: #F7FAFF;
+  --elev-1: #EEF4FC;
+  --elev-2: #FFFFFF;
+  --elev-3: #FFFFFF;
 
   /* translucent variants used by .panel / .glass-card */
-  --surface-1: rgba(25, 25, 33, 0.55);
-  --surface-2: rgba(31, 31, 40, 0.72);
-  --hairline: rgba(233, 233, 241, 0.08);
-  --hairline-strong: rgba(233, 233, 241, 0.14);
+  --surface-1: rgba(255, 255, 255, 0.82);
+  --surface-2: rgba(255, 255, 255, 0.94);
+  --hairline: rgba(18, 32, 56, 0.1);
+  --hairline-strong: rgba(18, 32, 56, 0.16);
 }
 
 /* Animatable angle for conic gradient borders. */
@@ -195,7 +178,7 @@
   }
 
   ::selection {
-    background: rgba(124, 135, 232, 0.28);
+    background: rgba(24, 76, 203, 0.18);
     color: var(--brand-text);
   }
 
@@ -219,7 +202,7 @@
   }
 
   .gradient-text {
-    background: linear-gradient(100deg, #C7CCFA 0%, #7C87E8 55%, #4C57B8 100%);
+    background: linear-gradient(100deg, #3B82F6 0%, #184CCB 55%, #155E75 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -274,15 +257,15 @@
 
   .hero-grid {
     background-image:
-      linear-gradient(rgba(233, 233, 241, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(233, 233, 241, 0.03) 1px, transparent 1px);
+      linear-gradient(rgba(24, 76, 203, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(24, 76, 203, 0.05) 1px, transparent 1px);
     background-size: 48px 48px;
   }
 
   .hero-grid-mask {
     background-image:
-      linear-gradient(rgba(233, 233, 241, 0.022) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(233, 233, 241, 0.022) 1px, transparent 1px);
+      linear-gradient(rgba(24, 76, 203, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(24, 76, 203, 0.045) 1px, transparent 1px);
     background-size: 72px 72px;
     mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, black 20%, transparent 100%);
   }
@@ -291,15 +274,15 @@
 
   .hero-shell {
     background:
-      radial-gradient(ellipse 90% 70% at 50% -20%, rgba(124, 135, 232, 0.09) 0%, transparent 55%),
-      radial-gradient(ellipse 60% 50% at 80% 100%, rgba(94, 106, 210, 0.05) 0%, transparent 50%),
+      radial-gradient(ellipse 90% 70% at 50% -20%, rgba(165, 223, 255, 0.55) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 50% at 80% 100%, rgba(24, 76, 203, 0.06) 0%, transparent 50%),
       var(--brand-bg);
   }
 
   .hero-vignette {
     background:
-      radial-gradient(ellipse 100% 85% at 50% 50%, transparent 50%, rgba(15, 15, 20, 0.2) 85%, rgba(15, 15, 20, 0.45) 100%),
-      linear-gradient(to bottom, rgba(15, 15, 20, 0.12) 0%, transparent 22%, transparent 78%, rgba(15, 15, 20, 0.25) 100%);
+      radial-gradient(ellipse 100% 85% at 50% 50%, transparent 55%, rgba(247, 250, 255, 0.35) 85%, rgba(232, 240, 250, 0.7) 100%),
+      linear-gradient(to bottom, rgba(165, 223, 255, 0.2) 0%, transparent 22%, transparent 78%, rgba(247, 250, 255, 0.5) 100%);
   }
 
   .hero-stats-bar {
@@ -318,26 +301,28 @@
 
   /* ---------- depth surfaces ---------- */
 
-  /* Machined panel: hairline border, inner top highlight, no shadow. */
+  /* White card on ice: hairline border, soft cobalt shadow. */
   .panel {
     position: relative;
     border: 1px solid var(--hairline);
     border-radius: var(--radius-xl);
     background:
-      linear-gradient(180deg, rgba(233, 233, 241, 0.035) 0%, transparent 42%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, transparent 42%),
       var(--surface-1);
     backdrop-filter: blur(14px);
+    box-shadow: 0 10px 30px -18px rgba(24, 76, 203, 0.22);
   }
 
   .panel-elevated {
     background:
-      linear-gradient(180deg, rgba(233, 233, 241, 0.05) 0%, transparent 42%),
+      linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, transparent 42%),
       var(--surface-2);
+    box-shadow: 0 16px 40px -20px rgba(24, 76, 203, 0.28);
   }
 
-  /* Cinematic depth helpers — photographic layering, not purple glow. */
+  /* Cinematic depth helpers — ice studio, not dark ground. */
   .cinematic-hero {
-    background: #0f0f14;
+    background: #F7FAFF;
   }
 
   .depth-stage {
@@ -348,8 +333,8 @@
   .depth-card {
     transform: translateZ(0);
     box-shadow:
-      0 1px 0 rgba(233, 233, 241, 0.05) inset,
-      0 28px 60px -36px rgba(0, 0, 0, 0.85);
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      0 22px 48px -28px rgba(24, 76, 203, 0.28);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -384,13 +369,13 @@
     border-radius: calc(var(--radius-xl) + 6px);
     border: 1px solid var(--hairline-strong);
     background:
-      linear-gradient(180deg, rgba(233, 233, 241, 0.07) 0%, transparent 30%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, transparent 30%),
       var(--elev-3);
     padding: var(--space-2);
     box-shadow:
-      0 1px 0 rgba(233, 233, 241, 0.06) inset,
-      0 30px 80px -24px rgba(0, 0, 0, 0.75),
-      0 0 90px -30px color-mix(in srgb, var(--screen-glow) 45%, transparent);
+      0 1px 0 rgba(255, 255, 255, 0.85) inset,
+      0 30px 80px -24px rgba(24, 76, 203, 0.28),
+      0 0 90px -30px color-mix(in srgb, var(--screen-glow) 35%, transparent);
   }
 
   /* Subtle glass reflection sweeping the top of the screen. */
@@ -429,7 +414,7 @@
     width: 78%;
     transform: translateX(-50%);
     border-radius: 9999px;
-    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, transparent 68%);
+    background: radial-gradient(ellipse at center, rgba(24, 76, 203, 0.22) 0%, transparent 68%);
     filter: blur(10px);
     pointer-events: none;
   }

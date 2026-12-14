@@ -135,7 +135,7 @@ export default function TalkToSara({ className }: { className?: string }) {
         </div>
 
         <div
-          className="mx-auto mt-8 flex max-w-lg flex-wrap items-center justify-center gap-2"
+          className="mx-auto mt-8 flex w-full max-w-2xl flex-wrap items-center justify-center gap-2"
           role="tablist"
           aria-label="Business type"
         >
@@ -150,10 +150,10 @@ export default function TalkToSara({ className }: { className?: string }) {
                 disabled={busy}
                 onClick={() => selectBusiness(item)}
                 className={cn(
-                  "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                  "shrink-0 rounded-full border px-3 py-2 text-[13px] font-medium transition-colors sm:px-4 sm:text-sm",
                   selected
                     ? "border-brand-primary/50 bg-brand-primary/15 text-[var(--brand-text)]"
-                    : "border-[var(--hairline)] bg-white/[0.03] text-brand-muted hover:border-brand-primary/30 hover:text-[var(--brand-text)]",
+                    : "border-[var(--hairline)] bg-card text-brand-muted hover:border-brand-primary/30 hover:text-[var(--brand-text)]",
                   busy && !selected && "opacity-50",
                 )}
               >
@@ -211,7 +211,7 @@ export default function TalkToSara({ className }: { className?: string }) {
               />
             </div>
 
-            <div className="mx-5 mt-4 h-1 overflow-hidden rounded-full bg-white/[0.06]">
+            <div className="mx-5 mt-4 h-1 overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-brand-primary transition-[width] duration-150"
                 style={{ width: `${Math.round(progress * 100)}%` }}
@@ -230,7 +230,7 @@ export default function TalkToSara({ className }: { className?: string }) {
                       "rounded-xl px-3.5 py-2.5 text-left text-sm leading-relaxed",
                       turn.speaker === "agent"
                         ? "bg-brand-primary/[0.08] text-[var(--brand-text)]"
-                        : "bg-white/[0.04] text-brand-muted",
+                        : "bg-muted/60 text-brand-muted",
                       index === activeTurn && busy && "ring-1 ring-brand-primary/35",
                     )}
                   >
@@ -300,7 +300,7 @@ export default function TalkToSara({ className }: { className?: string }) {
 
           {showConfirm ? (
             <div
-              className="absolute inset-0 z-20 flex items-center justify-center bg-[#0F0F14]/75 p-4 backdrop-blur-sm"
+              className="absolute inset-0 z-20 flex items-center justify-center bg-[#122038]/45 p-4 backdrop-blur-sm"
               role="dialog"
               aria-modal="true"
               aria-labelledby="sara-confirm-title"
@@ -308,7 +308,7 @@ export default function TalkToSara({ className }: { className?: string }) {
               <div className="panel depth-card relative w-full max-w-sm p-6 text-center shadow-2xl">
                 <button
                   type="button"
-                  className="absolute right-3 top-3 inline-flex size-9 items-center justify-center rounded-lg text-brand-dim hover:bg-white/[0.06] hover:text-[var(--brand-text)]"
+                  className="absolute right-3 top-3 inline-flex size-9 items-center justify-center rounded-lg text-brand-dim hover:bg-muted hover:text-[var(--brand-text)]"
                   aria-label="Close confirmation"
                   onClick={() => setShowConfirm(false)}
                 >
@@ -325,7 +325,7 @@ export default function TalkToSara({ className }: { className?: string }) {
                   {demo.confirmation.lines.map((line) => (
                     <li
                       key={line}
-                      className="rounded-lg border border-[var(--hairline)] bg-white/[0.03] px-3 py-2.5"
+                      className="rounded-lg border border-[var(--hairline)] bg-muted/70 px-3 py-2.5"
                     >
                       {line}
                     </li>
@@ -364,7 +364,7 @@ function SpeakerCard({
         "rounded-2xl border px-3 py-3 text-center transition-colors",
         active
           ? "border-brand-primary/45 bg-brand-primary/[0.1]"
-          : "border-[var(--hairline)] bg-white/[0.02]",
+          : "border-[var(--hairline)] bg-muted/50",
       )}
     >
       <span

@@ -191,6 +191,171 @@ DEMOS = {
             },
         ],
     },
+    "car-wash": {
+        "label": "Car Wash",
+        "context": "Car wash · after hours",
+        "idleHint": "After-hours detailing call — hear Sara fix the time and book a bay.",
+        "confirmation": {
+            "title": "Booking confirmed",
+            "lines": [
+                "Alex Morgan — Full detail",
+                "Tomorrow at 11:00 AM",
+                "Bay reserved · SMS sent",
+            ],
+        },
+        "turns": [
+            {
+                "speaker": "caller",
+                "text": "Hi — I need a full detail on my SUV. Can I bring it in tomorrow at 10 PM?",
+                "speak": "Hi — I need a full detail on my S U V. Can I bring it in tomorrow at ten P M?",
+            },
+            {
+                "speaker": "agent",
+                "text": "Thanks for calling. We're open eight to six, so ten at night isn't available. I can get you a bay tomorrow morning though.",
+                "speak": "Thanks for calling. We're open eight to six, so ten at night isn't available. I can get you a bay tomorrow morning though.",
+            },
+            {
+                "speaker": "caller",
+                "text": "Okay. What about eleven AM?",
+                "speak": "Okay. What about eleven A M?",
+            },
+            {
+                "speaker": "agent",
+                "text": "Eleven is open for a full detail. Want me to reserve that bay?",
+                "speak": "Eleven is open for a full detail. Want me to reserve that bay?",
+            },
+            {
+                "speaker": "caller",
+                "text": "Yes please. Alex Morgan.",
+                "speak": "Yes please. Alex Morgan.",
+            },
+            {
+                "speaker": "agent",
+                "text": "Booked, Alex. Full detail tomorrow at eleven. Plan on about two hours — I've texted the confirmation and the bay entrance notes.",
+                "speak": "Booked, Alex. Full detail tomorrow at eleven. Plan on about two hours — I've texted the confirmation and the bay entrance notes.",
+            },
+            {
+                "speaker": "caller",
+                "text": "Sounds good, thanks.",
+                "speak": "Sounds good, thanks.",
+            },
+            {
+                "speaker": "agent",
+                "text": "You're welcome. See you tomorrow.",
+                "speak": "You're welcome. See you tomorrow.",
+            },
+        ],
+    },
+    "carpet": {
+        "label": "Carpet Cleaner",
+        "context": "Carpet cleaning · after hours",
+        "idleHint": "After-hours carpet call — hear Sara negotiate hours and book a visit.",
+        "confirmation": {
+            "title": "Booking confirmed",
+            "lines": [
+                "Priya Patel — Living room + hallway",
+                "Tomorrow at 1:00 PM",
+                "Tech notes · SMS sent",
+            ],
+        },
+        "turns": [
+            {
+                "speaker": "caller",
+                "text": "Hey — I need the carpets cleaned. Can someone come tomorrow at 10 PM?",
+                "speak": "Hey — I need the carpets cleaned. Can someone come tomorrow at ten P M?",
+            },
+            {
+                "speaker": "agent",
+                "text": "Thanks for calling. Our techs finish by six, so ten at night isn't a bookable slot. I can schedule a daytime visit tomorrow.",
+                "speak": "Thanks for calling. Our techs finish by six, so ten at night isn't a bookable slot. I can schedule a daytime visit tomorrow.",
+            },
+            {
+                "speaker": "caller",
+                "text": "Alright — do you have anything after lunch?",
+                "speak": "Alright — do you have anything after lunch?",
+            },
+            {
+                "speaker": "agent",
+                "text": "One PM is open for living room and hallway. Shall I book that?",
+                "speak": "One P M is open for living room and hallway. Shall I book that?",
+            },
+            {
+                "speaker": "caller",
+                "text": "Yes. Priya Patel.",
+                "speak": "Yes. Priya Patel.",
+            },
+            {
+                "speaker": "agent",
+                "text": "Booked, Priya. Carpet clean tomorrow at one. Please clear small furniture if you can — I've texted the confirmation.",
+                "speak": "Booked, Priya. Carpet clean tomorrow at one. Please clear small furniture if you can — I've texted the confirmation.",
+            },
+            {
+                "speaker": "caller",
+                "text": "Will do, thank you.",
+                "speak": "Will do, thank you.",
+            },
+            {
+                "speaker": "agent",
+                "text": "You're welcome. See you tomorrow afternoon.",
+                "speak": "You're welcome. See you tomorrow afternoon.",
+            },
+        ],
+    },
+    "salon": {
+        "label": "Salon",
+        "context": "Hair salon · after hours",
+        "idleHint": "After-hours salon call — hear Sara correct hours and book a cut.",
+        "confirmation": {
+            "title": "Booking confirmed",
+            "lines": [
+                "Sam Torres — Haircut + style",
+                "Tomorrow at 2:00 PM",
+                "Stylist reserved · SMS sent",
+            ],
+        },
+        "turns": [
+            {
+                "speaker": "caller",
+                "text": "Hi — I need a haircut. Can I come in tomorrow at 10 PM?",
+                "speak": "Hi — I need a haircut. Can I come in tomorrow at ten P M?",
+            },
+            {
+                "speaker": "agent",
+                "text": "Thanks for calling. We close at seven, so ten at night isn't available. I do have openings tomorrow afternoon.",
+                "speak": "Thanks for calling. We close at seven, so ten at night isn't available. I do have openings tomorrow afternoon.",
+            },
+            {
+                "speaker": "caller",
+                "text": "Cool. What about two PM?",
+                "speak": "Cool. What about two P M?",
+            },
+            {
+                "speaker": "agent",
+                "text": "Two is open for a cut and style. Want me to hold that?",
+                "speak": "Two is open for a cut and style. Want me to hold that?",
+            },
+            {
+                "speaker": "caller",
+                "text": "Yes please. Sam Torres.",
+                "speak": "Yes please. Sam Torres.",
+            },
+            {
+                "speaker": "agent",
+                "text": "Got it, Sam. You're booked tomorrow at two. Please arrive five minutes early — I've texted the confirmation.",
+                "speak": "Got it, Sam. You're booked tomorrow at two. Please arrive five minutes early — I've texted the confirmation.",
+            },
+            {
+                "speaker": "caller",
+                "text": "Perfect, thanks so much.",
+                "speak": "Perfect, thanks so much.",
+            },
+            {
+                "speaker": "agent",
+                "text": "You're welcome. See you tomorrow.",
+                "speak": "You're welcome. See you tomorrow.",
+            },
+        ],
+    },
 }
 
 
@@ -326,19 +491,26 @@ async def build_demo(demo_id: str, demo: dict) -> dict:
     }
 
 
-async def main() -> None:
-    if TMP.exists():
-        for child in TMP.rglob("*"):
-            if child.is_file():
-                child.unlink()
+async def main(only: list[str] | None = None) -> None:
+    selected = {
+        demo_id: demo
+        for demo_id, demo in DEMOS.items()
+        if not only or demo_id in only
+    }
+    if not selected:
+        raise SystemExit(f"No demos matched {only!r}. Known: {list(DEMOS)}")
+
     TMP.mkdir(parents=True, exist_ok=True)
     PUBLIC.mkdir(parents=True, exist_ok=True)
 
     results = []
-    for demo_id, demo in DEMOS.items():
+    for demo_id, demo in selected.items():
         print(f"Building {demo_id}...")
         results.append(await build_demo(demo_id, demo))
-        print(f"  -> {results[-1]['total']}s, {results[-1]['size']} bytes, ats={[t['at'] for t in results[-1]['turns']]}")
+        print(
+            f"  -> {results[-1]['total']}s, {results[-1]['size']} bytes, "
+            f"ats={[t['at'] for t in results[-1]['turns']]}"
+        )
 
     out_json = TMP / "demos.json"
     out_json.write_text(json.dumps(results, indent=2), encoding="utf-8")
@@ -346,5 +518,8 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    import sys
+
+    only_ids = [arg for arg in sys.argv[1:] if not arg.startswith("-")]
+    asyncio.run(main(only_ids or None))
 
