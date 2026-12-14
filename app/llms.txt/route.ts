@@ -41,6 +41,7 @@ ${services}
 - [Home](${absoluteUrl("/")}): Never miss another booking — Talk to Sara demo
 - [AI Voice Agents](${absoluteUrl("/services/voice-ai-agents")}): flagship voice AI offering
 - [AI Receptionist](${absoluteUrl("/services/ai-receptionist")}): 24/7 AI receptionist / answering service
+- [WhatsApp AI Agents](${absoluteUrl("/services/whatsapp-ai-agents")}): messaging and booking on WhatsApp
 - [How it works](${absoluteUrl("/how-it-works")}): answer → book → confirm
 - [Pricing](${absoluteUrl("/pricing")}): packages under $1,000 to start
 - [FAQ](${absoluteUrl("/faq")}): AEO answers for search and ChatGPT

@@ -60,9 +60,14 @@ export const NAV_LINKS = [
 export const HOME_SCROLL_SECTIONS = ["home", "talk-to-sara", "contact"] as const;
 export type HomeScrollSection = (typeof HOME_SCROLL_SECTIONS)[number];
 
+const FOOTER_SERVICE_HREF: Record<string, string> = {
+  voice: "/services/voice-ai-agents",
+  whatsapp: "/services/whatsapp-ai-agents",
+};
+
 export const FOOTER_SERVICE_LINKS = SERVICES.map((service) => ({
   label: service.title,
-  href: `/services#${service.id}`,
+  href: FOOTER_SERVICE_HREF[service.id] ?? `/services#${service.id}`,
 }));
 
 export const FOOTER_COMPANY_LINKS = [
@@ -70,6 +75,7 @@ export const FOOTER_COMPANY_LINKS = [
   { label: "Services", href: "/services" },
   { label: "AI Voice Agents", href: "/services/voice-ai-agents" },
   { label: "AI Voice Receptionist", href: "/services/ai-receptionist" },
+  { label: "WhatsApp AI Agents", href: "/services/whatsapp-ai-agents" },
   { label: "Dental", href: "/industries/dental" },
   { label: "Home services", href: "/industries/home-services" },
   { label: "Salons & gyms", href: "/industries/salons-gyms" },

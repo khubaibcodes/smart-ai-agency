@@ -147,6 +147,7 @@ export const SITEMAP_ROUTES = [
   { path: "/services", priority: 0.9, changeFrequency: "monthly" as const },
   { path: "/services/voice-ai-agents", priority: 0.95, changeFrequency: "monthly" as const },
   { path: "/services/ai-receptionist", priority: 0.95, changeFrequency: "monthly" as const },
+  { path: "/services/whatsapp-ai-agents", priority: 0.9, changeFrequency: "monthly" as const },
   { path: "/industries/dental", priority: 0.85, changeFrequency: "monthly" as const },
   { path: "/industries/home-services", priority: 0.85, changeFrequency: "monthly" as const },
   { path: "/industries/salons-gyms", priority: 0.85, changeFrequency: "monthly" as const },

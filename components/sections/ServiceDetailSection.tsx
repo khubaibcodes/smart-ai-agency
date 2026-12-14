@@ -56,9 +56,21 @@ export default function ServiceDetailSection() {
                         </li>
                       ))}
                     </ul>
-                    <Button asChild className="mt-8 rounded-full" size="lg">
-                      <Link href="/contact">{service.cta}</Link>
-                    </Button>
+                    <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                      <Button asChild className="rounded-full" size="lg">
+                        <Link href="/contact">{service.cta}</Link>
+                      </Button>
+                      {service.id === "voice" ? (
+                        <Button asChild variant="outline" className="rounded-full" size="lg">
+                          <Link href="/services/voice-ai-agents">AI voice agents →</Link>
+                        </Button>
+                      ) : null}
+                      {service.id === "whatsapp" ? (
+                        <Button asChild variant="outline" className="rounded-full" size="lg">
+                          <Link href="/services/whatsapp-ai-agents">WhatsApp AI agents →</Link>
+                        </Button>
+                      ) : null}
+                    </div>
                   </div>
                 </AnimateOnScroll>
 

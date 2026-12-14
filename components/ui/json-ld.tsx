@@ -143,14 +143,22 @@ export function LocalBusinessSchema() {
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "AI automation services",
-          itemListElement: SERVICES.map((service) => ({
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: service.title,
-              url: absoluteUrl(`/services#${service.id}`),
-            },
-          })),
+          itemListElement: SERVICES.map((service) => {
+            const seoPath =
+              service.id === "voice"
+                ? "/services/voice-ai-agents"
+                : service.id === "whatsapp"
+                  ? "/services/whatsapp-ai-agents"
+                  : `/services#${service.id}`;
+            return {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: service.title,
+                url: absoluteUrl(seoPath),
+              },
+            };
+          }),
         },
       }}
     />

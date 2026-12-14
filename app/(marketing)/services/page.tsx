@@ -1,5 +1,6 @@
 import { createPageMetadata } from "@/lib/seo";
 import PageHero from "@/components/sections/PageHero";
+import SeoHubLinks from "@/components/sections/SeoHubLinks";
 import BentoServices from "@/components/sections/BentoServices";
 import SystemFlowSection from "@/components/sections/SystemFlowSection";
 import BookingWebsites from "@/components/sections/BookingWebsites";
@@ -22,6 +23,7 @@ export default function ServicesPage() {
         title="Everything we build"
         description="AI voice agents and receptionists first — plus WhatsApp, email, documents, and workflows behind Sara."
       />
+      <SeoHubLinks />
       <BentoServices />
       <SystemFlowSection />
       <BookingWebsites />

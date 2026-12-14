@@ -284,6 +284,51 @@ export const HOME_SERVICES_PAGE: SeoLandingContent = {
 /** @deprecated Prefer HOME_SERVICES_PAGE — kept for redirects/imports. */
 export const TRADES_PAGE = HOME_SERVICES_PAGE;
 
+export const WHATSAPP_AI_PAGE: SeoLandingContent = {
+  path: "/services/whatsapp-ai-agents",
+  title: "WhatsApp AI Agent for Business Bookings",
+  description:
+    "WhatsApp AI agent that replies instantly, books appointments, and escalates to your team. AI automation for small business messaging — day or night.",
+  badge: "WhatsApp AI",
+  h1: "WhatsApp AI agent that books while you work",
+  lead: "Customers message when it’s convenient for them. Sara’s messaging twin answers on WhatsApp and SMS, books when it can, and hands off with the full thread when it can’t.",
+  answerFirst:
+    "A WhatsApp AI agent replies to customer messages around the clock, answers common questions, takes bookings, and escalates to a human with the conversation attached.",
+  sections: [
+    {
+      heading: "Where customers already are",
+      body: "Runs on your WhatsApp Business number so nothing changes for the customer. After-hours DMs stop sitting unread until Monday.",
+    },
+    {
+      heading: "Bookings and status without a switchboard",
+      body: "Handles availability, appointment requests, and simple order status — the same revenue jobs as voice, on the channel people prefer to type.",
+    },
+    {
+      heading: "Pairs with your AI voice receptionist",
+      body: "Phone and WhatsApp can share one calendar truth. Missed calls and late messages both convert into booked jobs.",
+    },
+  ],
+  bullets: [
+    "WhatsApp AI agent for small business",
+    "SMS where needed",
+    "Calendar booking + human escalation",
+    "Works with Sara voice on the same systems",
+  ],
+  faqs: [
+    {
+      question: "Can a WhatsApp AI agent book appointments?",
+      answer:
+        "Yes. Smart AI Solutions connects WhatsApp to your live calendar so the agent can offer real times, confirm the booking, and escalate when the request needs a person.",
+    },
+  ],
+  related: [
+    { label: "AI voice receptionist", href: "/services/ai-receptionist" },
+    { label: "AI voice agents", href: "/services/voice-ai-agents" },
+    { label: "Talk to Sara", href: "/#talk-to-sara" },
+    { label: "Pricing", href: "/pricing" },
+  ],
+};
+
 export const HOW_IT_WORKS_PAGE: SeoLandingContent = {
   path: "/how-it-works",
   title: "How Our AI Voice Receptionist Works",

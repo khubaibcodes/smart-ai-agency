@@ -33,7 +33,9 @@ const HOME_SERVICE_IDS = [
  * to that anchor rather than the services page.
  */
 const HOME_SERVICE_HREF_OVERRIDES: Record<string, string> = {
-  websites: "/#ai-websites",
+  voice: "/services/voice-ai-agents",
+  whatsapp: "/services/whatsapp-ai-agents",
+  websites: "/services#websites",
 };
 
 export const HOME_SERVICE_HIGHLIGHTS: ServiceHighlight[] = HOME_SERVICE_IDS.map((id) => {
@@ -47,12 +49,31 @@ export const HOME_SERVICE_HIGHLIGHTS: ServiceHighlight[] = HOME_SERVICE_IDS.map(
   };
 });
 
+/** SEO landings for flagship offerings; everything else stays on /services#id. */
+const CATALOG_HREF_OVERRIDES: Record<string, string> = {
+  voice: "/services/voice-ai-agents",
+  whatsapp: "/services/whatsapp-ai-agents",
+};
+
 /** Full catalogue chip strip — proves breadth without another card wall. */
 export const SOLUTION_CATALOG = SERVICES.map((service) => ({
   id: service.id,
   label: service.title,
-  href: `/services#${service.id}`,
+  href: CATALOG_HREF_OVERRIDES[service.id] ?? `/services#${service.id}`,
 }));
+
+/** Industry + offer hubs for internal linking on /services. */
+export const SEO_HUB_LINKS = [
+  { label: "AI Voice Agents", href: "/services/voice-ai-agents" },
+  { label: "AI Voice Receptionist", href: "/services/ai-receptionist" },
+  { label: "WhatsApp AI Agents", href: "/services/whatsapp-ai-agents" },
+  { label: "Dental", href: "/industries/dental" },
+  { label: "Home services", href: "/industries/home-services" },
+  { label: "Salons & gyms", href: "/industries/salons-gyms" },
+  { label: "How it works", href: "/how-it-works" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "FAQ", href: "/faq" },
+] as const;
 
 /**
  * Homepage hero copy.
