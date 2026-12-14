@@ -19,7 +19,7 @@ export default function ContactDetails({ variant = "stack", className }: Contact
           </a>
         </li>
         <li className="flex items-start justify-center gap-2 sm:justify-start">
-          <WhatsAppIcon className="mt-0.5 size-4 shrink-0 text-brand-primary" />
+          <WhatsAppIcon className="mt-0.5 size-4 shrink-0 text-[#25D366]" />
           <a
             href={AGENCY.whatsapp.url}
             target="_blank"
