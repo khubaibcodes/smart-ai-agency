@@ -416,7 +416,7 @@ export const HOME_SHORT = {
     { label: "Clinics", line: "Dental, physio, medical" },
     { label: "Gyms & salons", line: "Fitness, memberships, hair" },
     { label: "Trades & home", line: "HVAC, carpet, detailing" },
-    { label: "Any booking business", line: "If the phone matters, it fits" },
+    { label: "Any booking business", line: "AI receptionist that fits" },
   ],
   close: {
     question: "What would you stop missing tomorrow?",

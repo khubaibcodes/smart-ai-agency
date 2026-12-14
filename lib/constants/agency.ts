@@ -7,7 +7,7 @@ import { SERVICES } from "./services";
 export const AGENCY = {
   name: "Smart AI Solutions",
   shortName: "Smart AI",
-  tagline: "AI Solutions for Every Business",
+  tagline: "AI voice agents that book appointments after hours",
   /**
    * Resolved from `NEXT_PUBLIC_SITE_URL` at build time — see lib/site-url.ts.
    * Never hardcode a domain here: this single value feeds canonicals, OG tags,
@@ -52,6 +52,7 @@ export const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Talk to Sara", href: "/#talk-to-sara" },
   { label: "Services", href: "/services" },
+  { label: "Pricing", href: "/pricing" },
   { label: "Contact", href: "/contact" },
 ] as const;
 
@@ -67,6 +68,11 @@ export const FOOTER_SERVICE_LINKS = SERVICES.map((service) => ({
 export const FOOTER_COMPANY_LINKS = [
   { label: "Talk to Sara", href: "/#talk-to-sara" },
   { label: "Services", href: "/services" },
+  { label: "AI Voice Agents", href: "/services/voice-ai-agents" },
+  { label: "AI Receptionist", href: "/services/ai-receptionist" },
+  { label: "How it works", href: "/how-it-works" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "FAQ", href: "/faq" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Privacy Policy", href: "/privacy" },

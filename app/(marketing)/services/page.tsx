@@ -8,9 +8,9 @@ import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
 
 export const metadata = createPageMetadata({
-  title: "Services",
+  title: "AI Services — Voice, WhatsApp & Automation",
   description:
-    "Voice AI, WhatsApp, email, websites, documents, and workflow automation — the full Smart AI Solutions catalogue.",
+    "AI voice agents, AI receptionist, WhatsApp booking, email agents, document AI, and workflow automation from Smart AI Solutions.",
   path: "/services",
 });
 
@@ -20,13 +20,16 @@ export default function ServicesPage() {
     <>
       <PageHero
         title="Everything we build"
-        description="Deep dive into the agents and systems behind Sara — voice, messaging, booking sites, and more."
+        description="AI voice agents and receptionists first — plus WhatsApp, email, documents, and workflows behind Sara."
       />
       <BentoServices />
       <SystemFlowSection />
       <BookingWebsites />
       <IndustriesSection />
-      <FaqSection subtitle="Questions before you start a project." />
+      <FaqSection
+        schema={false}
+        subtitle="Project questions — see /faq for AI receptionist answers."
+      />
       <CTASection />
     </>
   );

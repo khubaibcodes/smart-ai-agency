@@ -56,8 +56,9 @@ export function OrganizationSchema() {
         },
         image: absoluteUrl("/opengraph-image"),
         description:
-          "AI automation agency building voice agents, messaging and email agents, document Q&A and workflow automation for growing businesses.",
-        slogan: AGENCY.tagline,
+          "Smart AI Solutions builds AI voice agents and AI receptionists that answer after hours, book appointments live, and text confirmations for clinics, salons, gyms, trades, and booking businesses worldwide.",
+        slogan: "AI voice agents that book appointments after hours",
+        alternateName: ["Smart AI", "Smart A Solutions", "Sara AI"],
         sameAs: SAME_AS,
         email: AGENCY.email,
         telephone: AGENCY.phoneTel,
@@ -112,7 +113,7 @@ export function LocalBusinessSchema() {
         parentOrganization: { "@id": ORG_ID },
         image: absoluteUrl("/opengraph-image"),
         description:
-          "AI automation studio in Palmerston North, New Zealand, building voice agents, messaging agents and workflow automation for businesses locally and worldwide.",
+          "AI receptionist and voice-agent studio in Palmerston North, New Zealand — after-hours answering, live appointment booking, and SMS confirmation for businesses locally and worldwide.",
         email: AGENCY.email,
         telephone: AGENCY.phoneTel,
         address: POSTAL_ADDRESS,
@@ -131,11 +132,13 @@ export function LocalBusinessSchema() {
         currenciesAccepted: "NZD",
         knowsAbout: [
           "AI voice agents",
+          "AI receptionist",
+          "AI answering service",
+          "After hours appointment booking",
+          "AI appointment booking",
+          "WhatsApp AI agent",
           "Conversational AI",
-          "Retrieval-augmented generation",
           "Workflow automation",
-          "WhatsApp Business automation",
-          "SharePoint integration",
         ],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
@@ -264,6 +267,40 @@ export function FaqSchema({ items }: { items: FaqItem[] }) {
             text: item.answer,
           },
         })),
+      }}
+    />
+  );
+}
+
+/** Sara — SoftwareApplication for AEO / product entity clarity. */
+export function SoftwareApplicationSchema() {
+  return (
+    <JsonLd
+      schema={{
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "@id": `${AGENCY.domain}/#sara`,
+        name: "Sara",
+        alternateName: "Sara AI voice agent",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        description:
+          "Sara is an AI voice agent and AI receptionist from Smart AI Solutions. She answers business phone calls after hours, books appointments into a live calendar, and sends SMS confirmations for clinics, salons, gyms, and trades.",
+        url: absoluteUrl("/#talk-to-sara"),
+        provider: { "@id": ORG_ID },
+        offers: {
+          "@type": "Offer",
+          priceCurrency: "NZD",
+          availability: "https://schema.org/InStock",
+          url: absoluteUrl("/pricing"),
+          description: "Starter packages under $1,000 — fixed quote after discovery call.",
+        },
+        featureList: [
+          "After-hours AI call answering",
+          "Live calendar appointment booking",
+          "SMS booking confirmation",
+          "Human handoff with transcript",
+        ],
       }}
     />
   );

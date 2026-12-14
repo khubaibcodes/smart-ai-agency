@@ -9,9 +9,9 @@ import SectionBadge from "@/components/ui/section-badge";
 import { BreadcrumbSchema } from "@/components/ui/json-ld";
 
 export const metadata = createPageMetadata({
-  title: "Contact",
+  title: "Book a Free Discovery Call",
   description:
-    "Contact Smart AI Solutions — book a free discovery call or send us a message about your AI project.",
+    "Contact Smart AI Solutions to book a free 30-minute discovery call about AI voice agents, AI receptionists, and after-hours booking.",
   path: "/contact",
 });
 

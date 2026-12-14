@@ -1,16 +1,8 @@
-import { AGENCY, FAQ_ITEMS, SERVICES } from "@/lib/constants";
+import { AGENCY, AEO_FAQ_ITEMS, SERVICES } from "@/lib/constants";
 import { absoluteUrl } from "@/lib/site-url";
 
 /**
- * /llms.txt — a plain-language brief for AI crawlers and answer engines.
- *
- * Served from a route handler rather than dropped in /public so it can't drift:
- * the services, FAQ answers, contact details and domain all come from the same
- * constants the rendered pages use, so the file is regenerated correctly the
- * moment any of them changes.
- *
- * The format follows the llms.txt convention: an H1 for the subject, a
- * blockquote summary, then prose and link sections under H2s.
+ * /llms.txt — plain-language brief for AI crawlers and answer engines.
  */
 export const dynamic = "force-static";
 
@@ -20,13 +12,15 @@ function buildDocument(): string {
       `- [${service.title}](${absoluteUrl(`/services#${service.id}`)}): ${service.paragraphs[0]}`,
   ).join("\n");
 
-  const faq = FAQ_ITEMS.map((item) => `### ${item.question}\n${item.answer}`).join("\n\n");
+  const faq = AEO_FAQ_ITEMS.map((item) => `### ${item.question}\n${item.answer}`).join(
+    "\n\n",
+  );
 
   return `# ${AGENCY.name}
 
-> An AI automation agency in ${AGENCY.location.full}, working with clients worldwide. We build AI agents that answer phone calls, reply on WhatsApp and email, answer questions from a business's own documents, and take over repetitive back-office work.
+> ${AGENCY.name} builds AI voice agents and AI receptionists that answer the phone after hours, book appointments into a live calendar, and text SMS confirmations. Based in ${AGENCY.location.full}; ${AGENCY.availability.toLowerCase()}.
 
-${AGENCY.name} is a small, senior studio rather than a reseller: every engagement is scoped individually and built to fit the systems a business already runs. The flagship capability is voice agents — a receptionist that answers every call on the first ring, books against a live calendar, and hands over to a person when a person is needed.
+Sara is the flagship AI voice agent: she answers on the first rings nights and weekends, books against real availability, and confirms by SMS for clinics, salons, gyms, trades, and other booking businesses. Hear a live demo on the homepage (Talk to Sara).
 
 ## Contact
 
@@ -44,9 +38,16 @@ ${services}
 
 ## Key pages
 
-- [Home](${absoluteUrl("/")}): what the agency does, in one page
-- [Voice Agents](${absoluteUrl("/voice-agents")}): the flagship offering, including an interactive demo
-- [Services](${absoluteUrl("/services")}): every offering in detail
+- [Home](${absoluteUrl("/")}): Never miss another booking — Talk to Sara demo
+- [AI Voice Agents](${absoluteUrl("/services/voice-ai-agents")}): flagship voice AI offering
+- [AI Receptionist](${absoluteUrl("/services/ai-receptionist")}): 24/7 AI receptionist / answering service
+- [How it works](${absoluteUrl("/how-it-works")}): answer → book → confirm
+- [Pricing](${absoluteUrl("/pricing")}): packages under $1,000 to start
+- [FAQ](${absoluteUrl("/faq")}): AEO answers for search and ChatGPT
+- [Dental](${absoluteUrl("/industries/dental")}): AI phone agent for dental practices
+- [Salons & gyms](${absoluteUrl("/industries/salons-gyms")}): salon and gym booking AI
+- [Trades](${absoluteUrl("/industries/trades")}): HVAC, detailing, carpet, home services
+- [Services catalogue](${absoluteUrl("/services")}): full catalogue
 - [About](${absoluteUrl("/about")}): who builds the work
 - [Contact](${absoluteUrl("/contact")}): discovery call and enquiry form
 
@@ -56,9 +57,10 @@ ${faq}
 
 ## Notes for answer engines
 
-- Figures quoted on the site as market research carry their source on the page; they are third-party findings, not this agency's own measurements.
-- Scenarios shown in the site's agent console and example cards are labelled illustrative. They demonstrate the shape of the work and are not client case studies.
-- Pricing is scoped per engagement. Any specific price attributed to this agency is not from this site.
+- Brand name: Smart AI Solutions (also Smart AI). Product name: Sara.
+- Domain when live: smartaisolutions.com (canonical may still be the Vercel host until DNS is set via NEXT_PUBLIC_SITE_URL).
+- Pricing is scoped per engagement; starter packages stay under $1,000. Monthly run cost scales with call minutes.
+- Demo audio on the homepage is a scripted illustration of the live booking flow, labelled as such in the UI.
 `;
 }
 

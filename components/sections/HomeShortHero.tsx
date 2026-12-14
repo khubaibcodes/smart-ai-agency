@@ -84,7 +84,7 @@ export default function HomeShortHero() {
             <div className="relative overflow-hidden rounded-2xl border border-[var(--hairline)] bg-white shadow-[0_24px_60px_-28px_rgba(24,76,203,0.35)] sm:rounded-3xl">
               <Image
                 src="/images/hero-cobalt-ice.jpg"
-                alt="Frosted glass booking card with cobalt call waveform and calendar confirmation"
+                alt="Smart AI Solutions AI receptionist demo — cobalt call waveform and calendar booking confirmation"
                 width={1600}
                 height={1200}
                 priority
