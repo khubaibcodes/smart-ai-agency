@@ -7,12 +7,13 @@ import HomeWhoFor from "@/components/sections/HomeWhoFor";
 import CreateYourReceptionist from "@/components/sections/CreateYourReceptionist";
 import HomeFaq from "@/components/sections/HomeFaq";
 import HomeClose from "@/components/sections/HomeClose";
+import SeoHubLinks from "@/components/sections/SeoHubLinks";
 import { ServiceSchema, SoftwareApplicationSchema } from "@/components/ui/json-ld";
 
 export const metadata = createPageMetadata({
   title: DEFAULT_TITLE,
   description:
-    "Sara answers your phone after hours, books the job live, and texts confirmation. Never miss another booking. AI voice receptionist for clinics, salons, gyms & trades.",
+    "Smart AI Solutions builds an AI receptionist and AI voice agent that answers calls, books appointments, and texts confirmation — for small businesses worldwide.",
   path: "/",
 });
 
@@ -36,6 +37,7 @@ export default function HomePage() {
       <TalkToSara />
       <HomeBenefits />
       <HomeWhoFor />
+      <SeoHubLinks title="AI receptionist for your business" />
       <CreateYourReceptionist />
       <HomeFaq />
       <HomeClose />

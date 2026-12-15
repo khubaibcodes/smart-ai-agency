@@ -57,8 +57,8 @@ export function OrganizationSchema() {
         image: absoluteUrl("/opengraph-image"),
         description:
           "Smart AI Solutions builds AI voice agents and AI receptionists that answer after hours, book appointments live, and text confirmations for clinics, salons, gyms, trades, and booking businesses worldwide.",
-        slogan: "AI voice agents that book appointments after hours",
-        alternateName: ["Smart AI", "Smart A Solutions", "Sara AI"],
+        slogan: "AI receptionist and AI voice agent that books appointments",
+        alternateName: ["Smart AI", "Sara"],
         sameAs: SAME_AS,
         email: AGENCY.email,
         telephone: AGENCY.phoneTel,

@@ -26,6 +26,26 @@ export const HOME_FAQ_ITEMS: FaqItem[] = [
     answer:
       "Put an after-hours AI answering service on your existing line. Sara answers on the first rings nights and weekends, books the job, and texts confirmation — so callers don’t hang up or call a competitor.",
   },
+  {
+    question: "What is an AI receptionist for small business?",
+    answer:
+      "It is a phone receptionist small teams can afford overnight. Smart AI Solutions’ AI receptionist answers when you are with a customer or closed, books the appointment, and texts confirmation.",
+  },
+  {
+    question: "What is an after hours AI receptionist?",
+    answer:
+      "An after hours AI receptionist picks up nights, weekends, and holidays. Sara books a real calendar slot and sends the details by SMS, so the call does not wait until morning.",
+  },
+  {
+    question: "What is an AI answering service for small business?",
+    answer:
+      "An AI answering service for small business takes the call, captures the job, and either books it or hands it to a person with the transcript. It is built for clinics, salons, gyms, HVAC, and plumbing.",
+  },
+  {
+    question: "What is AI appointment booking?",
+    answer:
+      "AI appointment booking means the caller gets a confirmed time on the call. Sara checks live availability, writes the appointment, and texts confirmation before they hang up.",
+  },
 ];
 
 export const AEO_FAQ_ITEMS: FaqItem[] = [
@@ -92,10 +112,10 @@ export const VOICE_AI_PAGE: SeoLandingContent = {
   description:
     "AI voice agents that answer after hours, book appointments live, and text confirmation. Built for clinics, salons, gyms, HVAC & home services.",
   badge: "AI Voice Agents",
-  h1: "AI voice agents that never miss the call",
-  lead: "Sara answers your phone after hours, books the job into your live calendar, and texts confirmation — so you stop losing bookings overnight.",
+  h1: "AI voice agent that books the call",
+  lead: "Sara is the AI voice agent from Smart AI Solutions. She answers after hours, books the job, and texts confirmation.",
   answerFirst:
-    "An AI voice agent is a phone agent that speaks naturally, understands callers, and can book appointments without a human on the line.",
+    "An AI voice agent speaks with the caller, understands the request, and books the appointment without a person on the line. Smart AI Solutions’ agent, Sara, works as an AI receptionist for small businesses: she answers after hours, checks the live calendar, and texts confirmation.",
   sections: [
     {
       heading: "After-hours AI call handling",
@@ -127,6 +147,11 @@ export const VOICE_AI_PAGE: SeoLandingContent = {
       answer:
         "Sara discloses that she’s an automated assistant when required, and hands off to a person when the caller asks or the request is outside what she handles.",
     },
+    {
+      question: "Is an AI voice agent the same as an AI receptionist?",
+      answer:
+        "On this site they do the same job. The AI voice agent answers the phone. The AI receptionist books the appointment and confirms it by text.",
+    },
   ],
   related: [
     { label: "AI voice receptionist", href: "/services/ai-receptionist" },
@@ -142,10 +167,10 @@ export const AI_RECEPTIONIST_PAGE: SeoLandingContent = {
   description:
     "AI voice receptionist that answers every call, books appointments in real time, and sends SMS confirmations. Perfect for dental, HVAC, salons, and home service businesses.",
   badge: "AI Voice Receptionist",
-  h1: "24/7 AI voice receptionist that books appointments",
-  lead: "An AI virtual receptionist that answers after hours, books into your live calendar, and texts confirmation — without overnight staff.",
+  h1: "AI receptionist that books appointments",
+  lead: "Smart AI Solutions’ AI receptionist answers when you cannot, books the time, and texts confirmation.",
   answerFirst:
-    "An AI voice receptionist answers your business phone like a front desk: greets callers, books appointments in real time, and confirms by SMS — day or night.",
+    "An AI receptionist from Smart AI Solutions answers your business phone like a front desk. It greets the caller, books the appointment in real time, and confirms by SMS — including after hours, when a small team is with a customer or the office is closed.",
   sections: [
     {
       heading: "24/7 AI receptionist coverage",
@@ -168,9 +193,19 @@ export const AI_RECEPTIONIST_PAGE: SeoLandingContent = {
   ],
   faqs: [
     {
-      question: "Is an AI voice receptionist good for small business?",
+      question: "Is an AI receptionist good for small business?",
       answer:
-        "Yes — especially if missed calls cost you jobs. An AI answering service covers nights and weekends at a fraction of human overnight staffing, while booking into your real calendar.",
+        "Yes, when missed calls cost you jobs. An AI receptionist covers nights and weekends for less than overnight staff, and books into your real calendar.",
+    },
+    {
+      question: "Can an AI receptionist book appointments?",
+      answer:
+        "Yes. Sara checks live availability, books the slot while the caller is still on the line, and sends an SMS confirmation.",
+    },
+    {
+      question: "Does an after hours AI receptionist replace my team?",
+      answer:
+        "No. It covers the calls you cannot take. Complex or upset callers can still be handed to a person, with the transcript attached.",
     },
   ],
   related: [
@@ -190,7 +225,7 @@ export const DENTAL_PAGE: SeoLandingContent = {
   h1: "AI voice receptionist for dental practices",
   lead: "Patients call after hours. Sara answers, books the cleaning or consult, and texts confirmation — while your team is offline.",
   answerFirst:
-    "An AI voice receptionist for dental practices answers after-hours calls, books against the practice calendar, and sends SMS confirmation so patients aren’t left on voicemail.",
+    "An AI receptionist for dental practices, from Smart AI Solutions, answers after-hours calls, books against the practice calendar, and sends SMS confirmation so patients are not left on voicemail.",
   sections: [
     {
       heading: "Never miss a dental booking call",
@@ -199,6 +234,22 @@ export const DENTAL_PAGE: SeoLandingContent = {
     {
       heading: "Real practice calendar",
       body: "She won’t book 10 PM when you’re closed. She negotiates a real slot and confirms by text — the same flow you can hear in Talk to Sara.",
+    },
+    {
+      heading: "A typical after-hours call",
+      body: "A patient calls at 7:40 pm for a cleaning. Sara offers the next open morning, books it, and texts the time before they hang up.",
+    },
+  ],
+  faqs: [
+    {
+      question: "Can an AI receptionist book dental appointments?",
+      answer:
+        "Yes. Sara books cleanings and consults against the practice calendar and texts the patient a confirmation.",
+    },
+    {
+      question: "What happens if the dental call is urgent?",
+      answer:
+        "Sara captures the details and hands the call to a person when it is outside a normal booking.",
     },
   ],
   bullets: [
@@ -223,7 +274,7 @@ export const SALONS_GYMS_PAGE: SeoLandingContent = {
   h1: "AI voice receptionist for salons & gyms",
   lead: "Tours, memberships, and cuts don’t wait for opening hours. Sara answers, books the slot, and texts confirmation.",
   answerFirst:
-    "An AI voice receptionist for salons and gyms answers after-hours calls, books against your live calendar, and texts confirmation so chairs and trainers stay full.",
+    "An AI receptionist for salons and gyms, from Smart AI Solutions, answers after-hours calls, books against your live calendar, and texts confirmation so chairs and trainers stay full.",
   sections: [
     {
       heading: "Salon AI receptionist",
@@ -232,6 +283,22 @@ export const SALONS_GYMS_PAGE: SeoLandingContent = {
     {
       heading: "Gym tour and membership calls",
       body: "After-hours tour requests convert when someone answers. Sara books the walkthrough and confirms by SMS.",
+    },
+    {
+      heading: "A typical booking",
+      body: "Someone calls after close for a Friday cut. Sara checks the stylist’s calendar, books 3 pm, and texts the confirmation.",
+    },
+  ],
+  faqs: [
+    {
+      question: "Can an AI receptionist book salon appointments?",
+      answer:
+        "Yes. Sara books cuts and color against the live calendar and texts the client the time.",
+    },
+    {
+      question: "Can it book gym tours after hours?",
+      answer:
+        "Yes. After-hours tour and membership calls get a real slot and an SMS confirmation instead of voicemail.",
     },
   ],
   bullets: [
@@ -257,7 +324,7 @@ export const HOME_SERVICES_PAGE: SeoLandingContent = {
   h1: "AI voice receptionist for HVAC & plumbing",
   lead: "You’re on a job. The phone rings. Sara answers, captures the work, books the visit, and texts confirmation.",
   answerFirst:
-    "An AI answering service for HVAC and plumbing answers while you’re on-site, books jobs against your calendar, and texts confirmation so after-hours calls don’t go to a competitor.",
+    "An AI answering service for HVAC and plumbing, from Smart AI Solutions, answers while you are on-site, books the job, and texts confirmation so after-hours calls do not go to a competitor.",
   sections: [
     {
       heading: "HVAC after-hours booking",
@@ -266,6 +333,22 @@ export const HOME_SERVICES_PAGE: SeoLandingContent = {
     {
       heading: "Plumbing and home service jobs",
       body: "Plumbing, detailing, carpet cleaning, and other home-service booking calls convert when someone answers nights and weekends — Sara does that on your line.",
+    },
+    {
+      heading: "A typical job call",
+      body: "A burst-pipe call comes in while you are under a sink. Sara books the next visit for 2:30 pm and texts the address and time.",
+    },
+  ],
+  faqs: [
+    {
+      question: "Can an AI answering service book HVAC jobs?",
+      answer:
+        "Yes. Sara takes the after-hours repair call, books a daytime visit on your calendar, and texts confirmation.",
+    },
+    {
+      question: "Does it work for plumbing and other home services?",
+      answer:
+        "Yes. Plumbing, detailing, and similar booking calls are handled the same way: answer, book the job, confirm by SMS.",
     },
   ],
   bullets: [
@@ -331,14 +414,14 @@ export const WHATSAPP_AI_PAGE: SeoLandingContent = {
 
 export const HOW_IT_WORKS_PAGE: SeoLandingContent = {
   path: "/how-it-works",
-  title: "How Our AI Voice Receptionist Works",
+  title: "How an AI Receptionist Books Appointments | Smart AI Solutions",
   description:
-    "How Sara works: answer the call, book the appointment live, text confirmation. Simple AI voice agent flow for booking businesses.",
+    "How the Smart AI Solutions AI receptionist works: answer the call, book the appointment, text confirmation. A simple AI voice agent flow.",
   badge: "How it works",
-  h1: "How Sara books the call",
-  lead: "Three steps. No new phone number required. You keep control of the calendar.",
+  h1: "How the AI receptionist books the call",
+  lead: "Three steps. No new phone number. You keep the calendar.",
   answerFirst:
-    "Sara answers the phone, books against your live calendar, and texts confirmation — then hands off to a human when the caller needs one.",
+    "An AI receptionist from Smart AI Solutions answers the phone, books against your live calendar, and texts confirmation. A person still takes the call when the caller needs one.",
   sections: [
     {
       heading: "1. Answer",
@@ -369,14 +452,14 @@ export const HOW_IT_WORKS_PAGE: SeoLandingContent = {
 
 export const PRICING_PAGE: SeoLandingContent = {
   path: "/pricing",
-  title: "AI Voice Receptionist Pricing",
+  title: "AI Receptionist Pricing | Smart AI Solutions",
   description:
-    "AI voice receptionist and voice agent packages under $1,000 to start. Book a free discovery call for a fixed quote from Smart AI Solutions.",
+    "AI receptionist and AI voice agent packages from Smart AI Solutions start under $1,000. Book a free discovery call for a fixed quote.",
   badge: "Pricing",
-  h1: "Simple pricing for AI that answers",
-  lead: "Starter builds stay under $1,000. Monthly run cost scales with call minutes. No surprise invoices.",
+  h1: "AI receptionist pricing, kept simple",
+  lead: "Starter builds stay under $1,000. Monthly cost follows call minutes. No surprise invoices.",
   answerFirst:
-    "Smart AI Solutions scopes AI voice receptionist builds under $1,000 for starter packages, then a monthly run fee based on call volume — quoted after a free discovery call.",
+    "Smart AI Solutions prices an AI receptionist under $1,000 to start, then a monthly fee based on call volume. You get a fixed quote after a free discovery call.",
   sections: [
     {
       heading: "Starter → Pro (all under $1,000)",

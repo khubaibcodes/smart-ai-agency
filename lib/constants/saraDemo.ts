@@ -393,9 +393,10 @@ export const SARA_DEMO = {
 } as const;
 
 export const HOME_SHORT = {
-  eyebrow: "AI that answers the phone",
-  headline: "Never miss another booking.",
-  subline: "Sara answers after hours, books the job, and texts the confirmation — while you sleep.",
+  eyebrow: "Smart AI Solutions",
+  headline: "AI receptionist. Never miss the booking.",
+  subline:
+    "Our AI voice agent answers after hours, books the job, and texts the confirmation.",
   primaryCta: { label: "Talk to Sara", href: "#talk-to-sara" },
   secondaryCta: { label: "Book a Free Call", href: "/contact" },
   benefits: [
