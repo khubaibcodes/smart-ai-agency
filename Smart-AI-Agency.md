@@ -278,4 +278,5 @@ npm run lint     # ESLint  ⚠️ currently fails to start, see Known issues
 - [ ] Email notification on new lead
 - [ ] Substantiate or soften the hero stats
 - [ ] Google Search Console verification
-- [ ] Rebuild admin panel as a protected Next.js route
+- [x] Rebuild admin panel as a protected Next.js route (`/admin` owner-only; sales Today/Outbound/Setup; not linked from public nav)
+- [ ] Wire production `ADMIN_PANEL_PASSWORD` + local `SELLBIRD_*` env for live outbox in owner panel
