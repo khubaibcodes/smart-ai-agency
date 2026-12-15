@@ -1,29 +1,14 @@
-import { Inter, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import { LocalBusinessSchema, OrganizationSchema, WebSiteSchema } from "@/components/ui/json-ld";
 import { rootMetadata } from "@/lib/seo";
 
-/** Body / UI. */
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-/** Display face for headings — Cobalt & Ice. */
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-/** Instrumentation: console output, metrics, micro-labels. */
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-  weight: ["400", "500"],
-});
+/**
+ * Loaded with a stylesheet link, not next/font.
+ * next/font fetches Google CSS at build time and crashes on Vercel
+ * (TypeError: Cannot read properties of null (reading '1')).
+ */
+const FONT_STYLESHEET =
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap";
 
 export const metadata = rootMetadata;
 
@@ -33,11 +18,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${manrope.variable} ${jetbrains.variable}`}
-    >
+    <html lang="en">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="stylesheet" href={FONT_STYLESHEET} />
         <OrganizationSchema />
         <WebSiteSchema />
         <LocalBusinessSchema />
