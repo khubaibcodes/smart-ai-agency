@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import type { SeoLandingContent } from "@/lib/constants/aeo";
 import PageHero from "@/components/sections/PageHero";
+import HomeStoryGallery from "@/components/sections/HomeStoryGallery";
 import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
 import SectionBadge from "@/components/ui/section-badge";
@@ -15,9 +16,12 @@ import {
 export default function SeoLandingPage({
   content,
   serviceName,
+  showStory = false,
 }: {
   content: SeoLandingContent;
   serviceName?: string;
+  /** Centered photo story — used where the missed-call problem should be visible. */
+  showStory?: boolean;
 }) {
   return (
     <>
@@ -45,6 +49,8 @@ export default function SeoLandingPage({
         title={content.h1}
         description={content.lead}
       />
+
+      {showStory ? <HomeStoryGallery /> : null}
 
       <section className="py-12 md:py-16">
         <div className="container-site max-w-3xl">

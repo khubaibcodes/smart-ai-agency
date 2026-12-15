@@ -30,7 +30,7 @@ const AI_CRAWLERS = [
 ];
 
 /** Never useful in an answer, and noise in an index. */
-const DISALLOW = ["/api/", "/admin"];
+const DISALLOW = ["/api/", "/admin", "/api/receptionist/"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

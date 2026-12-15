@@ -13,6 +13,7 @@ export default function AiReceptionistPage() {
     <SeoLandingPage
       content={AI_RECEPTIONIST_PAGE}
       serviceName="AI Voice Receptionist"
+      showStory
     />
   );
 }
