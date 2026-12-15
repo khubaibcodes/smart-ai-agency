@@ -17,7 +17,7 @@ async function handle(req: NextRequest, ctx: Ctx) {
     init.body = await req.arrayBuffer();
     init.headers = new Headers({ "Content-Type": req.headers.get("content-type") || "application/json" });
   }
-  const upstream = await proxySellbird(path, init);
+  const upstream = await proxySellbird(path, init, req.nextUrl.search);
   const body = await upstream.arrayBuffer();
   const out = new NextResponse(body, { status: upstream.status });
   const ct = upstream.headers.get("content-type");

@@ -11,6 +11,12 @@ interface SettingsEnv {
   smtp_password_set?: boolean;
 }
 
+interface EngineStatus {
+  running?: boolean;
+  pid?: number | null;
+  sending_paused?: string;
+}
+
 export default function SetupPanel() {
   const [host, setHost] = useState<string>(SALES_DECISIONS.smtpHostHint);
   const [port, setPort] = useState<string>("465");
@@ -20,15 +26,23 @@ export default function SetupPanel() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [engine, setEngine] = useState<EngineStatus | null>(null);
+  const [logs, setLogs] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     setError("");
     try {
-      const env = await sellbirdApi<SettingsEnv>("/api/settings");
+      const [env, status, logPayload] = await Promise.all([
+        sellbirdApi<SettingsEnv>("/api/settings"),
+        sellbirdApi<EngineStatus>("/api/sellbird/status"),
+        sellbirdApi<{ lines?: string[] }>("/api/sellbird/logs"),
+      ]);
       if (env.smtp_host) setHost(env.smtp_host);
       if (env.smtp_port) setPort(String(env.smtp_port));
       if (env.smtp_username) setUsername(env.smtp_username);
       setPasswordSet(!!env.smtp_password_set);
+      setEngine(status);
+      setLogs(Array.isArray(logPayload.lines) ? logPayload.lines.slice(-40) : []);
     } catch (e) {
       setError(e instanceof AdminApiError ? e.message : "Could not load settings.");
     }
@@ -37,6 +51,23 @@ export default function SetupPanel() {
   useEffect(() => {
     load();
   }, [load]);
+
+  async function engineAction(action: "start" | "stop") {
+    setBusy(true);
+    setMessage("");
+    try {
+      const res = await sellbirdApi<{ success?: boolean; message?: string }>(
+        `/api/sellbird/${action}`,
+        { method: "POST" },
+      );
+      setMessage(res.message || (res.success ? `Engine ${action}ed.` : `Engine ${action} failed.`));
+      await load();
+    } catch (e) {
+      setError(e instanceof AdminApiError ? e.message : `Could not ${action} engine.`);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function onSave(e: FormEvent) {
     e.preventDefault();
@@ -133,6 +164,45 @@ export default function SetupPanel() {
           Save SMTP
         </button>
       </form>
+
+      <section className="space-y-3 rounded-xl border border-[var(--hairline)] bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-semibold">Engine</h3>
+            <p className="text-sm text-brand-muted">
+              {engine?.running
+                ? `Running${engine.pid ? ` (pid ${engine.pid})` : ""}`
+                : "Idle"}
+              {engine?.sending_paused ? ` · sending paused` : ""}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={busy || !!engine?.running}
+              onClick={() => engineAction("start")}
+              className="rounded-lg bg-brand-primary px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              Start
+            </button>
+            <button
+              type="button"
+              disabled={busy || !engine?.running}
+              onClick={() => engineAction("stop")}
+              className="rounded-lg border border-[var(--hairline)] px-3 py-1.5 text-sm font-semibold disabled:opacity-50"
+            >
+              Stop
+            </button>
+          </div>
+        </div>
+        {logs.length > 0 ? (
+          <pre className="max-h-48 overflow-auto rounded-lg bg-muted/70 p-3 font-mono text-[11px] leading-relaxed text-brand-muted">
+            {logs.join("\n")}
+          </pre>
+        ) : (
+          <p className="text-sm text-brand-muted">No engine log lines yet.</p>
+        )}
+      </section>
     </div>
   );
 }

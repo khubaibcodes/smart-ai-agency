@@ -26,6 +26,7 @@ export function sellbirdConfigured(): boolean {
 export async function proxySellbird(
   pathParts: string[],
   init: RequestInit,
+  search = "",
 ): Promise<Response> {
   const base = sellbirdApiBase();
   const token = process.env.SELLBIRD_DASHBOARD_TOKEN?.trim();
@@ -41,7 +42,8 @@ export async function proxySellbird(
   }
 
   const sub = pathParts.map(encodeURIComponent).join("/");
-  const target = `${base}/api/${sub}`;
+  const qs = search && search.startsWith("?") ? search : search ? `?${search}` : "";
+  const target = `${base}/api/${sub}${qs}`;
   const headers = new Headers();
   headers.set("Authorization", `Bearer ${token}`);
   headers.set("Accept", "application/json");

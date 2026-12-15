@@ -8,6 +8,10 @@ const NAV = [
   { href: "/admin", label: "Home", exact: true },
   { href: "/admin/sales/today", label: "Today" },
   { href: "/admin/sales/outbound", label: "Outbound" },
+  { href: "/admin/sales/inbound", label: "Inbound" },
+  { href: "/admin/sales/people", label: "People" },
+  { href: "/admin/sales/calendar", label: "Calendar" },
+  { href: "/admin/sales/numbers", label: "Numbers" },
   { href: "/admin/sales/setup", label: "Setup" },
 ];
 
