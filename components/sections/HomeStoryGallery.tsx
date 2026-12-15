@@ -1,56 +1,145 @@
+"use client";
+
+import { useEffect, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import { STORY_BEATS } from "@/lib/constants/storyImages";
 
+const SLIDE_MS = 5200;
+
 /**
- * Compact proof list. A small scene on the left, the outcome on the right.
- * Photos stay thumbnail-sized so the page never becomes a stack of posters.
+ * Reception-style slide: one picture, and only the open line explains itself.
+ * The other lines stay quiet until they are selected.
  */
 export default function HomeStoryGallery() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = STORY_BEATS.length;
+
+  useEffect(() => {
+    if (paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => {
+      setIndex((current) => (current + 1) % count);
+    }, SLIDE_MS);
+    return () => window.clearInterval(id);
+  }, [paused, index, count]);
+
+  function go(next: number) {
+    setIndex((next + count) % count);
+  }
+
+  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
+    const start = Number(event.currentTarget.dataset.x ?? "0");
+    const delta = event.clientX - start;
+    if (delta > 48) go(index - 1);
+    else if (delta < -48) go(index + 1);
+  }
+
   return (
     <section
       id="while-you-work"
-      className="scroll-mt-[var(--navbar-h)] border-y border-border bg-brand-bg py-12 md:py-16"
+      className="scroll-mt-[var(--navbar-h)] border-y border-border bg-brand-bg py-14 md:py-20"
       aria-labelledby="story-gallery-heading"
+      aria-roledescription="carousel"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setPaused(false);
+        }
+      }}
     >
       <div className="container-site">
-        <header className="mx-auto max-w-2xl text-center">
-          <p className="mono-label">While you work</p>
-          <h2
-            id="story-gallery-heading"
-            className="mt-3 text-2xl font-bold tracking-[-0.03em] md:text-4xl md:leading-[1.1]"
-          >
-            Your hands are full. The phone still rings.
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground md:text-base">
-            Sara answers, books the job, and sends the confirmation.
-          </p>
-        </header>
+        <h2
+          id="story-gallery-heading"
+          className="max-w-xl text-3xl font-bold tracking-[-0.035em] text-[var(--brand-text)] md:text-[2.6rem] md:leading-[1.08]"
+        >
+          Your hands are full. The phone still rings.
+        </h2>
 
-        <ol className="mx-auto mt-8 max-w-3xl divide-y divide-[var(--hairline)] overflow-hidden rounded-2xl border border-[var(--hairline)] bg-card shadow-[0_16px_40px_-28px_rgba(24,76,203,0.45)]">
-          {STORY_BEATS.map((beat) => (
-            <li key={beat.src} className="flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-5">
-              <figure className="w-44 shrink-0 overflow-hidden rounded-xl border border-[var(--hairline)] bg-muted sm:w-60 md:w-72">
-                <Image
-                  src={beat.src}
-                  alt={beat.alt}
-                  width={640}
-                  height={360}
-                  sizes="(max-width: 640px) 176px, (max-width: 768px) 240px, 288px"
-                  className="h-auto w-full"
-                />
-              </figure>
-              <div className="min-w-0 text-left">
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-brand-primary">
-                  {beat.label}
-                </p>
-                <h3 className="mt-1 text-base font-semibold tracking-[-0.02em] text-[var(--brand-text)] md:text-lg">
-                  {beat.line}
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{beat.note}</p>
+        <div className="mt-10 grid items-center gap-8 lg:mt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(16rem,0.9fr)] lg:gap-16 xl:gap-24">
+          <div className="min-w-0">
+            <div
+              className="overflow-hidden rounded-[1.75rem]"
+              onPointerDown={(event) => {
+                event.currentTarget.dataset.x = String(event.clientX);
+              }}
+              onPointerUp={onPointerUp}
+            >
+              <div
+                className="flex transition-transform duration-500 ease-out motion-reduce:transition-none"
+                style={{ transform: `translateX(-${index * 100}%)` }}
+              >
+                {STORY_BEATS.map((item, itemIndex) => (
+                  <figure key={item.src} className="w-full shrink-0">
+                    <Image
+                      src={item.src}
+                      alt={item.alt}
+                      width={1200}
+                      height={675}
+                      sizes="(max-width: 1024px) 100vw, 640px"
+                      priority={itemIndex === 0}
+                      className="h-auto w-full"
+                    />
+                  </figure>
+                ))}
               </div>
-            </li>
-          ))}
-        </ol>
+            </div>
+
+            <div className="mt-5 flex items-center justify-center gap-2" role="tablist" aria-label="Story scenes">
+              {STORY_BEATS.map((item, itemIndex) => {
+                const selected = itemIndex === index;
+                return (
+                  <button
+                    key={item.src}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-label={item.label}
+                    onClick={() => go(itemIndex)}
+                    className={
+                      selected
+                        ? "h-1.5 w-6 rounded-full bg-[var(--brand-text)]"
+                        : "size-1.5 rounded-full bg-[var(--brand-text)]/25 hover:bg-[var(--brand-text)]/50"
+                    }
+                  />
+                );
+              })}
+            </div>
+          </div>
+
+          <ul className="min-w-0">
+            {STORY_BEATS.map((item, itemIndex) => {
+              const selected = itemIndex === index;
+              return (
+                <li key={item.src}>
+                  <button
+                    type="button"
+                    onClick={() => go(itemIndex)}
+                    aria-expanded={selected}
+                    className="w-full rounded-xl px-1 py-3 text-left"
+                  >
+                    <span
+                      className={
+                        selected
+                          ? "block text-lg font-semibold tracking-[-0.02em] text-[var(--brand-text)] md:text-xl"
+                          : "block text-lg text-[#9AA6B8] transition-colors hover:text-[var(--brand-text)] md:text-xl"
+                      }
+                    >
+                      {item.line}
+                    </span>
+                    {selected ? (
+                      <span className="mt-2 block max-w-md text-sm leading-relaxed text-muted-foreground md:text-[15px]">
+                        {item.note}
+                      </span>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </section>
   );
