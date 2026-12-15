@@ -2,8 +2,10 @@ export type StoryBeat = {
   src: string;
   alt: string;
   label: string;
-  /** One centered line the visitor can feel. */
+  /** Short headline beside the photo. */
   line: string;
+  /** What the screen is showing, placed to the right of the image. */
+  note: string;
 };
 
 /**
@@ -15,49 +17,50 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     src: "/images/story-plumber.jpg",
     label: "Plumbing",
-    line: "You’re under the sink. The next job is already booked.",
+    line: "You’re under the sink.",
+    note: "Burst pipe, 2:30 PM. Sara booked the job while you worked.",
     alt: "Plumber repairing pipes under a kitchen sink while an AI receptionist books a 2:30 PM burst-pipe job",
   },
   {
     src: "/images/story-dentist.jpg",
     label: "Dental",
-    line: "You’re with a patient. Tomorrow at 10 is confirmed.",
+    line: "You’re with a patient.",
+    note: "Cleaning tomorrow at 10 AM, confirmed before you put the tools down.",
     alt: "Dentist treating a patient while an AI voice receptionist books a cleaning for tomorrow at 10 AM",
-  },
-  {
-    src: "/images/story-physio.jpg",
-    label: "Physio",
-    line: "Mid-session. Wednesday at 11 is on the calendar.",
-    alt: "Physiotherapist treating a patient while an AI receptionist books a Wednesday 11 AM session",
   },
   {
     src: "/images/story-salon.jpg",
     label: "Salon",
-    line: "Scissors in your hand. Friday at 3 is taken.",
+    line: "Scissors are in your hand.",
+    note: "Haircut Friday at 3 PM. The receptionist took the call.",
     alt: "Salon stylist cutting hair while an AI receptionist books a Friday 3 PM haircut",
   },
   {
     src: "/images/story-hvac.jpg",
     label: "HVAC",
-    line: "You’re on the ladder. Today at 4 is covered.",
+    line: "You’re on the ladder.",
+    note: "Emergency repair today at 4 PM, handled while you were on the job.",
     alt: "HVAC technician repairing an outdoor unit while an AI answering service books an emergency repair for 4 PM",
   },
   {
     src: "/images/story-mechanic.jpg",
     label: "Auto",
-    line: "Hands in the engine. Saturday at 9 is confirmed.",
+    line: "Hands are in the engine.",
+    note: "Service Saturday at 9 AM. Answered and booked while you worked.",
     alt: "Mechanic working under a car hood while an AI phone agent books a Saturday 9 AM service",
   },
   {
     src: "/images/story-after-hours.jpg",
     label: "After hours",
-    line: "The office is dark. 11:42 on Sunday still gets an answer.",
+    line: "The office is dark.",
+    note: "Answered at 11:42 pm on Sunday. Details sent to you.",
     alt: "Empty dental reception at night with a desk phone and a note that the AI receptionist answered at 11:42 pm Sunday",
   },
   {
     src: "/images/story-spam.jpg",
     label: "Real calls only",
-    line: "The scam call ends before it ever finds you.",
+    line: "A scam call comes in.",
+    note: "Robocall caught and ended. It never reached you.",
     alt: "Electrician at a panel while an AI receptionist blocks a spam robocall so it never reaches him",
   },
 ];
