@@ -29,13 +29,13 @@ export default function HomeStoryGallery() {
         <ol className="mx-auto mt-8 max-w-3xl divide-y divide-[var(--hairline)] overflow-hidden rounded-2xl border border-[var(--hairline)] bg-card shadow-[0_16px_40px_-28px_rgba(24,76,203,0.45)]">
           {STORY_BEATS.map((beat) => (
             <li key={beat.src} className="flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-5">
-              <figure className="w-28 shrink-0 overflow-hidden rounded-xl border border-[var(--hairline)] bg-muted sm:w-40 md:w-52">
+              <figure className="w-44 shrink-0 overflow-hidden rounded-xl border border-[var(--hairline)] bg-muted sm:w-60 md:w-72">
                 <Image
                   src={beat.src}
                   alt={beat.alt}
                   width={640}
                   height={360}
-                  sizes="(max-width: 640px) 112px, 208px"
+                  sizes="(max-width: 640px) 176px, (max-width: 768px) 240px, 288px"
                   className="h-auto w-full"
                 />
               </figure>
