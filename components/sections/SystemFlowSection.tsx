@@ -23,7 +23,7 @@ export default function SystemFlowSection() {
   return (
     <section
       id="system"
-      className="section-cv section-padding scroll-mt-[var(--navbar-h)] border-y border-border bg-brand-bg-2"
+      className="section-cv section-padding scroll-mt-[var(--navbar-h)] bg-brand-bg-2"
     >
       <div className="container-site">
         <SectionHeader
@@ -88,7 +88,7 @@ export default function SystemFlowSection() {
                       {SYSTEM_FLOW.steps.map((step) => (
                         <span
                           key={step.title}
-                          className="rounded-full border border-[var(--hairline)] bg-brand-bg/60 px-2.5 py-1 text-[10px] font-medium text-brand-muted"
+                          className="rounded-full bg-brand-primary px-2.5 py-1 text-[11px] font-semibold text-white"
                         >
                           {step.title}
                         </span>

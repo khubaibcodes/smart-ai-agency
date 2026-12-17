@@ -47,7 +47,7 @@ export default function WorkflowGraph() {
   const assembled = WORKFLOW_NODES.length * NODE_STEP + EDGE_DRAW;
 
   return (
-    <section className="section-cv noise-overlay relative overflow-hidden border-y border-border bg-brand-bg-2 section-padding">
+    <section className="section-cv noise-overlay relative overflow-hidden bg-brand-bg-2 section-padding">
       <div
         className="pointer-events-none absolute inset-0 hero-grid opacity-[0.35]"
         aria-hidden="true"

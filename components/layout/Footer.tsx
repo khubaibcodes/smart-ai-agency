@@ -6,7 +6,7 @@ import { AGENCY, FOOTER_COMPANY_LINKS, FOOTER_SERVICE_LINKS } from "@/lib/consta
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border bg-brand-bg-2">
+    <footer className="bg-[#E7F0FA]">
       <div className="container-site grid gap-10 py-12 sm:grid-cols-2 sm:py-14 lg:grid-cols-4">
         <div className="text-center sm:text-left">
         <div className="flex justify-center sm:justify-start">
@@ -84,7 +84,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-border py-6 text-center text-sm text-muted-foreground">
+      <div className="bg-[#E0EAF6] py-6 text-center text-sm text-muted-foreground">
         <p>&copy; {new Date().getFullYear()} {AGENCY.name}. All rights reserved.</p>
       </div>
     </footer>

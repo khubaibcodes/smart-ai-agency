@@ -24,7 +24,7 @@ export default function HomeShortHero() {
         {/* Mobile: copy → art. Desktop: two-column split. */}
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
           <div className="min-w-0 text-left">
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand-primary/20 bg-brand-primary/[0.08] px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-brand-primary">
+            <p className="inline-flex items-center gap-2 rounded-full bg-brand-primary px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-white shadow-sm shadow-brand-primary/25">
               <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
               {HOME_SHORT.eyebrow}
             </p>
@@ -63,14 +63,14 @@ export default function HomeShortHero() {
               </Button>
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-2 text-[12px] text-brand-dim">
-              <span className="rounded-full border border-[var(--hairline)] bg-white/80 px-3 py-1.5">
+            <div className="mt-8 flex flex-wrap gap-2">
+              <span className="rounded-full bg-brand-primary px-3.5 py-1.5 text-[13px] font-semibold text-white shadow-sm shadow-brand-primary/25">
                 Answers in under a ring
               </span>
-              <span className="rounded-full border border-[var(--hairline)] bg-white/80 px-3 py-1.5">
+              <span className="rounded-full bg-brand-primary px-3.5 py-1.5 text-[13px] font-semibold text-white shadow-sm shadow-brand-primary/25">
                 Books live calendar
               </span>
-              <span className="rounded-full border border-[var(--hairline)] bg-white/80 px-3 py-1.5">
+              <span className="rounded-full bg-brand-primary px-3.5 py-1.5 text-[13px] font-semibold text-white shadow-sm shadow-brand-primary/25">
                 SMS confirmation
               </span>
             </div>

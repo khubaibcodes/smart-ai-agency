@@ -20,7 +20,7 @@ export default function PageHero({
   return (
     <section
       className={cn(
-        "noise-overlay relative overflow-hidden border-b border-border pt-[calc(var(--navbar-h)+3.5rem)] pb-16 md:pb-20",
+        "noise-overlay relative overflow-hidden bg-[linear-gradient(180deg,#F7FAFF_0%,#EEF4FC_100%)] pt-[calc(var(--navbar-h)+3.5rem)] pb-16 md:pb-24",
         className
       )}
     >

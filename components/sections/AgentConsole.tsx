@@ -149,7 +149,7 @@ export default function AgentConsole({
           <span className="size-2.5 rounded-full bg-brand-primary/40" />
         </div>
         <span className="mono-label">agent · {trace.label}</span>
-        <span className="ml-auto rounded-full border border-[var(--hairline)] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-brand-dim">
+        <span className="ml-auto rounded-full bg-brand-primary px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white">
           illustrative trace
         </span>
       </div>

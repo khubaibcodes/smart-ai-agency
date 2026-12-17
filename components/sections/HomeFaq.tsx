@@ -14,7 +14,7 @@ import {
  */
 export default function HomeFaq() {
   return (
-    <section id="faq" className="scroll-mt-[var(--navbar-h)] py-14 md:py-20">
+    <section id="faq" className="scroll-mt-[var(--navbar-h)] bg-brand-bg-2 py-16 md:py-24">
       <FaqSchema items={HOME_FAQ_ITEMS} />
       <div className="container-site max-w-3xl">
         <p className="text-center mono-label">FAQ</p>

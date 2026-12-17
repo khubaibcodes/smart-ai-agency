@@ -121,7 +121,10 @@ export default function TalkToSara({ className }: { className?: string }) {
   return (
     <section
       id="talk-to-sara"
-      className={cn("scroll-mt-[var(--navbar-h)] py-16 md:py-24", className)}
+      className={cn(
+        "scroll-mt-[var(--navbar-h)] bg-[linear-gradient(180deg,#FFFFFF_0%,#F3F7FF_55%,#FFFFFF_100%)] py-16 md:py-24",
+        className,
+      )}
     >
       <div className="container-site">
         <div className="mx-auto max-w-xl text-center">
@@ -150,10 +153,10 @@ export default function TalkToSara({ className }: { className?: string }) {
                 disabled={busy}
                 onClick={() => selectBusiness(item)}
                 className={cn(
-                  "shrink-0 rounded-full border px-3 py-2 text-[13px] font-medium transition-colors sm:px-4 sm:text-sm",
+                  "shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors sm:px-4",
                   selected
-                    ? "border-brand-primary/50 bg-brand-primary/15 text-[var(--brand-text)]"
-                    : "border-[var(--hairline)] bg-card text-brand-muted hover:border-brand-primary/30 hover:text-[var(--brand-text)]",
+                    ? "bg-brand-primary text-white shadow-sm shadow-brand-primary/25"
+                    : "bg-muted text-[var(--brand-text)] hover:bg-[#D9E6F6]",
                   busy && !selected && "opacity-50",
                 )}
               >
@@ -361,30 +364,36 @@ function SpeakerCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border px-3 py-3 text-center transition-colors",
-        active
-          ? "border-brand-primary/45 bg-brand-primary/[0.1]"
-          : "border-[var(--hairline)] bg-muted/50",
+        "rounded-2xl px-3 py-3.5 text-center transition-colors",
+        agent
+          ? active
+            ? "bg-[linear-gradient(165deg,#184CCB_0%,#2E63D6_55%,#155E75_100%)] text-white shadow-md shadow-brand-primary/25"
+            : "bg-[linear-gradient(165deg,#E7F0FF_0%,#F8FBFF_48%,#D4E7FF_100%)] text-[var(--brand-text)]"
+          : active
+            ? "bg-[linear-gradient(165deg,#155E75_0%,#1C7C90_55%,#184CCB_100%)] text-white shadow-md shadow-secondary/20"
+            : "bg-[linear-gradient(165deg,#E5F6F8_0%,#F8FCFD_48%,#D2F0F4_100%)] text-[var(--brand-text)]",
       )}
     >
       <span
         className={cn(
-          "mx-auto flex size-9 items-center justify-center rounded-full border",
+          "mx-auto flex size-9 items-center justify-center rounded-full",
           active
-            ? "border-brand-primary/40 text-brand-primary"
-            : "border-[var(--hairline)] text-brand-dim",
+            ? "bg-white/15 text-white"
+            : agent
+              ? "bg-white text-brand-primary"
+              : "bg-white text-secondary",
         )}
       >
         {agent ? <Phone className="size-3.5" /> : <User className="size-3.5" />}
       </span>
       <p className="mt-2 text-sm font-semibold">{name}</p>
-      <p className="text-[11px] text-brand-dim">{role}</p>
+      <p className={cn("text-xs", active ? "text-white/80" : "text-brand-muted")}>{role}</p>
       {active ? (
         <span className="mt-1.5 inline-flex gap-0.5" aria-hidden="true">
           {[0, 1, 2].map((i) => (
             <span
               key={i}
-              className="inline-block w-0.5 animate-pulse rounded-full bg-brand-primary"
+              className="inline-block w-0.5 animate-pulse rounded-full bg-white"
               style={{ height: 10 + i * 3, animationDelay: `${i * 120}ms` }}
             />
           ))}

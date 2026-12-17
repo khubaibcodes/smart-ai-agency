@@ -44,7 +44,7 @@ export default function AgentTraceSignature() {
     <section
       ref={ref}
       id="agent-trace"
-      className="section-cv relative overflow-hidden border-y border-border bg-[#0c0c11] section-padding"
+      className="section-cv relative overflow-hidden bg-[#0c0c11] section-padding"
       onPointerMove={(event) => {
         if (reduced) return;
         const rect = ref.current?.getBoundingClientRect();

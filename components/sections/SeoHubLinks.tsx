@@ -8,7 +8,7 @@ export default function SeoHubLinks({
   title?: string;
 }) {
   return (
-    <section className="border-b border-border py-8 md:py-10">
+    <section className="bg-[linear-gradient(180deg,#F7FAFF_0%,#EEF4FC_100%)] py-12 md:py-16">
       <div className="container-site">
         <p className="mono-label text-center md:text-left">{title}</p>
         <ul className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
@@ -16,7 +16,7 @@ export default function SeoHubLinks({
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-sm text-secondary transition-colors hover:border-brand-primary/35 hover:text-brand-primary"
+                className="inline-flex min-h-11 items-center rounded-full bg-brand-primary px-4 text-sm font-semibold text-white shadow-sm shadow-brand-primary/20 transition-colors hover:bg-brand-primary-dark"
               >
                 {link.label}
               </Link>

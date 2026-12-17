@@ -22,7 +22,7 @@ export default function ExamplesSection() {
   return (
     <section
       id="examples"
-      className="scroll-mt-[var(--navbar-h)] border-y border-border bg-brand-bg-2 section-padding"
+      className="scroll-mt-[var(--navbar-h)] bg-brand-bg-2 section-padding"
     >
       <div className="container-site">
         <div className="mx-auto max-w-2xl text-center">
@@ -52,7 +52,7 @@ export default function ExamplesSection() {
                     <ServiceIcon name={example.icon} className="size-5" />
                   </div>
                   <span className="mono-label">{example.channel}</span>
-                  <span className="ml-auto shrink-0 rounded-full border border-[var(--hairline)] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-brand-dim">
+                  <span className="ml-auto shrink-0 rounded-full bg-brand-primary px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white">
                     {EXAMPLES_SECTION.tag}
                   </span>
                 </div>

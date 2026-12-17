@@ -147,6 +147,8 @@
   }
 
   html {
+    /* One step above the 16px default so body, headings, and UI scale together. */
+    font-size: 112.5%;
     scroll-behavior: smooth;
     background-color: var(--brand-bg);
     scrollbar-width: none;
@@ -235,7 +237,7 @@
   /* ---------- instrumentation typography ---------- */
 
   .mono-label {
-    @apply font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-brand-dim;
+    @apply font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-dim;
   }
 
   .mono-value {

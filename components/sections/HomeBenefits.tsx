@@ -5,7 +5,7 @@ const ICONS = [CheckCircle2, CalendarCheck, MessageSquare];
 
 export default function HomeBenefits() {
   return (
-    <section className="py-14 sm:py-16 md:py-20">
+    <section className="bg-[linear-gradient(180deg,#F7FAFF_0%,#FFFFFF_45%,#F7FAFF_100%)] py-16 sm:py-20 md:py-24">
       <div className="container-site">
         <p className="text-center mono-label">Why businesses switch</p>
         <h2 className="mx-auto mt-3 max-w-lg text-center text-2xl font-bold tracking-[-0.03em] md:text-3xl">

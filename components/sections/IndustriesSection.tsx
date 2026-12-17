@@ -3,7 +3,6 @@ import { INDUSTRIES, INDUSTRIES_SECTION } from "@/lib/constants";
 import { StaggerGroup, StaggerItem } from "@/components/ui/motion-primitives";
 import SectionBadge from "@/components/ui/section-badge";
 import { ServiceIcon } from "@/components/ui/service-icon";
-import { cn } from "@/lib/utils";
 
 /**
  * "Who We Work With".
@@ -13,13 +12,13 @@ import { cn } from "@/lib/utils";
  * same template repeated. Rows scan faster for recognition ("that's me"),
  * which is this section's only job.
  *
- * Layout: sticky heading on the left from lg up, rows on the right separated
- * by hairlines. Pain sits in muted text, the fix in full-contrast text, so the
+ * Layout: sticky heading on the left from lg up, rows on the right as solid
+ * cards. Pain sits in muted text, the fix in full-contrast text, so the
  * eye lands on the answer rather than the problem.
  */
 export default function IndustriesSection() {
   return (
-    <section id="industries" className="section-cv scroll-mt-[var(--navbar-h)] section-padding">
+    <section id="industries" className="section-cv scroll-mt-[var(--navbar-h)] bg-brand-bg-2 section-padding">
       <div className="container-site">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div className="lg:sticky lg:top-[calc(var(--navbar-h)+3rem)] lg:self-start">
@@ -36,15 +35,10 @@ export default function IndustriesSection() {
             </p>
           </div>
 
-          <StaggerGroup stagger={0.06} amount={0.1} className="lg:pt-2">
-            {INDUSTRIES.map((industry, index) => (
+          <StaggerGroup stagger={0.06} amount={0.1} className="flex flex-col gap-3 lg:pt-2">
+            {INDUSTRIES.map((industry) => (
               <StaggerItem key={industry.id}>
-                <div
-                  className={cn(
-                    "group grid gap-4 py-7 sm:grid-cols-[auto_1fr] sm:gap-6",
-                    index > 0 && "border-t border-[var(--hairline)]",
-                  )}
-                >
+                <div className="group grid gap-4 rounded-2xl bg-white px-4 py-6 sm:grid-cols-[auto_1fr] sm:gap-6 sm:px-5">
                   <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[var(--hairline)] bg-brand-primary/[0.06] text-brand-primary transition-colors duration-300 group-hover:border-brand-primary/30">
                     <ServiceIcon name={industry.icon} className="size-5" />
                   </div>
@@ -62,7 +56,7 @@ export default function IndustriesSection() {
           </StaggerGroup>
         </div>
 
-        <p className="mx-auto mt-12 max-w-2xl border-t border-[var(--hairline)] pt-8 text-center text-sm leading-relaxed text-muted-foreground">
+        <p className="mx-auto mt-14 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground">
           {INDUSTRIES_SECTION.closing}
         </p>
       </div>

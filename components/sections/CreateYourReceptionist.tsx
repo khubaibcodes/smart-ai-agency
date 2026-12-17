@@ -185,7 +185,7 @@ export default function CreateYourReceptionist() {
   return (
     <section
       id="create-receptionist"
-      className="scroll-mt-[var(--navbar-h)] py-14 md:py-20"
+      className="scroll-mt-[var(--navbar-h)] bg-white py-16 md:py-24"
       aria-labelledby="create-receptionist-heading"
     >
       <div className="container-site max-w-3xl">
@@ -278,7 +278,7 @@ export default function CreateYourReceptionist() {
                     {profile.services.slice(0, 5).map((s) => (
                       <li
                         key={s}
-                        className="rounded-full border border-border bg-card px-3 py-1 text-xs"
+                        className="rounded-full bg-brand-primary px-3 py-1 text-xs font-semibold text-white"
                       >
                         {s}
                       </li>

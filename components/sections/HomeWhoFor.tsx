@@ -13,7 +13,7 @@ const HREFS = [
 
 export default function HomeWhoFor() {
   return (
-    <section className="relative overflow-hidden border-y border-border bg-brand-bg-2 py-14 md:py-16">
+    <section className="relative overflow-hidden bg-brand-bg-2 py-16 md:py-20">
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(165,223,255,0.35),transparent_60%)]"
         aria-hidden="true"

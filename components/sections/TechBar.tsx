@@ -7,7 +7,7 @@ import { TECH_STACK } from "@/lib/constants";
  */
 export default function TechBar() {
   return (
-    <section className="relative border-y border-border bg-brand-bg-2 py-9 depth-stage">
+    <section className="relative bg-brand-bg-2 py-12 depth-stage">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(217,161,91,0.06),transparent_65%)]" aria-hidden="true" />
       <div className="container-site relative">
         <p className="mb-6 text-center">
@@ -26,9 +26,9 @@ export default function TechBar() {
               {TECH_STACK.map((tool) => (
                 <span
                   key={tool}
-                  className="depth-card flex shrink-0 items-center gap-2 rounded-full border border-[var(--hairline)] bg-brand-card/70 px-4 py-2 font-mono text-xs text-brand-muted backdrop-blur-sm transition-colors hover:border-brand-primary/30 hover:text-[var(--brand-text)]"
+                  className="flex shrink-0 items-center gap-2 rounded-full bg-brand-primary px-4 py-2 font-mono text-xs font-medium text-white shadow-sm shadow-brand-primary/20"
                 >
-                  <span className="size-1 rounded-full bg-brand-primary/60" aria-hidden="true" />
+                  <span className="size-1.5 rounded-full bg-white/80" aria-hidden="true" />
                   {tool}
                 </span>
               ))}

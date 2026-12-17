@@ -242,7 +242,7 @@ export default function BookingWebsites() {
             {BOOKING_INDUSTRIES.map((industry) => (
               <span
                 key={industry}
-                className="rounded-full border border-[var(--hairline)] bg-brand-card/70 px-4 py-2 font-mono text-xs text-brand-muted"
+                className="rounded-full bg-brand-primary px-4 py-2 font-mono text-xs font-medium text-white shadow-sm shadow-brand-primary/20"
               >
                 {industry}
               </span>

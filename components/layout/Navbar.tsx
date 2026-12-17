@@ -24,17 +24,19 @@ export default function Navbar() {
   const navLinkClass = (href: string) => {
     const isActive = resolveActiveNavLink(href, pathname, activeSection);
     return cn(
-      "relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
-      isActive ? "text-brand-primary" : "text-brand-muted hover:text-[var(--brand-text)]",
+      "relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
+      isActive
+        ? "bg-brand-primary text-white shadow-sm shadow-brand-primary/25"
+        : "text-brand-muted hover:bg-muted hover:text-[var(--brand-text)]",
     );
   };
 
   const mobileLinkClass = (href: string) => {
     const isActive = resolveActiveNavLink(href, pathname, activeSection);
     return cn(
-      "w-full max-w-sm rounded-lg px-4 py-3 text-center text-sm font-medium transition-colors",
+      "w-full max-w-sm rounded-full px-4 py-3 text-center text-sm font-semibold transition-colors",
       isActive
-        ? "border border-brand-primary/25 bg-brand-primary/10 text-brand-primary"
+        ? "bg-brand-primary text-white shadow-sm shadow-brand-primary/25"
         : "text-brand-muted hover:bg-muted hover:text-[var(--brand-text)]",
     );
   };
@@ -44,8 +46,8 @@ export default function Navbar() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
         scrolled || open
-          ? "border-b border-border bg-brand-bg/95 backdrop-blur-xl shadow-sm"
-          : "bg-brand-bg/80 backdrop-blur-md",
+          ? "bg-brand-bg shadow-[0_10px_30px_-24px_rgba(18,32,56,0.45)]"
+          : "bg-brand-bg",
       )}
     >
       <div className="container-site grid h-[var(--navbar-h)] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
@@ -54,20 +56,11 @@ export default function Navbar() {
         </div>
 
         <nav className="hidden items-center justify-center gap-1 md:flex" aria-label="Main navigation">
-          {NAV_LINKS.map((link) => {
-            const isActive = resolveActiveNavLink(link.href, pathname, activeSection);
-            return (
-              <Link key={link.href} href={link.href} className={navLinkClass(link.href)}>
-                {isActive ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-lg border border-brand-primary/20 bg-brand-primary/10"
-                  />
-                ) : null}
-                <span className="relative z-10">{link.label}</span>
-              </Link>
-            );
-          })}
+          {NAV_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className={navLinkClass(link.href)}>
+              {link.label}
+            </Link>
+          ))}
         </nav>
 
         <div className="hidden items-center justify-self-end md:flex">
@@ -88,7 +81,7 @@ export default function Navbar() {
       </div>
 
       {open ? (
-        <div className="border-t border-border bg-brand-bg/98 backdrop-blur-xl md:hidden">
+        <div className="bg-brand-bg shadow-[0_16px_30px_-24px_rgba(18,32,56,0.4)] md:hidden">
           <nav className="container-site flex flex-col items-center gap-1 py-4" aria-label="Mobile navigation">
             {NAV_LINKS.map((link) => (
               <Link

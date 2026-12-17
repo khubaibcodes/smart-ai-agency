@@ -96,14 +96,14 @@ export default function SeoLandingPage({
             </Button>
           </div>
 
-          <nav className="mt-12 border-t border-border pt-8" aria-label="Related pages">
+          <nav className="mt-14" aria-label="Related pages">
             <p className="mono-label">Related</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {content.related.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-sm text-secondary transition-colors hover:border-brand-primary/35 hover:text-brand-primary"
+                    className="inline-flex min-h-11 items-center rounded-full bg-brand-primary px-4 text-sm font-semibold text-white shadow-sm shadow-brand-primary/20 transition-colors hover:bg-brand-primary-dark"
                   >
                     {link.label}
                   </Link>

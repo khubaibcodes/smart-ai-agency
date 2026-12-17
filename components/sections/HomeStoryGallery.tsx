@@ -38,7 +38,7 @@ export default function HomeStoryGallery() {
   return (
     <section
       id="while-you-work"
-      className="scroll-mt-[var(--navbar-h)] border-y border-border bg-brand-bg py-14 md:py-20"
+      className="scroll-mt-[var(--navbar-h)] bg-brand-bg-2 bg-[linear-gradient(180deg,#EEF4FC_0%,#F7FAFF_100%)] py-16 md:py-24"
       aria-labelledby="story-gallery-heading"
       aria-roledescription="carousel"
       onMouseEnter={() => setPaused(true)}

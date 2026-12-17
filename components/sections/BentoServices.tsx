@@ -162,7 +162,7 @@ export default function BentoServices() {
               <StaggerItem key={item.id}>
                 <Link
                   href={item.href}
-                  className="inline-flex min-h-10 items-center rounded-full border border-[var(--hairline)] bg-brand-card/60 px-3.5 text-[13px] text-brand-muted transition-colors hover:border-brand-primary/35 hover:text-brand-primary"
+                  className="inline-flex min-h-10 items-center rounded-full bg-brand-primary px-3.5 text-[13px] font-semibold text-white shadow-sm shadow-brand-primary/20 transition-colors hover:bg-brand-primary-dark"
                 >
                   {item.label}
                 </Link>
