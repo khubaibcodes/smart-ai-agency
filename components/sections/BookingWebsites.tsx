@@ -96,7 +96,7 @@ export default function BookingWebsites() {
         {/* ---------- show, don't tell ---------- */}
         <div
           id="booking-demo"
-          className="mx-auto mt-16 grid max-w-6xl scroll-mt-[var(--navbar-h)] items-center gap-12 lg:grid-cols-2 lg:gap-16"
+          className="mx-auto mt-16 grid grid-cols-1 max-w-6xl scroll-mt-[var(--navbar-h)] items-center gap-12 lg:grid-cols-2 lg:gap-16"
         >
           {/* Console first in the DOM so it stacks above the explanation on
               mobile; moved to the right column from lg up. */}

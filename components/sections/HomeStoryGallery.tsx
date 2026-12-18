@@ -71,7 +71,7 @@ export default function HomeStoryGallery() {
                 className="flex transition-transform duration-500 ease-out motion-reduce:transition-none"
                 style={{ transform: `translateX(-${index * 100}%)` }}
               >
-                {STORY_BEATS.map((item, itemIndex) => (
+                {STORY_BEATS.map((item) => (
                   <figure key={item.src} className="w-full shrink-0">
                     <Image
                       src={item.src}
@@ -79,8 +79,8 @@ export default function HomeStoryGallery() {
                       width={1200}
                       height={675}
                       sizes="(max-width: 1024px) 100vw, 640px"
-                      priority={itemIndex === 0}
-                      className="h-auto w-full"
+                      unoptimized
+                      className="aspect-[4/3] w-full object-cover object-top"
                     />
                   </figure>
                 ))}

@@ -462,8 +462,8 @@ export const PRICING_PAGE: SeoLandingContent = {
     "Smart AI Solutions prices an AI receptionist under $1,000 to start, then a monthly fee based on call volume. You get a fixed quote after a free discovery call.",
   sections: [
     {
-      heading: "Starter → Pro (all under $1,000)",
-      body: "Under $250 · $250–$500 · $500–$750 · $750–$1,000. We match the package to the job: message-taking vs live calendar booking vs multi-business flows.",
+      heading: "What affects the setup cost?",
+      body: "Taking messages needs less setup than checking a live calendar or routing calls across multiple businesses. We scope those connections before quoting.",
     },
     {
       heading: "What you get",

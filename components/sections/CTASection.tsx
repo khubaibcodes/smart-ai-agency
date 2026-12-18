@@ -7,16 +7,14 @@ export default function CTASection() {
   return (
     <section
       id="contact"
-      className="section-padding scroll-mt-[var(--navbar-h)] bg-gradient-to-br from-brand-primary/15 via-brand-bg to-brand-bg-2"
+      className="studio-close section-padding"
     >
       <div className="container-site text-center">
         <h2 className="text-3xl font-bold tracking-[-0.02em] md:text-[2.6rem]">
-          Ready for AI that actually helps?
+          Which call would you like Sara to take?
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-          Tell us what&apos;s eating your week — calls, messages, bookings, or admin. We&apos;ll
-          map a simple plan and say honestly what AI can take off you. Book a{" "}
-          {AGENCY.discoveryCall}.
+          Bring a real example to your {AGENCY.discoveryCall}. We’ll walk through how it could work.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Magnetic className="w-full sm:w-auto">
@@ -25,7 +23,7 @@ export default function CTASection() {
             </Button>
           </Magnetic>
           <Button asChild size="lg" variant="outline" className="w-full rounded-full sm:w-auto">
-            <Link href="/contact">Get a Custom Quote</Link>
+            <Link href="/#talk-to-sara">Hear a sample call</Link>
           </Button>
         </div>
       </div>

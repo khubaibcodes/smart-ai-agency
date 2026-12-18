@@ -22,7 +22,7 @@ export default function HomeFaq() {
           What people ask about AI voice receptionists
         </h2>
         <p className="mx-auto mt-3 max-w-lg text-center text-sm text-muted-foreground">
-          Short answers for search and voice. Full list on our{" "}
+          Find more answers on our{" "}
           <Link href="/faq" className="text-secondary underline-offset-4 hover:underline">
             FAQ page
           </Link>

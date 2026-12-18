@@ -18,9 +18,10 @@ export default function FaqPage() {
     <>
       <BreadcrumbSchema trail={[{ name: "FAQ", path: "/faq" }]} />
       <PageHero
-        badge={<SectionBadge>AEO FAQ</SectionBadge>}
+        art="chat"
+        badge={<SectionBadge>Help centre</SectionBadge>}
         title="AI voice receptionist FAQ"
-        description="Direct answers people ask Google, ChatGPT, and Perplexity about AI voice agents that answer after hours and book appointments."
+        description="Find out how Sara answers calls, books appointments and handles after-hours enquiries."
       />
       <FaqSection
         items={AEO_FAQ_ITEMS}
@@ -30,7 +31,7 @@ export default function FaqPage() {
             Common <span className="gradient-text">questions</span>
           </>
         }
-        subtitle="Written for humans and answer engines — short, factual, quotable."
+        subtitle="Explore setup, pricing and everyday calls."
         className="bg-brand-bg"
       />
       <CTASection />

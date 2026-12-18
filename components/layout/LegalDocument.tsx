@@ -11,9 +11,9 @@ export default function LegalDocument({
   sections: LegalSection[];
 }) {
   return (
-    <article className="container-site mx-auto max-w-3xl py-16 md:py-24">
+    <article aria-label={title} className="container-site mx-auto max-w-3xl py-16 md:py-24">
       <header className="mb-10 text-center sm:text-left">
-        <h1 className="text-3xl font-bold md:text-4xl">{title}</h1>
+
         <p className="mt-3 text-sm text-muted-foreground">Last updated: {updated}</p>
       </header>
 

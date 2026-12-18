@@ -1,0 +1,362 @@
+.sara-home {
+  --blue: #174de3;
+  background: white;
+  color: #0a1734;
+  padding-top: var(--navbar-h);
+}
+.sara-home section {
+  scroll-margin-top: var(--navbar-h);
+}
+.sara-stage {
+  position: relative;
+  background: #fffcf7;
+  isolation: isolate;
+}
+.sara-photo,
+.sara-stage:after {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 58%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 34%;
+  z-index: -2;
+}
+.sara-stage:after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #fffcf7, transparent 35%);
+}
+.sara-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(550px, 44vw, 710px);
+  padding-block: 60px;
+}
+.sara-copy {
+  width: 50%;
+}
+.sara-home small,
+.sara-actions,
+.sara-home button,
+.sara-actions a,
+.sara-receipt,
+.sara-picker,
+.sara-receipt span,
+.sara-script strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sara-home small {
+  color: var(--blue);
+  font-weight: 750;
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+.sara-home h1 {
+  font-size: clamp(50px, 5.35vw, 84px);
+  font-weight: 780;
+  line-height: 1.02;
+  letter-spacing: -0.062em;
+  margin: 24px 0;
+}
+.sara-home h1 span {
+  display: block;
+  color: var(--blue);
+  max-width: 11ch;
+  text-wrap: balance;
+}
+.sara-copy p {
+  font-size: clamp(17px, 1.4vw, 21px);
+  max-width: 42ch;
+  line-height: 1.55;
+  color: #36455c;
+  margin-bottom: 30px;
+}
+.sara-actions {
+  flex-wrap: wrap;
+}
+.sara-actions button,
+.sara-actions a,
+.sara-picker button {
+  border: 1px solid #d7deea;
+  border-radius: 14px;
+  padding: 15px 21px;
+  background: white;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.sara-actions button {
+  background: var(--blue);
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 6px 16px #174de32b;
+}
+.sara-home button:hover,
+.sara-actions a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px #12346920;
+}
+.sara-receipt {
+  position: absolute;
+  right: 5%;
+  bottom: 8%;
+  background: #fffffff5;
+  padding: 16px 28px 16px 10px;
+  border-radius: 22px;
+  box-shadow: 0 18px 56px #08153440;
+  backdrop-filter: blur(14px);
+}
+.sara-receipt img,
+.sara-listen img {
+  mix-blend-mode: multiply;
+}
+.sara-receipt strong {
+  display: block;
+  font-size: 20px;
+  margin: 3px 0;
+}
+.sara-receipt span,
+.sara-script strong {
+  font-size: 14px;
+  color: #087449;
+  font-weight: 650;
+  gap: 6px;
+}
+.sara-receipt small {
+  font-size: 11px;
+}
+.sara-picker {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-block: 32px;
+  border-bottom: 1px solid #e0e7f3;
+}
+.sara-picker b {
+  margin-right: 16px;
+}
+.sara-picker button {
+  border-radius: 32px;
+  padding: 12px 18px;
+  font-size: 15px;
+}
+.sara-picker button[aria-pressed="true"] {
+  color: var(--blue);
+  background: #edf4ff;
+  border-color: var(--blue);
+}
+.sara-home h2,
+#create-receptionist-heading,
+#faq h2 {
+  font-size: clamp(32px, 3.6vw, 54px);
+  letter-spacing: -0.048em;
+  line-height: 1.1;
+  font-weight: 740;
+}
+.sara-steps,
+.sara-listen {
+  padding-block: clamp(58px, 6vw, 100px);
+  text-align: center;
+}
+.sara-steps > div,
+.sara-listen > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.sara-steps article {
+  margin-top: 34px;
+}
+.sara-home article img,
+.sara-listen img {
+  margin: auto;
+}
+.sara-steps h3 {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.sara-steps p {
+  max-width: 30ch;
+  margin: 10px auto;
+  color: #52617a;
+}
+.sara-listen {
+  background: linear-gradient(135deg, #eff7ff, #eef0ff);
+}
+.sara-listen > div {
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+}
+.sara-listen small,
+.sara-listen .sara-actions {
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.sara-listen input {
+  accent-color: var(--blue);
+  width: 65%;
+}
+.sara-script {
+  background: white;
+  text-align: left;
+  border-radius: 28px;
+  padding: 24px;
+  box-shadow: 0 24px 64px #264aa612;
+}
+.sara-script p {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  font-size: 15px;
+  padding: 10px;
+  border-radius: 10px;
+}
+.sara-script p[aria-current="true"] {
+  background: #eaf1ff;
+}
+.sara-script b {
+  color: var(--blue);
+}
+.sara-script strong {
+  margin-top: 14px;
+  padding: 14px;
+  background: #edfff5;
+  border-radius: 12px;
+}
+.sara-home ~ #contact .panel {
+  background: linear-gradient(120deg, #102661, #164de5);
+  color: white;
+}
+.sara-home ~ #contact .panel :is(h2, p) {
+  color: white;
+}
+.sara-home ~ #contact .panel a {
+  background: white;
+  color: #153ca8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sara-listen img[data-playing="true"] {
+    animation: breathe 3s ease-in-out infinite alternate;
+  }
+  @keyframes breathe {
+    to {
+      transform: scale(0.92) rotate(12deg);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .sara-steps img {
+      animation: lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    @keyframes lift {
+      from {
+        transform: translateY(26px) rotate(-7deg);
+      }
+      to {
+        transform: none;
+      }
+    }
+  }
+}
+@media (max-width: 960px) {
+  .sara-actions button,
+  .sara-actions a {
+    padding: 13px;
+    font-size: 14px;
+  }
+  .sara-copy p {
+    max-width: 35ch;
+  }
+  .sara-receipt {
+    right: 2%;
+    padding: 12px;
+  }
+  .sara-receipt img {
+    width: 65px;
+  }
+}
+@media (max-width: 760px) {
+  .sara-stage {
+    padding-bottom: clamp(300px, 78vw, 410px);
+  }
+  .sara-frame {
+    min-height: 0;
+    padding-block: 36px 0;
+    position: static;
+  }
+  .sara-copy {
+    width: 100%;
+  }
+  .sara-home h1 {
+    font-size: clamp(41px, 11vw, 62px);
+    margin: 15px 0;
+  }
+  .sara-home h1 span {
+    max-width: 15ch;
+  }
+  .sara-copy p {
+    margin-bottom: 18px;
+    max-width: 46ch;
+  }
+  .sara-photo,
+  .sara-stage:after {
+    width: 100%;
+    height: clamp(300px, 78vw, 410px);
+    top: auto;
+  }
+  .sara-stage:after {
+    background: linear-gradient(#fffcf7, transparent 22%);
+  }
+  .sara-receipt {
+    bottom: 14px;
+    right: 5%;
+    border-radius: 16px;
+  }
+  .sara-receipt strong {
+    font-size: 16px;
+  }
+  .sara-receipt img {
+    width: 54px;
+  }
+  .sara-picker {
+    gap: 8px;
+    padding-block: 22px;
+  }
+  .sara-picker b {
+    width: 100%;
+    text-align: center;
+    margin: 0 0 7px;
+  }
+  .sara-picker button,
+  .sara-actions button,
+  .sara-actions a {
+    font-size: 13px;
+    padding: 12px 10px;
+    gap: 6px;
+  }
+  .sara-steps > div,
+  .sara-listen > div {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .sara-steps article {
+    margin-top: 18px;
+  }
+  .sara-steps img {
+    width: 124px;
+  }
+  .sara-script {
+    padding: 12px;
+  }
+  .sara-script p {
+    font-size: 14px;
+  }
+}

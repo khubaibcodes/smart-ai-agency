@@ -1,12 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { Check, CornerDownLeft, Loader2 } from "lucide-react";
 import { SPRING_TACTILE } from "@/components/ui/motion-primitives";
 import { AGENT_TRACES } from "@/lib/constants";
 import type { AgentTrace } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+const motionQuery = "(prefers-reduced-motion: reduce)";
+function subscribeMotion(change: () => void) {
+  const query = window.matchMedia(motionQuery);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+}
 
 const QUERY_CPS = 26; // ms per character while typing the question
 const ANSWER_CPS = 13; // ms per character while streaming the answer
@@ -36,7 +43,11 @@ export default function AgentConsole({
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useSyncExternalStore(
+    subscribeMotion,
+    () => window.matchMedia(motionQuery).matches,
+    () => false,
+  );
 
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("query");
@@ -45,10 +56,6 @@ export default function AgentConsole({
   const [answerChars, setAnswerChars] = useState(0);
 
   const trace = traces[index] ?? traces[0];
-
-  useEffect(() => {
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -143,14 +150,14 @@ export default function AgentConsole({
     >
       {/* title bar */}
       <div className="flex items-center gap-3 border-b border-[var(--hairline)] px-4 py-3">
-        <div className="flex gap-1.5" aria-hidden="true">
+        <div className="hidden sm:flex gap-1.5" aria-hidden="true">
           <span className="size-2.5 rounded-full bg-[#2a2a2e]" />
           <span className="size-2.5 rounded-full bg-[#2a2a2e]" />
           <span className="size-2.5 rounded-full bg-brand-primary/40" />
         </div>
         <span className="mono-label">agent · {trace.label}</span>
         <span className="ml-auto rounded-full bg-brand-primary px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white">
-          illustrative trace
+          Example
         </span>
       </div>
 
@@ -200,7 +207,7 @@ export default function AgentConsole({
         {/* answer */}
         <div
           className={cn(
-            "rounded-lg border border-[var(--hairline)] bg-[rgba(11,11,13,0.5)] p-3.5 transition-opacity duration-500",
+            "rounded-lg border border-[var(--hairline)] bg-blue-50 p-3.5 transition-opacity duration-500",
             showAnswer ? "opacity-100" : "opacity-0",
           )}
         >

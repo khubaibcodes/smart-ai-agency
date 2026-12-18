@@ -1,0 +1,308 @@
+.studio-hero {
+  padding-top: var(--navbar-h);
+  background:
+    radial-gradient(ellipse at 80% 60%, #d8e7ff 0%, transparent 46%),
+    linear-gradient(115deg, #fffdf9 10%, #f4f7ff);
+  border-bottom: 1px solid #dfe7f6;
+}
+.studio-hero > .container-site {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding-block: clamp(44px, 5vw, 78px);
+}
+.studio-hero h1 {
+  font-size: clamp(43px, 5.1vw, 75px);
+  line-height: 1.03;
+  font-weight: 780;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+  color: #091733;
+}
+.studio-hero span + h1 {
+  margin-top: 20px;
+}
+.studio-hero h1 + p,
+.studio-pricing > p {
+  margin-top: 20px;
+  font-size: clamp(17px, 1.42vw, 21px);
+  line-height: 1.55;
+  max-width: 50ch;
+  color: #40516b;
+}
+.studio-hero > div > div > span {
+  background: transparent;
+  color: #174de3;
+  padding: 0;
+  box-shadow: none;
+}
+.studio-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 22px;
+  border-radius: 14px;
+  background: #174de3;
+  color: white;
+  font-weight: 650;
+  margin-top: 26px;
+  box-shadow: 0 8px 24px #174de32b;
+}
+.studio-button:hover {
+  background: #113dbb;
+}
+.studio-art {
+  mix-blend-mode: multiply;
+}
+.studio-art img,
+.studio-portrait {
+  width: min(100%, 380px);
+  margin: auto;
+}
+.studio-portrait {
+  position: relative;
+}
+.studio-portrait img:first-child {
+  border-radius: 32px;
+  box-shadow: 0 25px 60px #174de329;
+}
+.studio-portrait img + img {
+  position: absolute;
+  bottom: 5%;
+  left: -8%;
+  border-radius: 24px;
+  box-shadow: 0 14px 35px #0b1a4826;
+}
+.studio-options,
+.studio-contact,
+.studio-pricing {
+  scroll-margin-top: var(--navbar-h);
+}
+.studio-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  padding-block: 54px;
+}
+.studio-options a,
+.studio-contact .grid > div > div:has(> div > form) {
+  background: white;
+  border-radius: 26px;
+  border: 1px solid #dfe7f6;
+  box-shadow: 0 14px 46px #1839830c;
+}
+.studio-options a {
+  padding: clamp(20px, 2.25vw, 36px);
+}
+.studio-options a:hover,
+.studio-options a:focus-visible {
+  border-color: #174de3;
+  box-shadow: 0 18px 36px #174de31c;
+}
+.studio-options h2,
+.studio-details h2 {
+  font-size: clamp(22px, 2vw, 29px);
+  letter-spacing: -0.035em;
+  font-weight: 720;
+  line-height: 1.2;
+}
+.studio-options h2 {
+  margin: 14px 0 10px;
+}
+.studio-options p {
+  color: #52617a;
+  line-height: 1.6;
+}
+.studio-pricing {
+  padding-block: 60px 26px;
+}
+.studio-pricing > h2,
+.studio-close h2 {
+  font-size: clamp(32px, 3.7vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  font-weight: 740;
+}
+.studio-pricing > p {
+  max-width: 65ch;
+}
+.studio-pricing .studio-options {
+  grid-template-columns: repeat(4, 1fr);
+  padding-block: 32px;
+}
+.studio-pricing a {
+  color: #174de3;
+  font-weight: 650;
+}
+.studio-pricing strong {
+  display: block;
+  color: #091733;
+  font-size: clamp(22px, 2.15vw, 33px);
+  letter-spacing: -0.045em;
+  margin: 12px 0 24px;
+}
+.studio-pricing span {
+  font-size: 15px;
+}
+.studio-details {
+  background: white;
+}
+.studio-details > div,
+.studio-hero ~ article.container-site,
+.studio-hero ~ #faq > div {
+  max-width: 860px;
+}
+.studio-details nav a {
+  color: #174de3;
+  background: #eff4ff;
+  box-shadow: none;
+}
+.studio-details nav a:hover {
+  background: #dfeaff;
+}
+.studio-close {
+  color: white;
+  background:
+    radial-gradient(ellipse at top right, #337aff, transparent 60%),
+    linear-gradient(135deg, #0b2054, #164be0);
+}
+.studio-close p {
+  color: #e6edff;
+  font-size: 18px;
+}
+.studio-close a {
+  color: #103083;
+}
+.studio-contact :is(input, textarea, button[role="combobox"]) {
+  font-size: 16px;
+  min-height: 48px;
+  border-radius: 12px;
+}
+.studio-contact button[type="submit"] {
+  min-height: 52px;
+  border-radius: 14px;
+}
+.studio-hero ~ article p,
+.studio-contact {
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-options a {
+    transition:
+      transform 0.25s,
+      box-shadow 0.25s;
+  }
+  .studio-options a:hover {
+    transform: translateY(-5px);
+  }
+  @supports (animation-timeline: view()) {
+    .studio-art img {
+      animation: studio-float linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes studio-float {
+      to {
+        transform: translateY(10%) rotate(6deg);
+      }
+    }
+  }
+}
+@media (max-width: 1023px) {
+  .studio-pricing .studio-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .studio-options {
+    gap: 14px;
+  }
+}
+@media (max-width: 740px) {
+  .studio-hero > .container-site {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding-block: 34px 24px;
+  }
+  .studio-hero h1 {
+    font-size: clamp(36px, 9.6vw, 52px);
+  }
+  .studio-hero h1 + p {
+    margin-top: 15px;
+  }
+  .studio-button {
+    margin-top: 18px;
+  }
+  .studio-art img {
+    width: clamp(150px, 45vw, 210px);
+  }
+  .studio-portrait,
+  .studio-portrait img:first-child {
+    width: 100%;
+  }
+  .studio-portrait img:first-child {
+    height: 210px;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .studio-portrait img + img {
+    width: 68px;
+    left: 4%;
+    border-radius: 18px;
+  }
+  .studio-options {
+    grid-template-columns: 1fr;
+    padding-block: 28px;
+  }
+  .studio-options a {
+    border-radius: 20px;
+  }
+  .studio-options img {
+    float: right;
+    width: 78px;
+  }
+  .studio-options h2 {
+    margin-top: 0;
+  }
+  .studio-pricing {
+    padding-block: 36px;
+  }
+  .studio-pricing .studio-options {
+    grid-template-columns: 1fr;
+  }
+  .studio-pricing .studio-options a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .studio-pricing strong {
+    grid-row: 2;
+    margin: 2px 0;
+  }
+  .studio-pricing span {
+    grid-row: 1/3;
+    grid-column: 2;
+    font-size: 13px;
+  }
+  .studio-contact.section-padding {
+    padding-block: 32px;
+  }
+  .studio-contact .grid > * {
+    min-width: 0;
+  }
+}
+@media (max-width: 359px) {
+  .studio-pricing .studio-options a {
+    display: block;
+  }
+}
+
+@media (max-width: 1480px) {
+  body:has(.studio-hero) .site-whatsapp {
+    position: static;
+    margin: 22px auto;
+  }
+  body:has(.studio-hero) .site-whatsapp span {
+    max-width: none;
+    opacity: 1;
+  }
+}

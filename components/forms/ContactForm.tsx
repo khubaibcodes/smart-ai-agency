@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { FileText, Loader2, Send } from "lucide-react";
 import {
   AGENCY,
@@ -20,34 +21,53 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default function ContactForm() {
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  return (
+    <Suspense fallback={<ContactFields />}>
+      <PrefilledContactForm />
+    </Suspense>
+  );
+}
+
+function PrefilledContactForm() {
+  const params = useSearchParams();
+  return (
+    <ContactFields
+      key={params.toString()}
+      initialBudget={params.get("budget")}
+      topic={params.get("topic")}
+    />
+  );
+}
+
+function ContactFields({
+  initialBudget,
+  topic,
+}: {
+  initialBudget?: string | null;
+  topic?: string | null;
+}) {
+  const request =
+    topic && Object.prototype.hasOwnProperty.call(RESOURCE_REQUESTS, topic)
+      ? RESOURCE_REQUESTS[topic]
+      : undefined;
+  const requested = request?.label;
+  const range = BUDGET_OPTIONS.find((option) => option.value === initialBudget);
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const [error, setError] = useState("");
-  const [service, setService] = useState("");
-  const [budget, setBudget] = useState("");
-  const [message, setMessage] = useState("");
-  const [requested, setRequested] = useState<string | null>(null);
-
-  /**
-   * Carry a resource request in from the `?topic=` link.
-   *
-   * Read from `window.location` in an effect rather than `useSearchParams`
-   * on purpose: this form sits on a statically-rendered route, and reading
-   * search params during render would opt the whole page into dynamic
-   * rendering (or need a Suspense boundary around it) for a progressive
-   * enhancement that only matters once the page is interactive anyway.
-   */
-  useEffect(() => {
-    const topic = new URLSearchParams(window.location.search).get("topic");
-    const request = topic ? RESOURCE_REQUESTS[topic] : undefined;
-    if (!request) return;
-
-    setRequested(request.label);
-    setService(request.service);
-    setMessage((current) => current || request.message);
-  }, []);
+  const [service, setService] = useState<string>(request?.service ?? "");
+  const [budget, setBudget] = useState<string>(range?.value ?? "");
+  const [message, setMessage] = useState<string>(request?.message ?? "");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -104,9 +124,14 @@ export default function ContactForm() {
           </div>
           <h3 className="text-xl font-semibold">Message sent!</h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            Thank you for reaching out. We&apos;ll be in touch {AGENCY.responseTime}.
+            Thank you for reaching out. We&apos;ll be in touch{" "}
+            {AGENCY.responseTime}.
           </p>
-          <Button className="mt-6" variant="outline" onClick={() => setStatus("idle")}>
+          <Button
+            className="mt-6"
+            variant="outline"
+            onClick={() => setStatus("idle")}
+          >
             Send another message
           </Button>
         </CardContent>
@@ -118,7 +143,9 @@ export default function ContactForm() {
     <Card>
       <CardHeader>
         <CardTitle>Send us a message</CardTitle>
-        <CardDescription>Fill in the form and we&apos;ll get back to you shortly.</CardDescription>
+        <CardDescription>
+          Fill in the form and we&apos;ll get back to you shortly.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         {/* Arriving from a resource card, the visitor should see that the
@@ -126,11 +153,17 @@ export default function ContactForm() {
             blank form they landed on look like two unrelated things. */}
         {requested ? (
           <div className="mb-6 flex items-start gap-3 rounded-lg border border-brand-primary/25 bg-brand-primary/[0.06] p-3.5">
-            <FileText className="mt-0.5 size-4 shrink-0 text-brand-primary" aria-hidden="true" />
+            <FileText
+              className="mt-0.5 size-4 shrink-0 text-brand-primary"
+              aria-hidden="true"
+            />
             <p className="text-sm leading-relaxed">
-              <span className="font-medium">You&apos;re requesting: {requested}</span>
+              <span className="font-medium">
+                You&apos;re requesting: {requested}
+              </span>
               <span className="block text-muted-foreground">
-                Send the form and we&apos;ll email it over — usually {AGENCY.responseTime}.
+                Send the form and we&apos;ll email it over — usually{" "}
+                {AGENCY.responseTime}.
               </span>
             </p>
           </div>
@@ -140,7 +173,10 @@ export default function ContactForm() {
           {/* Honeypot. Positioned off-screen rather than display:none — some
               bots skip hidden inputs — and kept out of the tab order and the
               accessibility tree so no real user can reach it. */}
-          <div className="absolute left-[-9999px] top-auto size-px overflow-hidden" aria-hidden="true">
+          <div
+            className="absolute left-[-9999px] top-auto size-px overflow-hidden"
+            aria-hidden="true"
+          >
             <label htmlFor="website">Leave this field empty</label>
             <input
               id="website"
@@ -155,17 +191,35 @@ export default function ContactForm() {
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="firstName">First Name *</Label>
-              <Input id="firstName" name="firstName" placeholder="John" required minLength={2} />
+              <Input
+                id="firstName"
+                name="firstName"
+                placeholder="John"
+                required
+                minLength={2}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="lastName">Last Name *</Label>
-              <Input id="lastName" name="lastName" placeholder="Smith" required minLength={2} />
+              <Input
+                id="lastName"
+                name="lastName"
+                placeholder="Smith"
+                required
+                minLength={2}
+              />
             </div>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="email">Work Email *</Label>
-            <Input id="email" name="email" type="email" placeholder="john@company.com" required />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="john@company.com"
+              required
+            />
           </div>
 
           <div className="space-y-2">
@@ -190,19 +244,21 @@ export default function ContactForm() {
           </div>
 
           <div className="space-y-2">
-            <Label>Estimated Budget</Label>
-            <Select value={budget} onValueChange={setBudget}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a range..." />
-              </SelectTrigger>
-              <SelectContent>
-                {BUDGET_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label htmlFor="budget">Estimated Budget</Label>
+            <select
+              id="budget"
+              name="budget"
+              value={budget}
+              onChange={(event) => setBudget(event.target.value)}
+              className="w-full min-w-0 rounded-xl border border-input bg-white px-3 text-base h-12"
+            >
+              <option value="">Select a range...</option>
+              {BUDGET_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="space-y-2">
@@ -223,7 +279,11 @@ export default function ContactForm() {
             <p className="text-sm text-destructive">{error}</p>
           ) : null}
 
-          <Button type="submit" disabled={status === "loading" || !service} className="w-full sm:w-auto">
+          <Button
+            type="submit"
+            disabled={status === "loading" || !service}
+            className="w-full sm:w-auto"
+          >
             {status === "loading" ? (
               <>
                 <Loader2 className="size-4 animate-spin" />

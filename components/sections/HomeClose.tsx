@@ -18,7 +18,7 @@ export default function HomeClose() {
             {HOME_SHORT.close.question}
           </h2>
           <p className="relative mx-auto mt-3 max-w-md text-sm text-muted-foreground">
-            Free 30-minute discovery call. We’ll map the simplest win under $1,000.
+            Bring a call you often miss. We will walk through how Sara could handle it.
           </p>
           <div className="relative mt-8 flex justify-center">
             <Magnetic className="w-full sm:w-auto">

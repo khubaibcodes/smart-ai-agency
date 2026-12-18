@@ -197,8 +197,7 @@ export default function CreateYourReceptionist() {
           Create your AI receptionist
         </h2>
         <p className="mx-auto mt-3 max-w-lg text-center text-sm text-muted-foreground">
-          Paste your website. We’ll draft a custom AI voice receptionist you can talk to —
-          free demo stack for development.
+          Enter your website to try a voice receptionist tailored to your services and hours.
         </p>
 
         <div className="panel depth-card mt-8 overflow-hidden bg-card p-5 sm:p-7">

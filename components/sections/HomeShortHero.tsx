@@ -1,100 +1,262 @@
 "use client";
-
 import Image from "next/image";
-import Link from "next/link";
-import { Phone, Sparkles } from "lucide-react";
-import { HOME_SHORT } from "@/lib/constants/saraDemo";
-import { Magnetic } from "@/components/ui/motion-primitives";
-import { Button } from "@/components/ui/button";
+import { useRef, useState } from "react";
+import {
+  AudioLines,
+  ArrowUpRight,
+  Car,
+  Sparkles,
+  CheckCircle2,
+  Dumbbell,
+  HeartPulse,
+  Pause,
+  Play,
+  Scissors,
+  Snowflake,
+} from "lucide-react";
+import { SARA_BUSINESS_DEMOS } from "@/lib/constants/saraDemo";
+import "./sara.css";
 
+const industries = [
+  {
+    id: "salon",
+    name: "Hair salon",
+    icon: Scissors,
+    lead: "Keep styling.",
+    result: "Sara books the next cut.",
+  },
+  {
+    id: "dental",
+    name: "Dental clinic",
+    icon: HeartPulse,
+    lead: "Focus on care.",
+    result: "Sara books the next visit.",
+  },
+  {
+    id: "hvac",
+    name: "Heating & AC",
+    icon: Snowflake,
+    lead: "Stay on the job.",
+    result: "Sara books the next visit.",
+  },
+  {
+    id: "gym",
+    name: "Fitness studio",
+    icon: Dumbbell,
+    lead: "Keep coaching.",
+    result: "Sara books the next tour.",
+  },
+  {
+    id: "car-wash",
+    name: "Auto detailing",
+    icon: Car,
+    lead: "Keep polishing.",
+    result: "Sara books the next detail.",
+  },
+  {
+    id: "carpet",
+    name: "Carpet cleaning",
+    icon: Sparkles,
+    lead: "Keep cleaning.",
+    result: "Sara books the next job.",
+  },
+];
 export default function HomeShortHero() {
+  const [industry, select] = useState(industries[0]);
+  const demo = SARA_BUSINESS_DEMOS.find((d) => d.id === industry.id)!;
+  const [service, slot, note] = demo.confirmation.lines;
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [error, setError] = useState(false);
+  const active = demo.turns.filter((turn) => turn.at <= time).length - 1;
+  async function toggle() {
+    const player = audio.current!;
+    if (!player.paused) {
+      player.pause();
+      return;
+    }
+    setError(false);
+    try {
+      await player.play();
+    } catch {
+      setError(true);
+    }
+  }
+  const Control = playing ? Pause : Play;
+  const label = playing
+    ? "Pause sample"
+    : time > 0 && time < duration
+      ? "Resume sample"
+      : "Hear a sample call";
   return (
-    <section
-      id="home"
-      className="relative overflow-hidden pt-[var(--navbar-h)]"
-    >
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_-8%,rgba(165,223,255,0.55),transparent_58%)]" />
-        <div className="absolute -left-20 top-1/4 size-64 rounded-full bg-brand-primary/[0.08] blur-3xl" />
-        <div className="absolute -right-16 bottom-1/5 size-72 rounded-full bg-accent/40 blur-3xl" />
-        <div className="hero-grid-mask absolute inset-0 opacity-40" />
-      </div>
-
-      <div className="container-site relative z-10 py-12 sm:py-16 lg:py-20">
-        {/* Mobile: copy → art. Desktop: two-column split. */}
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
-          <div className="min-w-0 text-left">
-            <p className="inline-flex items-center gap-2 rounded-full bg-brand-primary px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-white shadow-sm shadow-brand-primary/25">
-              <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
-              {HOME_SHORT.eyebrow}
-            </p>
-
-            <h1 className="mt-5 max-w-xl text-[2rem] font-bold leading-[1.08] tracking-[-0.04em] sm:text-4xl md:text-5xl lg:text-[3.35rem]">
-              {HOME_SHORT.headline.split(" ").slice(0, -1).join(" ")}{" "}
-              <span className="gradient-text">
-                {HOME_SHORT.headline.split(" ").slice(-1)[0]}
-              </span>
+    <div className="sara-home" id="home">
+      <audio
+        ref={audio}
+        preload="none"
+        src={demo.audioSrc}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+      />
+      <section className="sara-stage">
+        <Image
+          className="sara-photo"
+          src={"/sara/" + industry.id + ".webp"}
+          alt=""
+          width={1100}
+          height={1100}
+          priority
+          unoptimized
+        />
+        <div className="container-site sara-frame">
+          <div className="sara-copy">
+            <small>
+              <AudioLines /> 24/7 AI receptionist
+            </small>
+            <h1>
+              {industry.lead} <span>{industry.result}</span>
             </h1>
-
-            <p className="mt-4 max-w-md text-base leading-relaxed text-brand-muted sm:text-lg">
-              {HOME_SHORT.subline}
+            <p>
+              When you can’t pick up, Sara answers questions, checks your
+              calendar and texts a booking confirmation.
             </p>
-
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Magnetic className="w-full sm:w-auto">
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-12 w-full rounded-full px-7 shadow-lg shadow-brand-primary/25 sm:min-w-[220px] sm:w-auto"
-                >
-                  <Link href={HOME_SHORT.secondaryCta.href}>
-                    <Phone className="size-4" />
-                    {HOME_SHORT.secondaryCta.label}
-                  </Link>
-                </Button>
-              </Magnetic>
-              <Button
-                asChild
-                size="lg"
-                variant="link"
-                className="h-11 justify-center px-1 text-secondary sm:justify-start"
-              >
-                <a href={HOME_SHORT.primaryCta.href}>{HOME_SHORT.primaryCta.label}</a>
-              </Button>
+            <div className="sara-actions">
+              <button onClick={toggle}>
+                <Control size={18} fill="currentColor" />
+                {label}
+              </button>
+              <a href="#create-receptionist">
+                Try your site <ArrowUpRight size={18} />
+              </a>
             </div>
-
-            <div className="mt-8 flex flex-wrap gap-2">
-              <span className="rounded-full bg-brand-primary px-3.5 py-1.5 text-[13px] font-semibold text-white shadow-sm shadow-brand-primary/25">
-                Answers in under a ring
-              </span>
-              <span className="rounded-full bg-brand-primary px-3.5 py-1.5 text-[13px] font-semibold text-white shadow-sm shadow-brand-primary/25">
-                Books live calendar
-              </span>
-              <span className="rounded-full bg-brand-primary px-3.5 py-1.5 text-[13px] font-semibold text-white shadow-sm shadow-brand-primary/25">
-                SMS confirmation
-              </span>
-            </div>
+            {error && (
+              <p role="alert">
+                Audio unavailable.{" "}
+                <a href="#talk-to-sara">Read the transcript</a>
+              </p>
+            )}
           </div>
-
-          <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-            <div
-              className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-accent/30 blur-2xl sm:-inset-6"
-              aria-hidden="true"
+          <a className="sara-receipt" href="#talk-to-sara">
+            <Image
+              src="/sara/phone.webp"
+              width={88}
+              height={88}
+              alt=""
+              unoptimized
             />
-            <div className="relative overflow-hidden rounded-2xl border border-[var(--hairline)] bg-white shadow-[0_24px_60px_-28px_rgba(24,76,203,0.35)] sm:rounded-3xl">
-              <Image
-                src="/images/hero-cobalt-ice.jpg"
-                alt="Smart AI Solutions AI receptionist demo — cobalt call waveform and calendar booking confirmation"
-                width={1600}
-                height={1200}
-                priority
-                sizes="(max-width: 1023px) 100vw, 50vw"
-                className="h-auto w-full object-cover object-center"
-              />
+            <div>
+              <small>{playing ? "Playing sample" : "Example booking"}</small>
+              <strong>{service.split(" — ")[1]}</strong>
+              <span>
+                <CheckCircle2 size={16} />
+                {slot}
+              </span>
             </div>
+          </a>
+        </div>
+      </section>
+      <div
+        className="container-site sara-picker"
+        role="group"
+        aria-label="Choose your industry"
+      >
+        <b>See your business</b>
+        {industries.map((item) => (
+          <button
+            key={item.id}
+            aria-pressed={industry === item}
+            onClick={() => {
+              if (item === industry) return;
+              audio.current?.pause();
+              setTime(0);
+              setDuration(0);
+              setPlaying(false);
+              setError(false);
+              select(item);
+            }}
+          >
+            <item.icon size={19} />
+            {item.name}
+          </button>
+        ))}
+      </div>
+      <section id="while-you-work" className="container-site sara-steps">
+        <h2>What happens while you work?</h2>
+        <div>
+          {[
+            ["phone", "Sara picks up", demo.turns[0].text],
+            ["calendar", "She finds a time", service + " · " + slot],
+            ["sms", "The customer gets a text", note],
+          ].map(([src, title, body]) => (
+            <article key={src}>
+              <Image
+                width={170}
+                height={170}
+                src={"/sara/" + src + ".webp"}
+                unoptimized
+                alt=""
+              />
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section id="talk-to-sara" className="sara-listen">
+        <div className="container-site">
+          <div>
+            <small>{industry.name} · Sample call</small>
+            <h2>Hear Sara in action</h2>
+            <Image
+              src="/sara/orb.webp"
+              width={260}
+              height={260}
+              unoptimized
+              alt=""
+              data-playing={playing}
+            />
+            <div className="sara-actions">
+              <button onClick={toggle}>
+                <Control size={18} fill="currentColor" />
+                {label}
+              </button>
+            </div>
+            {error && (
+              <p role="alert">
+                Audio unavailable. Read the conversation below.
+              </p>
+            )}
+            {duration > 0 && (
+              <input
+                aria-label="Seek through sample"
+                type="range"
+                min={0}
+                max={duration}
+                step=".1"
+                value={time}
+                onChange={(e) =>
+                  (audio.current!.currentTime = Number(e.target.value))
+                }
+              />
+            )}
+          </div>
+          <div className="sara-script">
+            {demo.turns.map((turn, i) => (
+              <p key={turn.at} aria-current={time > 0 && active === i}>
+                <b>{turn.speaker === "agent" ? "Sara" : "Caller"}</b>
+                {turn.text}
+              </p>
+            ))}
+            <strong>
+              <CheckCircle2 size={18} /> {demo.confirmation.title} · {slot}
+            </strong>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

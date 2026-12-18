@@ -50,12 +50,12 @@ export default function Navbar() {
           : "bg-brand-bg",
       )}
     >
-      <div className="container-site grid h-[var(--navbar-h)] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className="container-site grid h-[var(--navbar-h)] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <div className="min-w-0 justify-self-start">
           <BrandLogo size="sm" />
         </div>
 
-        <nav className="hidden items-center justify-center gap-1 md:flex" aria-label="Main navigation">
+        <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Main navigation">
           {NAV_LINKS.map((link) => (
             <Link key={link.href} href={link.href} className={navLinkClass(link.href)}>
               {link.label}
@@ -63,7 +63,7 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center justify-self-end md:flex">
+        <div className="hidden items-center justify-self-end lg:flex">
           <Button asChild size="sm" className="min-w-[8.5rem]">
             <Link href="/contact">Get Started</Link>
           </Button>
@@ -71,7 +71,7 @@ export default function Navbar() {
 
         <button
           type="button"
-          className="inline-flex size-11 items-center justify-center rounded-lg border border-border md:hidden"
+          className="inline-flex size-11 items-center justify-center rounded-lg border border-border lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
@@ -81,7 +81,7 @@ export default function Navbar() {
       </div>
 
       {open ? (
-        <div className="bg-brand-bg shadow-[0_16px_30px_-24px_rgba(18,32,56,0.4)] md:hidden">
+        <div className="bg-brand-bg shadow-[0_16px_30px_-24px_rgba(18,32,56,0.4)] lg:hidden">
           <nav className="container-site flex flex-col items-center gap-1 py-4" aria-label="Mobile navigation">
             {NAV_LINKS.map((link) => (
               <Link

@@ -1,3 +1,4 @@
+import { BUDGET_OPTIONS } from "@/lib/constants";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import type { SeoLandingContent } from "@/lib/constants/aeo";
@@ -7,10 +8,7 @@ import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
 import SectionBadge from "@/components/ui/section-badge";
 import { Button } from "@/components/ui/button";
-import {
-  BreadcrumbSchema,
-  ServiceSchema,
-} from "@/components/ui/json-ld";
+import { BreadcrumbSchema, ServiceSchema } from "@/components/ui/json-ld";
 
 /** Lean SEO/AEO landing — short copy, answer-first, internal links, schema. */
 export default function SeoLandingPage({
@@ -23,6 +21,16 @@ export default function SeoLandingPage({
   /** Centered photo story — used where the missed-call problem should be visible. */
   showStory?: boolean;
 }) {
+  const pricing = content.path === "/pricing";
+  const art: Record<string, string> = {
+    "/pricing": "coins",
+    "/industries/dental": "dental",
+    "/industries/home-services": "hvac",
+    "/industries/salons-gyms": "salon",
+    "/services/whatsapp-ai-agents": "chat",
+    "/services/ai-receptionist": "phone",
+    "/how-it-works": "calendar",
+  };
   return (
     <>
       <BreadcrumbSchema
@@ -45,24 +53,63 @@ export default function SeoLandingPage({
       ) : null}
 
       <PageHero
+        art={art[content.path]}
+        action={
+          pricing
+            ? ["#budgets", "Compare setup costs"]
+            : ["/contact", "Book a free call"]
+        }
         badge={<SectionBadge>{content.badge}</SectionBadge>}
         title={content.h1}
         description={content.lead}
       />
 
+      {pricing && (
+        <section className="container-site studio-pricing" id="budgets">
+          <h2>Choose a setup budget</h2>
+          <p>
+            Pick a range to start your enquiry. We’ll confirm the scope and
+            quote monthly call minutes separately.
+          </p>
+          <div className="studio-options">
+            {BUDGET_OPTIONS.filter((option) => option.value !== "unsure").map(
+              (option) => {
+                const [name, amount] = option.label.split(" — ");
+                return (
+                  <Link
+                    key={option.value}
+                    href={"/contact?budget=" + option.value + "#enquiry"}
+                  >
+                    <b>{name}</b>
+                    <strong>{amount}</strong>
+                    <span>Request a quote ↗</span>
+                  </Link>
+                );
+              },
+            )}
+          </div>
+          <Link href="/contact?budget=unsure#enquiry">
+            Unsure which range fits? Talk to us →
+          </Link>
+        </section>
+      )}
       {showStory ? <HomeStoryGallery /> : null}
 
-      <section className="py-12 md:py-16">
+      <section className="studio-details py-12 md:py-16">
         <div className="container-site max-w-3xl">
           <p className="rounded-2xl border border-brand-primary/20 bg-brand-primary/[0.06] px-5 py-4 text-base leading-relaxed text-[var(--brand-text)] md:text-lg">
-            <span className="mono-label mb-2 block text-brand-primary">Quick answer</span>
+            <span className="mono-label mb-2 block text-brand-primary">
+              At a glance
+            </span>
             {content.answerFirst}
           </p>
 
           <div className="mt-10 space-y-8">
             {content.sections.map((section) => (
               <div key={section.heading}>
-                <h2 className="text-xl font-bold tracking-tight md:text-2xl">{section.heading}</h2>
+                <h2 className="text-xl font-bold tracking-tight md:text-2xl">
+                  {section.heading}
+                </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
                   {section.body}
                 </p>
@@ -77,7 +124,10 @@ export default function SeoLandingPage({
                   key={item}
                   className="panel flex items-start gap-3 bg-card px-4 py-3 text-sm"
                 >
-                  <Check className="mt-0.5 size-4 shrink-0 text-brand-primary" aria-hidden="true" />
+                  <Check
+                    className="mt-0.5 size-4 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
                   <span>{item}</span>
                 </li>
               ))}
@@ -91,8 +141,13 @@ export default function SeoLandingPage({
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-full">
-              <Link href="/#talk-to-sara">Talk to Sara</Link>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="rounded-full"
+            >
+              <Link href="/#talk-to-sara">Hear a sample call</Link>
             </Button>
           </div>
 

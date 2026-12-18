@@ -15,6 +15,8 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
+        art="orb"
+        action={["/contact", "Contact the team"]}
         title="About Smart AI Solutions"
         description="Two engineers in Palmerston North, New Zealand. Real builds — AI that answers the phone and books the work, available worldwide."
       />
