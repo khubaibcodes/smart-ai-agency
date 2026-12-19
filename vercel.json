@@ -1,5 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "npm run build"
+  "buildCommand": "npm run build",
+  "crons": [
+    {
+      "path": "/api/sara/recover",
+      "schedule": "17 0 * * *"
+    }
+  ],
+  "functions": {
+    "api/sara-mail.py": {
+      "includeFiles": "api/_upstream/**",
+      "maxDuration": 60
+    }
+  }
 }

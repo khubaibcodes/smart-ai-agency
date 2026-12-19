@@ -1,3 +1,5 @@
+import { enqueue } from "@/lib/sara-delivery";
+export const maxDuration = 120;
 import { createHash, randomBytes } from "node:crypto";
 import { get, put } from "@vercel/blob";
 import { z } from "zod";
@@ -98,6 +100,7 @@ export async function POST(req: Request) {
         );
         await wake();
       }
+      enqueue(id);
       return answer();
     }
     if (input?.fax) return answer();
@@ -138,6 +141,7 @@ export async function POST(req: Request) {
       throw e;
     }
     await wake();
+    enqueue(id);
     return answer();
   } catch {
     return answer(503);
