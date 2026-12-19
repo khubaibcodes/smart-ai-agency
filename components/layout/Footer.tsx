@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { GitHubIcon, InstagramIcon, LinkedInIcon } from "@/components/ui/social-icons";
 import BrandLogo from "@/components/ui/brand-logo";
@@ -44,6 +45,23 @@ export default function Footer() {
               <GitHubIcon className="size-4" />
             </a>
           </div>
+          <a
+            href="https://websitelaunches.com/site/smartaiaoltions.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-block max-w-full rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary"
+          >
+            <Image
+              src="https://websitelaunches.com/badge/smartaiaoltions.com.svg?theme=light"
+              alt="Smart AI Solutions established online December 2026 — public launch record on Website Launches"
+              width={255}
+              height={55}
+              unoptimized
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="h-auto max-w-full"
+            />
+          </a>
         </div>
 
         <div className="text-center sm:text-left">
