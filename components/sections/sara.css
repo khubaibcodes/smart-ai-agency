@@ -138,6 +138,9 @@
   padding-block: 32px;
   border-bottom: 1px solid #e0e7f3;
 }
+.sara-picker-track {
+  display: contents;
+}
 .sara-picker b {
   margin-right: 16px;
 }
@@ -327,13 +330,39 @@
     width: 54px;
   }
   .sara-picker {
-    gap: 8px;
-    padding-block: 22px;
+    display: block;
+    padding: 18px 0 6px;
   }
   .sara-picker b {
-    width: 100%;
+    display: block;
     text-align: center;
-    margin: 0 0 7px;
+    margin: 0;
+  }
+  .sara-picker-track {
+    --pill-width: 9.5rem;
+    display: flex;
+    position: relative;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Allow even the first and last buttons to settle in the middle. */
+    padding: 12px max(0px, (100% - var(--pill-width)) / 2) 16px;
+  }
+  .sara-picker-track::-webkit-scrollbar {
+    display: none;
+  }
+  .sara-picker-track button {
+    flex: 0 0 var(--pill-width);
+    justify-content: center;
+    scroll-snap-align: center;
+    min-height: 46px;
+  }
+  .sara-picker-track button[aria-pressed="true"] {
+    background: var(--blue);
+    color: white;
+    box-shadow: 0 5px 14px #174de338;
   }
   .sara-picker button,
   .sara-actions button,
@@ -448,5 +477,11 @@
 @media (min-width: 761px) and (max-width: 960px) {
   .sara-home h1 {
     font-size: 5.8vw;
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .sara-picker-track {
+    scroll-behavior: smooth;
   }
 }

@@ -69,6 +69,7 @@ export default function HomeShortHero() {
   const [visible, setVisible] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [touching, setTouching] = useState(false);
+  const picker = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const demo = SARA_BUSINESS_DEMOS.find((d) => d.id === industry.id)!;
@@ -103,6 +104,23 @@ export default function HomeShortHero() {
     };
   }, []);
 
+  function centerIndustry(position: number) {
+    const row = picker.current;
+    const button = row?.children[position] as HTMLButtonElement | undefined;
+    if (!row || !button || !row.clientWidth) return;
+    // Scroll just the picker. Changing the hero must never move the page.
+    row.scrollTo({
+      left: button.offsetLeft + (button.offsetWidth - row.clientWidth) / 2,
+    });
+  }
+
+  useEffect(() => {
+    centerIndustry(index);
+    const observer = new ResizeObserver(() => centerIndustry(index));
+    observer.observe(picker.current!);
+    return () => observer.disconnect();
+  }, [index]);
+
   // Load only the upcoming photo and wait for it before changing the copy.
   useEffect(() => {
     if (!visible || paused || reduced || playing || touching) return;
@@ -132,7 +150,7 @@ export default function HomeShortHero() {
 
   function choose(next: number) {
     setPaused(true);
-    if (next === index) return;
+    if (next === index) return centerIndustry(index);
     audio.current?.pause();
     setTime(0);
     setDuration(0);
@@ -332,16 +350,24 @@ export default function HomeShortHero() {
         aria-label="Choose your industry"
       >
         <b>See your business</b>
-        {industries.map((item, i) => (
-          <button
-            key={item.id}
-            aria-pressed={industry === item}
-            onClick={() => choose(i)}
-          >
-            <item.icon size={19} />
-            {item.name}
-          </button>
-        ))}
+        <div
+          ref={picker}
+          className="sara-picker-track"
+          onTouchStart={() => setTouching(true)}
+          onTouchEnd={() => setTouching(false)}
+          onTouchCancel={() => setTouching(false)}
+        >
+          {industries.map((item, i) => (
+            <button
+              key={item.id}
+              aria-pressed={industry === item}
+              onClick={() => choose(i)}
+            >
+              <item.icon size={19} />
+              {item.name}
+            </button>
+          ))}
+        </div>
       </div>
       <section id="while-you-work" className="container-site sara-steps">
         <h2>What happens while you work?</h2>
