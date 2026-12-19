@@ -82,17 +82,20 @@
   line-height: 1.55;
 }
 .try-visual {
-  margin: auto 0 0;
+  margin: auto 0;
   perspective: 850px;
-  padding-top: 16px;
+  padding-top: 28px;
 }
 .try-visual img {
-  margin: 0 auto -28px;
+  margin: 0 auto -18px;
+  border-radius: 50%;
+  border: 5px solid #b3cdff;
+  box-shadow: 0 0 0 9px #ffffff24, 0 0 60px #c5dcff80;
   filter: drop-shadow(0 16px 20px #031b7770);
   width: clamp(124px, 14vw, 180px);
 }
 .try-note {
-  background: linear-gradient(140deg, #fff, #edf3ffed);
+  background: linear-gradient(140deg, #fff, #edf3ff);
   border: 1px solid white;
   border-radius: 21px;
   box-shadow:
