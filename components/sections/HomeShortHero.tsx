@@ -74,6 +74,9 @@ export default function HomeShortHero() {
   const touch = useRef<{ x: number; y: number } | null>(null);
   const demo = SARA_BUSINESS_DEMOS.find((d) => d.id === industry.id)!;
   const [service, slot, note] = demo.confirmation.lines;
+  const sampleSection = useRef<HTMLElement>(null);
+  const sampleControl = useRef<HTMLButtonElement>(null);
+  const transcript = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -197,6 +200,40 @@ export default function HomeShortHero() {
       row.removeEventListener("touchend", schedule);
     };
   }, []);
+
+  // Follow the conversation within the transcript without moving the page.
+  useEffect(() => {
+    const panel = transcript.current;
+    if (!panel) return;
+    const line = panel.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!line) {
+      panel.scrollTop = 0;
+      return;
+    }
+    const above = line.offsetTop < panel.scrollTop;
+    const below =
+      line.offsetTop + line.offsetHeight > panel.scrollTop + panel.clientHeight;
+    if (above || below) {
+      panel.scrollTo({
+        top: line.offsetTop - (panel.clientHeight - line.offsetHeight) / 2,
+        behavior: reduced ? "instant" : "smooth",
+      });
+    }
+  }, [active, playing, industry, reduced]);
+
+  function toggleFromHero() {
+    if (audio.current?.paused) {
+      if (window.location.hash !== "#talk-to-sara") {
+        window.history.pushState(null, "", "#talk-to-sara");
+      }
+      sampleSection.current?.scrollIntoView({
+        block: "start",
+        behavior: "instant",
+      });
+      sampleControl.current?.focus({ preventScroll: true });
+    }
+    void toggle();
+  }
 
   async function toggle() {
     setPaused(true);
@@ -341,7 +378,7 @@ export default function HomeShortHero() {
               calendar and texts a booking confirmation.
             </p>
             <div className="sara-actions">
-              <button onClick={toggle}>
+              <button onClick={toggleFromHero} aria-controls="talk-to-sara">
                 <Control size={18} fill="currentColor" />
                 {label}
               </button>
@@ -429,11 +466,23 @@ export default function HomeShortHero() {
           ))}
         </div>
       </section>
-      <section id="talk-to-sara" className="sara-listen">
+      <section
+        ref={sampleSection}
+        id="talk-to-sara"
+        className="sara-listen"
+        aria-labelledby="sample-heading"
+      >
         <div className="container-site">
           <div>
-            <small>{industry.name} · Sample call</small>
-            <h2>Hear Sara in action</h2>
+            <small id="sample-context" role="status">
+              {industry.name} ·{" "}
+              {playing
+                ? "Playing sample call"
+                : time > 0 && time < duration
+                  ? "Sample paused"
+                  : "Sample call"}
+            </small>
+            <h2 id="sample-heading">Hear Sara in action</h2>
             <Image
               src="/sara/orb.webp"
               width={260}
@@ -443,14 +492,18 @@ export default function HomeShortHero() {
               data-playing={playing}
             />
             <div className="sara-actions">
-              <button onClick={toggle}>
+              <button
+                ref={sampleControl}
+                onClick={toggle}
+                aria-describedby="sample-context"
+              >
                 <Control size={18} fill="currentColor" />
                 {label}
               </button>
             </div>
             {error && (
               <p role="alert">
-                Audio unavailable. Read the conversation below.
+                Audio unavailable. You can still read the transcript.
               </p>
             )}
             {duration > 0 && (
@@ -467,9 +520,19 @@ export default function HomeShortHero() {
               />
             )}
           </div>
-          <div className="sara-script">
+          <div
+            className="sara-script"
+            ref={transcript}
+            role="region"
+            aria-label="Sample call transcript"
+            tabIndex={0}
+          >
+            <h3>Call transcript</h3>
             {demo.turns.map((turn, i) => (
-              <p key={turn.at} aria-current={time > 0 && active === i}>
+              <p
+                key={turn.at}
+                aria-current={(playing || time > 0) && active === i}
+              >
                 <b>{turn.speaker === "agent" ? "Sara" : "Caller"}</b>
                 {turn.text}
               </p>

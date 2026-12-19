@@ -192,6 +192,7 @@
   color: #52617a;
 }
 .sara-listen {
+  padding-block: clamp(20px, 4svh, 48px);
   background: linear-gradient(135deg, #eff7ff, #eef0ff);
 }
 .sara-listen > div {
@@ -207,7 +208,18 @@
   accent-color: var(--blue);
   width: 65%;
 }
+.sara-listen img {
+  width: clamp(90px, 29svh, 260px);
+}
+.sara-script h3 {
+  font-weight: 700;
+  padding: 0 10px 10px;
+}
 .sara-script {
+  position: relative;
+  max-height: clamp(230px, 72svh, 660px);
+  overflow-y: auto;
+  scrollbar-width: thin;
   background: white;
   text-align: left;
   border-radius: 28px;
@@ -223,6 +235,7 @@
 }
 .sara-script p[aria-current="true"] {
   background: #eaf1ff;
+  box-shadow: inset 3px 0 var(--blue);
 }
 .sara-script b {
   color: var(--blue);
@@ -382,7 +395,18 @@
   .sara-steps img {
     width: 124px;
   }
+  .sara-listen img {
+    width: clamp(56px, 10svh, 92px);
+  }
+  .sara-listen small,
+  .sara-listen .sara-actions {
+    margin-bottom: 6px;
+  }
+  .sara-listen input {
+    width: 88%;
+  }
   .sara-script {
+    max-height: clamp(210px, 100svh - var(--navbar-h) - 310px, 520px);
     padding: 12px;
   }
   .sara-script p {
