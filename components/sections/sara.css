@@ -192,7 +192,7 @@
   color: #52617a;
 }
 .sara-listen {
-  padding-block: clamp(20px, 4svh, 48px);
+  padding-block: clamp(14px, 3svh, 36px);
   background: linear-gradient(135deg, #eff7ff, #eef0ff);
 }
 .sara-listen > div {
@@ -217,7 +217,7 @@
 }
 .sara-script {
   position: relative;
-  max-height: clamp(230px, 72svh, 660px);
+  max-height: clamp(210px, 100svh - var(--navbar-h) - 275px, 660px);
   overflow-y: auto;
   scrollbar-width: thin;
   background: white;
@@ -406,7 +406,7 @@
     width: 88%;
   }
   .sara-script {
-    max-height: clamp(210px, 100svh - var(--navbar-h) - 310px, 520px);
+    max-height: clamp(160px, 100svh - var(--navbar-h) - 370px, 520px);
     padding: 12px;
   }
   .sara-script p {
@@ -507,5 +507,41 @@
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
   .sara-picker-track {
     scroll-behavior: smooth;
+  }
+}
+
+.sara-listen .demo-picker {
+  border: 0;
+  padding-block: 20px;
+}
+@media (max-width: 760px) {
+  .sara-listen .demo-picker {
+    padding-block: 0;
+  }
+  .sara-listen h2 {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+}
+@media (max-height: 700px) {
+  .sara-listen img {
+    display: none;
+  }
+  .sara-script {
+    max-height: clamp(135px, 100svh - var(--navbar-h) - 282px, 410px);
+  }
+}
+.step-copy {
+  display: grid;
+}
+.step-copy p {
+  grid-area: 1 / 1;
+}
+.step-copy p[aria-hidden="true"] {
+  visibility: hidden;
+}
+@media (max-width: 420px) {
+  .sara-listen #sample-context {
+    font-size: 11px;
+    letter-spacing: 0.04em;
   }
 }

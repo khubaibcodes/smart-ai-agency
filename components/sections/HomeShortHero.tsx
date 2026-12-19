@@ -61,52 +61,18 @@ const industries = [
     result: "Sara books the next job.",
   },
 ];
-export default function HomeShortHero() {
-  const [index, setIndex] = useState(0);
-  const industry = industries[index];
-  const [previous, setPrevious] = useState<number | null>(null);
-  const [paused, setPaused] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [reduced, setReduced] = useState(false);
-  const [touching, setTouching] = useState(false);
+function IndustryTrack({
+  index,
+  choose,
+  touching,
+  setTouching,
+}: {
+  index: number;
+  choose: (i: number) => void;
+  touching: boolean;
+  setTouching: (value: boolean) => void;
+}) {
   const picker = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLElement>(null);
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const demo = SARA_BUSINESS_DEMOS.find((d) => d.id === industry.id)!;
-  const [service, slot, note] = demo.confirmation.lines;
-  const sampleSection = useRef<HTMLElement>(null);
-  const sampleControl = useRef<HTMLButtonElement>(null);
-  const transcript = useRef<HTMLDivElement>(null);
-  const audio = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [time, setTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [error, setError] = useState(false);
-  const active = demo.turns.filter((turn) => turn.at <= time).length - 1;
-
-  useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setReduced(motion.matches);
-    updateMotion();
-    motion.addEventListener("change", updateMotion);
-    let inView = false;
-    const sync = () => setVisible(inView && !document.hidden);
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.intersectionRatio >= 0.45;
-        sync();
-      },
-      { threshold: 0.45 },
-    );
-    observer.observe(stage.current!);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-      motion.removeEventListener("change", updateMotion);
-    };
-  }, []);
-
   function centerIndustry(position: number) {
     const row = picker.current;
     const button = row?.children[position] as HTMLButtonElement | undefined;
@@ -123,45 +89,6 @@ export default function HomeShortHero() {
     observer.observe(picker.current!);
     return () => observer.disconnect();
   }, [index]);
-
-  // Load only the upcoming photo and wait for it before changing the copy.
-  useEffect(() => {
-    if (!visible || paused || reduced || playing || touching) return;
-    const next = (index + 1) % industries.length;
-    const photo = new window.Image();
-    photo.fetchPriority = "low";
-    photo.src = "/sara/" + industries[next].id + ".webp";
-    let cancelled = false;
-    const timer = window.setTimeout(async () => {
-      try {
-        await photo.decode();
-      } catch {
-        return;
-      }
-      if (cancelled || !audio.current?.paused) return;
-      setPrevious(index);
-      setIndex(next);
-      setTime(0);
-      setDuration(0);
-      setError(false);
-    }, 6500);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [index, visible, paused, reduced, playing, touching]);
-
-  function choose(next: number) {
-    setPaused(true);
-    if (next === index) return centerIndustry(index);
-    audio.current?.pause();
-    setTime(0);
-    setDuration(0);
-    setPlaying(false);
-    setError(false);
-    setPrevious(index);
-    setIndex(next);
-  }
 
   // Wait for native snapping to finish, including momentum after finger lift.
   const selectCenteredIndustry = useEffectEvent(() => {
@@ -200,6 +127,126 @@ export default function HomeShortHero() {
       row.removeEventListener("touchend", schedule);
     };
   }, []);
+
+  return (
+    <div
+      ref={picker}
+      className="sara-picker-track"
+      onTouchStart={() => setTouching(true)}
+      onTouchEnd={() => setTouching(false)}
+      onTouchCancel={() => setTouching(false)}
+    >
+      {industries.map((item, i) => (
+        <button
+          key={item.id}
+          aria-pressed={index === i}
+          onClick={() => (i === index ? centerIndustry(i) : choose(i))}
+        >
+          <item.icon size={19} />
+          {item.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function HomeShortHero() {
+  const [index, setIndex] = useState(0);
+  const industry = industries[index];
+  const [previous, setPrevious] = useState<number | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const continuePlayback = useRef(false);
+  const stage = useRef<HTMLElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const demo = SARA_BUSINESS_DEMOS.find((d) => d.id === industry.id)!;
+  const [service, slot] = demo.confirmation.lines;
+  const sampleSection = useRef<HTMLElement>(null);
+  const sampleControl = useRef<HTMLButtonElement>(null);
+  const transcript = useRef<HTMLDivElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [error, setError] = useState(false);
+  const active = demo.turns.filter((turn) => turn.at <= time).length - 1;
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => setReduced(motion.matches);
+    updateMotion();
+    motion.addEventListener("change", updateMotion);
+    let inView = false;
+    const sync = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= 0.45;
+        sync();
+      },
+      { threshold: 0.45 },
+    );
+    observer.observe(stage.current!);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", updateMotion);
+    };
+  }, []);
+
+  // Load only the upcoming photo and wait for it before changing the copy.
+  useEffect(() => {
+    if (!visible || paused || reduced || playing || touching) return;
+    const next = (index + 1) % industries.length;
+    const photo = new window.Image();
+    photo.fetchPriority = "low";
+    photo.src = "/sara/" + industries[next].id + ".webp";
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        await photo.decode();
+      } catch {
+        return;
+      }
+      if (cancelled || !audio.current?.paused) return;
+      setPrevious(index);
+      setIndex(next);
+      setTime(0);
+      setDuration(0);
+      setError(false);
+    }, 6500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [index, visible, paused, reduced, playing, touching]);
+
+  function choose(next: number, fromPlayer = false) {
+    setPaused(true);
+    if (next === index) return;
+    continuePlayback.current = fromPlayer && audio.current?.paused === false;
+    audio.current?.pause();
+    setTime(0);
+    setDuration(0);
+    setPlaying(false);
+    setError(false);
+    setPrevious(index);
+    setIndex(next);
+  }
+
+  // A change in the player continues an active call with the new recording.
+  // Browsing while paused never starts sound.
+  useEffect(() => {
+    const player = audio.current;
+    if (!player || !continuePlayback.current) return;
+    continuePlayback.current = false;
+    const source = player.src;
+    void player.play().catch((reason) => {
+      if (player.src === source && reason.name !== "AbortError") setError(true);
+    });
+  }, [index]);
 
   // Follow the conversation within the transcript without moving the page.
   useEffect(() => {
@@ -245,8 +292,9 @@ export default function HomeShortHero() {
     setError(false);
     try {
       await player.play();
-    } catch {
-      setError(true);
+    } catch (reason) {
+      if (!(reason instanceof DOMException && reason.name === "AbortError"))
+        setError(true);
     }
   }
   const Control = playing ? Pause : Play;
@@ -425,33 +473,21 @@ export default function HomeShortHero() {
         aria-label="Choose your industry"
       >
         <b>See your business</b>
-        <div
-          ref={picker}
-          className="sara-picker-track"
-          onTouchStart={() => setTouching(true)}
-          onTouchEnd={() => setTouching(false)}
-          onTouchCancel={() => setTouching(false)}
-        >
-          {industries.map((item, i) => (
-            <button
-              key={item.id}
-              aria-pressed={industry === item}
-              onClick={() => choose(i)}
-            >
-              <item.icon size={19} />
-              {item.name}
-            </button>
-          ))}
-        </div>
+        <IndustryTrack
+          index={index}
+          choose={choose}
+          touching={touching}
+          setTouching={setTouching}
+        />
       </div>
       <section id="while-you-work" className="container-site sara-steps">
         <h2>What happens while you work?</h2>
         <div>
           {[
-            ["phone", "Sara picks up", demo.turns[0].text],
-            ["calendar", "She finds a time", service + " · " + slot],
-            ["sms", "The customer gets a text", note],
-          ].map(([src, title, body]) => (
+            ["phone", "Sara picks up"],
+            ["calendar", "She finds a time"],
+            ["sms", "The customer gets a text"],
+          ].map(([src, title]) => (
             <article key={src}>
               <Image
                 width={170}
@@ -461,7 +497,21 @@ export default function HomeShortHero() {
                 alt=""
               />
               <h3>{title}</h3>
-              <p>{body}</p>
+              {/* Reserve the tallest copy so switching demos never moves the player below. */}
+              <div className="step-copy">
+                {SARA_BUSINESS_DEMOS.map((sample) => {
+                  const [job, when, note] = sample.confirmation.lines;
+                  return (
+                    <p key={sample.id} aria-hidden={sample.id !== demo.id}>
+                      {src === "phone"
+                        ? sample.turns[0].text
+                        : src === "calendar"
+                          ? job + " · " + when
+                          : note}
+                    </p>
+                  );
+                })}
+              </div>
             </article>
           ))}
         </div>
@@ -472,6 +522,18 @@ export default function HomeShortHero() {
         className="sara-listen"
         aria-labelledby="sample-heading"
       >
+        <h2 id="sample-heading">Hear Sara in action</h2>
+        <nav
+          className="container-site sara-picker demo-picker"
+          aria-label="Choose a sample call by industry"
+        >
+          <IndustryTrack
+            index={index}
+            choose={(next) => choose(next, true)}
+            touching={touching}
+            setTouching={setTouching}
+          />
+        </nav>
         <div className="container-site">
           <div>
             <small id="sample-context" role="status">
@@ -482,7 +544,7 @@ export default function HomeShortHero() {
                   ? "Sample paused"
                   : "Sample call"}
             </small>
-            <h2 id="sample-heading">Hear Sara in action</h2>
+
             <Image
               src="/sara/orb.webp"
               width={260}
