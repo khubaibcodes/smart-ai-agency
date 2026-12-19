@@ -30,6 +30,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     ],
   },
   {
+    title: "Sara demo requests",
+    paragraphs: ["We store your business name, industry, email address, optional website, browser time zone and confirmation choices in private Vercel storage. We use Sellbird and Gmail to deliver your confirmation and requested demo. Only people who separately opt in and confirm can receive marketing. Use the email preferences link to unsubscribe. We keep a suppression record to prevent unwanted emails."],
+  },
+  {
     title: "Data Storage & Security",
     paragraphs: [
       "Contact form submissions are stored securely using Supabase with industry-standard encryption. We do not sell, rent, or share your personal information with third parties for marketing purposes.",

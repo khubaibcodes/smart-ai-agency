@@ -430,8 +430,8 @@ export default function HomeShortHero() {
                 <Control size={18} fill="currentColor" />
                 {label}
               </button>
-              <a href="#create-receptionist">
-                Try your site <ArrowUpRight size={18} />
+              <a href="#try-sara">
+                Try Sara <ArrowUpRight size={18} />
               </a>
             </div>
             {error && (

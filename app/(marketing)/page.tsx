@@ -1,3 +1,4 @@
+import TrySara from "@/components/sections/TrySara";
 import BusinessExamples from "@/components/sections/BusinessExamples";
 import { createPageMetadata, DEFAULT_TITLE } from "@/lib/seo";
 import HomeShortHero from "@/components/sections/HomeShortHero";
@@ -29,6 +30,7 @@ export default function HomePage() {
       />
       <HomeShortHero />
 
+      <TrySara />
       <CreateYourReceptionist />
       <BusinessExamples />
       <HomeFaq />

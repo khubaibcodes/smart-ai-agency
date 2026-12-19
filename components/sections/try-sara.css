@@ -1,0 +1,237 @@
+.try-sara {
+  scroll-margin-top: var(--navbar-h);
+  padding: clamp(32px, 6vw, 94px) 0;
+  background: #f4f7ff;
+  color: #0a1734;
+}
+.try-shell {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  border: 1px solid #d9e4ff;
+  border-radius: 34px;
+  box-shadow:
+    0 28px 60px -32px #17398755,
+    0 4px 0 #e2eaff;
+  padding: 9px;
+}
+.try-stage,
+.try-panel {
+  min-width: 0;
+  padding: clamp(26px, 4vw, 60px);
+}
+.try-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: white;
+  background:
+    radial-gradient(ellipse at 76% 65%, #628aff 0%, transparent 56%),
+    linear-gradient(150deg, #081c54, #174de3 75%, #699eff);
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+}
+.try-stage::before,
+.try-stage::after {
+  content: "";
+  position: absolute;
+  inset: 45% -15% -10%;
+  border: 1px solid #ffffff38;
+  border-radius: 50%;
+  transform: rotate(-22deg);
+  z-index: -1;
+  box-shadow: inset 0 0 42px #ffffff14;
+}
+.try-stage::after {
+  inset: 53% -10% -5%;
+  transform: rotate(20deg);
+}
+.try-tag,
+.try-note small,
+.try-foot,
+.try-panel button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.try-tag,
+.try-note small {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.try-tag {
+  background: #ffffff14;
+  border: 1px solid #ffffff40;
+  border-radius: 24px;
+  padding: 7px 14px;
+  align-self: flex-start;
+}
+.try-stage h2 {
+  font-size: clamp(36px, 4.3vw, 66px);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.052em;
+  margin: 24px 0 17px;
+  color: white;
+}
+.try-stage > p {
+  color: #e1ebff;
+  max-width: 38ch;
+  line-height: 1.55;
+}
+.try-visual {
+  margin: auto 0 0;
+  perspective: 850px;
+  padding-top: 16px;
+}
+.try-visual img {
+  margin: 0 auto -28px;
+  filter: drop-shadow(0 16px 20px #031b7770);
+  width: clamp(124px, 14vw, 180px);
+}
+.try-note {
+  background: linear-gradient(140deg, #fff, #edf3ffed);
+  border: 1px solid white;
+  border-radius: 21px;
+  box-shadow:
+    0 5px 0 #acbff4,
+    0 28px 44px #061c7744;
+  color: #102551;
+  padding: 22px;
+  transform: rotateY(6deg) rotateX(5deg) rotateZ(-2deg);
+  overflow-wrap: anywhere;
+}
+.try-note small {
+  color: #174de3;
+  margin-bottom: 8px;
+}
+.try-note p {
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.45;
+  font-weight: 550;
+}
+.try-panel {
+  display: grid;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.try-panel form {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.try-panel h3 {
+  font-size: clamp(24px, 2.5vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.try-panel p,
+.try-panel span,
+.try-foot {
+  color: #50617a;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.try-panel label {
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.try-panel input:not([type="checkbox"], [hidden]),
+.try-panel select {
+  display: block;
+  border: 1px solid #ccd7eb;
+  border-radius: 12px;
+  margin-top: 5px;
+  padding: 11px 13px;
+  width: 100%;
+  background: #fafcff;
+  font-size: 16px;
+  font-weight: 400;
+  min-height: 46px;
+}
+.try-panel :focus-visible {
+  outline: 3px solid #729aff;
+  outline-offset: 3px;
+}
+.try-panel .try-check {
+  display: flex;
+  gap: 10px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.try-check input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: #174de3;
+  margin-top: 2px;
+}
+.try-panel button {
+  justify-content: center;
+  border-radius: 14px;
+  padding: 14px;
+  background: #174de3;
+  color: white;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow:
+    0 4px #0c34a7,
+    0 10px 20px #174de329;
+}
+.try-panel button:hover {
+  background: #123fc4;
+}
+.try-panel button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.try-panel [role="alert"] {
+  color: #aa2030;
+}
+.try-panel [role="status"] {
+  display: grid;
+  gap: 18px;
+}
+.try-panel a {
+  color: #174de3;
+  text-decoration: underline;
+}
+.try-foot {
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+@media (max-width: 800px) {
+  .try-shell {
+    grid-template-columns: 1fr;
+    border-radius: 28px;
+    padding: 6px;
+  }
+  .try-panel {
+    padding: 28px 16px;
+  }
+  .try-stage {
+    padding: 26px 20px 34px;
+    border-radius: 22px;
+  }
+  .try-stage h2 br {
+    display: none;
+  }
+  .try-visual img {
+    width: 112px;
+  }
+  .try-note {
+    padding: 16px;
+    transform: none;
+  }
+  .try-note p {
+    min-height: 4.35em;
+  }
+  .try-panel form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
