@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   AudioLines,
   ArrowUpRight,
@@ -159,6 +159,44 @@ export default function HomeShortHero() {
     setPrevious(index);
     setIndex(next);
   }
+
+  // Wait for native snapping to finish, including momentum after finger lift.
+  const selectCenteredIndustry = useEffectEvent(() => {
+    const row = picker.current;
+    if (!row?.clientWidth || touching) return;
+
+    const center = row.scrollLeft + row.clientWidth / 2;
+    const next = Array.from(row.querySelectorAll("button")).findIndex(
+      (button) =>
+        Math.abs(button.offsetLeft + button.offsetWidth / 2 - center) <= 2,
+    );
+    // Autoplay and button taps already selected their destination. Calling
+    // choose again here would pause autoplay and restart the scroll.
+    if (next !== -1 && next !== index) choose(next);
+  });
+
+  useEffect(() => {
+    const row = picker.current!;
+    const settle = () => selectCenteredIndustry();
+    if ("onscrollend" in window) {
+      row.addEventListener("scrollend", settle);
+      return () => row.removeEventListener("scrollend", settle);
+    }
+
+    // Older mobile browsers do not fire scrollend.
+    let timer: number;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, 140);
+    };
+    row.addEventListener("scroll", schedule);
+    row.addEventListener("touchend", schedule);
+    return () => {
+      window.clearTimeout(timer);
+      row.removeEventListener("scroll", schedule);
+      row.removeEventListener("touchend", schedule);
+    };
+  }, []);
 
   async function toggle() {
     setPaused(true);
