@@ -1,4 +1,4 @@
-import ClientReviews from "@/components/sections/ClientReviews";
+import BusinessExamples from "@/components/sections/BusinessExamples";
 import { createPageMetadata, DEFAULT_TITLE } from "@/lib/seo";
 import HomeShortHero from "@/components/sections/HomeShortHero";
 import CreateYourReceptionist from "@/components/sections/CreateYourReceptionist";
@@ -30,7 +30,7 @@ export default function HomePage() {
       <HomeShortHero />
 
       <CreateYourReceptionist />
-      <ClientReviews />
+      <BusinessExamples />
       <HomeFaq />
       <HomeClose />
       <SeoHubLinks title="AI receptionist for your business" />

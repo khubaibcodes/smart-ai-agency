@@ -1,4 +1,4 @@
-#reviews {
+#business-examples {
   scroll-margin-top: var(--navbar-h);
   padding: clamp(48px, 6vw, 92px) 0;
   background:
@@ -6,20 +6,20 @@
     linear-gradient(125deg, #fafbff, #f0efff 70%, #e4f7ff);
   color: #101d38;
 }
-#reviews h2 {
+#business-examples h2 {
   text-align: center;
   font-weight: 760;
   letter-spacing: -0.05em;
   font-size: clamp(34px, 4vw, 56px);
   line-height: 1.1;
 }
-.review-wall {
+.example-wall {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 26px;
   margin-top: 40px;
 }
-.review-print {
+.example-card {
   position: relative;
   isolation: isolate;
   border: 1px solid #fff;
@@ -33,19 +33,16 @@
     0 22px 35px -14px #29468140;
   overflow-wrap: anywhere;
 }
-.review-print figcaption,
-.review-rating,
-.review-rating span,
-#reviews summary {
+.example-card header {
   display: flex;
   align-items: center;
 }
-.review-print figcaption {
+.example-card header {
   gap: 13px;
   border-bottom: 1px solid #e7ecf6;
   padding-bottom: 17px;
 }
-.review-initials {
+.example-icon {
   width: 48px;
   height: 48px;
   flex: none;
@@ -60,68 +57,59 @@
     inset 0 -4px 7px #06133230,
     0 5px 12px #263c6926;
 }
-.review-print strong {
+.example-card h3 {
+  font-weight: 700;
+  line-height: 1.25;
   font-size: 17px;
   letter-spacing: -0.025em;
 }
-.review-print figcaption p {
+.example-card header p {
   font-size: 13px;
   color: #52617a;
 }
-.review-rating {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
-}
-.review-rating span {
-  gap: 2px;
-  filter: drop-shadow(0 2px 1px #dd860022);
-}
-.review-print blockquote {
+.example-card > p {
   margin-top: 14px;
   line-height: 1.65;
   color: #243552;
   white-space: pre-line;
 }
-#reviews summary {
-  gap: 9px;
-  width: fit-content;
-  margin: 40px auto 0;
-  cursor: pointer;
-  padding: 14px 23px;
-  border-radius: 15px;
-  color: white;
-  background: #174de3;
-  font-weight: 650;
-  box-shadow: 0 7px 18px #174de329;
-}
-#reviews summary::-webkit-details-marker {
-  display: none;
-}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .review-print {
+  .example-card {
     transition: transform 0.28s ease;
   }
-  .review-print:hover {
+  .example-card:hover {
     transform: perspective(850px) translateY(-6px) rotateX(3deg) rotateY(-2deg);
   }
 }
 @media (max-width: 990px) {
-  .review-wall {
+  .example-wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .review-wall:first-of-type > .review-print:last-child:nth-child(3) {
-    grid-column: 1/-1;
   }
 }
 @media (max-width: 660px) {
-  .review-wall {
+  .example-wall {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
     margin-top: 28px;
   }
-  .review-print blockquote {
+  .example-card > p {
     font-size: 15px;
   }
+}
+.example-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  color: white;
+  background: linear-gradient(140deg, #245fff, #112c82);
+}
+.example-link strong {
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.example-link span {
+  font-weight: 650;
 }
