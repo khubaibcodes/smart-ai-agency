@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AudioLines,
   ArrowUpRight,
@@ -62,7 +62,15 @@ const industries = [
   },
 ];
 export default function HomeShortHero() {
-  const [industry, select] = useState(industries[0]);
+  const [index, setIndex] = useState(0);
+  const industry = industries[index];
+  const [previous, setPrevious] = useState<number | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const stage = useRef<HTMLElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const demo = SARA_BUSINESS_DEMOS.find((d) => d.id === industry.id)!;
   const [service, slot, note] = demo.confirmation.lines;
   const audio = useRef<HTMLAudioElement>(null);
@@ -71,7 +79,71 @@ export default function HomeShortHero() {
   const [duration, setDuration] = useState(0);
   const [error, setError] = useState(false);
   const active = demo.turns.filter((turn) => turn.at <= time).length - 1;
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => setReduced(motion.matches);
+    updateMotion();
+    motion.addEventListener("change", updateMotion);
+    let inView = false;
+    const sync = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= 0.45;
+        sync();
+      },
+      { threshold: 0.45 },
+    );
+    observer.observe(stage.current!);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", updateMotion);
+    };
+  }, []);
+
+  // Load only the upcoming photo and wait for it before changing the copy.
+  useEffect(() => {
+    if (!visible || paused || reduced || playing || touching) return;
+    const next = (index + 1) % industries.length;
+    const photo = new window.Image();
+    photo.fetchPriority = "low";
+    photo.src = "/sara/" + industries[next].id + ".webp";
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        await photo.decode();
+      } catch {
+        return;
+      }
+      if (cancelled || !audio.current?.paused) return;
+      setPrevious(index);
+      setIndex(next);
+      setTime(0);
+      setDuration(0);
+      setError(false);
+    }, 6500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [index, visible, paused, reduced, playing, touching]);
+
+  function choose(next: number) {
+    setPaused(true);
+    if (next === index) return;
+    audio.current?.pause();
+    setTime(0);
+    setDuration(0);
+    setPlaying(false);
+    setError(false);
+    setPrevious(index);
+    setIndex(next);
+  }
+
   async function toggle() {
+    setPaused(true);
     const player = audio.current!;
     if (!player.paused) {
       player.pause();
@@ -102,23 +174,111 @@ export default function HomeShortHero() {
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
       />
-      <section className="sara-stage">
+      <section
+        ref={stage}
+        className="sara-stage"
+        aria-label="AI receptionist by industry"
+        aria-roledescription="carousel"
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            choose(
+              (index +
+                (event.key === "ArrowRight" ? 1 : -1) +
+                industries.length) %
+                industries.length,
+            );
+          }
+        }}
+        onFocus={(event) => {
+          if (
+            event.target.matches(":focus-visible") &&
+            !event.target.closest(".industry-rotation")
+          )
+            setPaused(true);
+        }}
+        onTouchStart={(event) => {
+          const t = event.touches[0];
+          touch.current =
+            event.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+          setTouching(true);
+        }}
+        onTouchCancel={() => {
+          touch.current = null;
+          setTouching(false);
+        }}
+        onTouchEnd={(event) => {
+          setTouching(false);
+          if (!touch.current) return;
+          const t = event.changedTouches[0],
+            dx = t.clientX - touch.current.x,
+            dy = t.clientY - touch.current.y;
+          touch.current = null;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5)
+            choose(
+              (index + (dx < 0 ? 1 : -1) + industries.length) %
+                industries.length,
+            );
+        }}
+      >
+        {previous !== null && !reduced && (
+          <Image
+            className="sara-photo"
+            src={"/sara/" + industries[previous].id + ".webp"}
+            alt=""
+            width={1100}
+            height={1100}
+            unoptimized
+          />
+        )}
         <Image
-          className="sara-photo"
+          key={industry.id}
+          className={previous === null ? "sara-photo" : "sara-photo sara-enter"}
           src={"/sara/" + industry.id + ".webp"}
           alt=""
           width={1100}
           height={1100}
-          priority
+          priority={previous === null}
+          loading={previous === null ? undefined : "eager"}
           unoptimized
         />
         <div className="container-site sara-frame">
           <div className="sara-copy">
-            <small>
-              <AudioLines /> 24/7 AI receptionist
-            </small>
+            <div className="industry-line">
+              <small>
+                <AudioLines /> 24/7 AI receptionist
+              </small>
+              {!reduced && (
+                <button
+                  type="button"
+                  className="industry-rotation"
+                  aria-label={
+                    paused
+                      ? "Resume industry slideshow"
+                      : "Pause industry slideshow"
+                  }
+                  disabled={playing}
+                  onClick={() => setPaused((value) => !value)}
+                >
+                  {paused ? (
+                    <Play size={14} fill="currentColor" />
+                  ) : (
+                    <Pause size={14} fill="currentColor" />
+                  )}
+                  {index + 1} / {industries.length}
+                </button>
+              )}
+            </div>
             <h1>
-              {industry.lead} <span>{industry.result}</span>
+              {industries.map((item) => (
+                <span
+                  key={item.id}
+                  className="industry-title"
+                  aria-hidden={item !== industry}
+                >
+                  {item.lead} <span>{item.result}</span>
+                </span>
+              ))}
             </h1>
             <p>
               When you can’t pick up, Sara answers questions, checks your
@@ -140,7 +300,11 @@ export default function HomeShortHero() {
               </p>
             )}
           </div>
-          <a className="sara-receipt" href="#talk-to-sara">
+          <a
+            className="sara-receipt"
+            href="#talk-to-sara"
+            onClick={() => setPaused(true)}
+          >
             <Image
               src="/sara/phone.webp"
               width={88}
@@ -148,7 +312,10 @@ export default function HomeShortHero() {
               alt=""
               unoptimized
             />
-            <div>
+            <div
+              key={industry.id}
+              className={previous === null ? undefined : "receipt-enter"}
+            >
               <small>{playing ? "Playing sample" : "Example booking"}</small>
               <strong>{service.split(" — ")[1]}</strong>
               <span>
@@ -165,19 +332,11 @@ export default function HomeShortHero() {
         aria-label="Choose your industry"
       >
         <b>See your business</b>
-        {industries.map((item) => (
+        {industries.map((item, i) => (
           <button
             key={item.id}
             aria-pressed={industry === item}
-            onClick={() => {
-              if (item === industry) return;
-              audio.current?.pause();
-              setTime(0);
-              setDuration(0);
-              setPlaying(false);
-              setError(false);
-              select(item);
-            }}
+            onClick={() => choose(i)}
           >
             <item.icon size={19} />
             {item.name}

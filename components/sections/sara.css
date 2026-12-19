@@ -19,7 +19,7 @@
   width: 58%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 34%;
+  object-position: 50% 0%;
   z-index: -2;
 }
 .sara-stage:after {
@@ -63,7 +63,7 @@
   letter-spacing: -0.062em;
   margin: 24px 0;
 }
-.sara-home h1 span {
+.sara-home .industry-title > span {
   display: block;
   color: var(--blue);
   max-width: 11ch;
@@ -299,7 +299,7 @@
     font-size: clamp(41px, 11vw, 62px);
     margin: 15px 0;
   }
-  .sara-home h1 span {
+  .sara-home .industry-title > span {
     max-width: 15ch;
   }
   .sara-copy p {
@@ -313,7 +313,7 @@
     top: auto;
   }
   .sara-stage:after {
-    background: linear-gradient(#fffcf7, transparent 22%);
+    background: linear-gradient(#fffcf7, transparent 6%);
   }
   .sara-receipt {
     bottom: 14px;
@@ -358,5 +358,95 @@
   }
   .sara-script p {
     font-size: 14px;
+  }
+}
+
+.sara-stage {
+  touch-action: pan-y pinch-zoom;
+  overflow: clip;
+}
+.industry-line {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 44px;
+}
+.industry-rotation {
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d2ddfa;
+  border-radius: 24px;
+  background: #ffffffdb;
+  color: var(--blue);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.industry-rotation:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.sara-home h1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.industry-title {
+  grid-area: 1/1;
+  align-self: center;
+}
+.industry-title[aria-hidden="true"] {
+  visibility: hidden;
+}
+.sara-receipt {
+  max-width: 94%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sara-photo.sara-enter {
+    animation: industry-photo 0.85s ease-out both;
+  }
+  .sara-stage:has(.sara-enter) .industry-title[aria-hidden="false"],
+  .receipt-enter {
+    animation: industry-copy 0.58s ease-out both;
+  }
+  @keyframes industry-photo {
+    from {
+      opacity: 0;
+      transform: translateX(2%) scale(1.03);
+    }
+  }
+  @keyframes industry-copy {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+@media (max-width: 760px) {
+  .industry-line {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .industry-line small {
+    font-size: clamp(10px, 3vw, 13px);
+    gap: 6px;
+  }
+  .sara-frame {
+    padding-top: 20px;
+  }
+  .sara-home h1 {
+    font-size: clamp(34px, 10.6vw, 62px);
+  }
+  .sara-home .industry-title > span {
+    max-width: 13ch;
+  }
+  .sara-receipt {
+    max-width: 90%;
+  }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .sara-home h1 {
+    font-size: 5.8vw;
   }
 }
