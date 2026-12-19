@@ -1,6 +1,6 @@
 #business-examples {
   scroll-margin-top: var(--navbar-h);
-  padding: clamp(48px, 6vw, 92px) 0;
+  padding: clamp(36px, 4vw, 62px) 0;
   background:
     radial-gradient(ellipse at 18% 40%, #dceaff, transparent 54%),
     linear-gradient(125deg, #fafbff, #f0efff 70%, #e4f7ff);
@@ -15,11 +15,13 @@
 }
 .example-wall {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 26px;
-  margin-top: 40px;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(36%, 440px);
+  margin: 32px auto 0;
+  touch-action: pan-y pinch-zoom;
 }
 .example-card {
+  height: 100%;
   position: relative;
   isolation: isolate;
   border: 1px solid #fff;
@@ -36,8 +38,6 @@
 .example-card header {
   display: flex;
   align-items: center;
-}
-.example-card header {
   gap: 13px;
   border-bottom: 1px solid #e7ecf6;
   padding-bottom: 17px;
@@ -73,43 +73,107 @@
   color: #243552;
   white-space: pre-line;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .example-card {
-    transition: transform 0.28s ease;
-  }
-  .example-card:hover {
-    transform: perspective(850px) translateY(-6px) rotateX(3deg) rotateY(-2deg);
+.example-slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+  z-index: 2;
+  transform: perspective(1100px) translateX(0);
+}
+.example-slide[data-offset="-1"],
+.example-slide[data-offset="1"] {
+  z-index: 1;
+  transform: perspective(1100px) translateX(calc(var(--side) * 99%)) scale(0.91)
+    rotateY(calc(var(--side) * -12deg));
+}
+.example-slide[data-offset="-1"],
+.example-slide[data-offset="-2"] {
+  --side: -1;
+}
+.example-slide[data-offset="1"],
+.example-slide[data-offset="2"] {
+  --side: 1;
+}
+.example-slide[data-offset="-2"],
+.example-slide[data-offset="2"] {
+  z-index: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: perspective(1100px) translateX(calc(var(--side) * 170%))
+    scale(0.78);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .example-slide {
+    transition:
+      transform 0.62s cubic-bezier(0.22, 0.68, 0.23, 1),
+      opacity 0.36s,
+      visibility 0.36s;
   }
 }
-@media (max-width: 990px) {
+#business-examples {
+  overflow: clip;
+}
+.example-controls,
+.example-controls button,
+.example-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.example-controls {
+  gap: 12px;
+  margin: 34px auto 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.example-controls span {
+  width: 66px;
+  text-align: center;
+}
+.example-controls button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: white;
+  color: #174de3;
+  box-shadow: 0 4px 12px #264d981c;
+  cursor: pointer;
+}
+.example-controls .example-play,
+.example-controls button:hover {
+  background: #174de3;
+  color: white;
+}
+.example-link {
+  margin: 12px auto 0;
+  width: fit-content;
+  min-height: 44px;
+  gap: 6px;
+  font-weight: 650;
+  color: #1643bd;
+}
+.example-link:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1000px) {
   .example-wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(60%, 410px);
   }
 }
 @media (max-width: 660px) {
   .example-wall {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    margin-top: 28px;
+    width: 91%;
+    margin-top: 22px;
   }
   .example-card > p {
     font-size: 15px;
+    line-height: 1.55;
   }
-}
-.example-link {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  color: white;
-  background: linear-gradient(140deg, #245fff, #112c82);
-}
-.example-link strong {
-  font-size: 26px;
-  line-height: 1.15;
-  letter-spacing: -0.04em;
-}
-.example-link span {
-  font-weight: 650;
+  .example-slide[data-offset="-1"],
+  .example-slide[data-offset="1"] {
+    transform: perspective(900px) translateX(calc(var(--side) * 99%))
+      scale(0.93) rotateY(calc(var(--side) * -8deg));
+  }
+  .example-controls {
+    margin-top: 25px;
+  }
 }

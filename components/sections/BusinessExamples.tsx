@@ -20,6 +20,7 @@ import {
   Zap,
 } from "lucide-react";
 import { businessExamples } from "@/lib/constants/businessExamples";
+import ExampleCarousel from "./ExampleCarousel";
 import "./business-examples.css";
 
 const icons = {
@@ -52,7 +53,7 @@ export default function BusinessExamples() {
           Explore {businessExamples.length} examples of calls Sara could handle
           using your hours, calendar and booking rules.
         </p>
-        <div className="example-wall">
+        <ExampleCarousel>
           {businessExamples.map(([industry, title, body], i) => {
             const Icon = icons[industry];
             return (
@@ -73,15 +74,11 @@ export default function BusinessExamples() {
               </article>
             );
           })}
-          <Link
-            className="example-card example-link"
-            href="#create-receptionist"
-          >
-            <ArrowUpRight size={32} aria-hidden="true" />
-            <strong>What would Sara say to your customers?</strong>
-            <span>Try your website →</span>
-          </Link>
-        </div>
+        </ExampleCarousel>
+        <Link className="example-link" href="#create-receptionist">
+          Try Sara with your website{" "}
+          <ArrowUpRight size={18} aria-hidden="true" />
+        </Link>
       </div>
     </section>
   );
