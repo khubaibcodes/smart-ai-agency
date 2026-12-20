@@ -1,7 +1,7 @@
 import { enqueue } from "@/lib/sara-delivery";
 export const maxDuration = 120;
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { get, list, put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 import { z } from "zod";
 import { greeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
 
@@ -95,8 +95,7 @@ export async function POST(req: Request) {
       if (!key || auth.length !== expected.length || !timingSafeEqual(auth, expected)) return answer(401);
       const status = await cloud({ action: "check" });
       if (!status.ok) return status;
-      const old = await list({ prefix: "requests/", limit: 1 });
-      return Response.json({ ok: true, legacy: old.blobs.length ? "review" : "empty" });
+      return answer();
     }
     if (input?.action) {
       const parsed = action.safeParse(input);
