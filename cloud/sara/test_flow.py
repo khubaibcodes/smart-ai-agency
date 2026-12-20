@@ -18,6 +18,17 @@ class Query:
         return types.SimpleNamespace(meta=types.SimpleNamespace(changes=result.rowcount))
 
 class Test(unittest.IsolatedAsyncioTestCase):
+    def test_mailbox(self):
+        self.assertEqual(entry.mailbox("A.b+tag@googlemail.com"),"ab@gmail.com")
+        self.assertEqual(entry.mailbox("a.b+tag@example.org"),"a.b+tag@example.org")
+
+    def test_confirmation(self):
+        subject,body=entry.compose(dict(stage="confirmation",token="a"*64,marketing=False))
+        self.assertEqual(subject,"Confirm your Sara demo from Smart AI Solutions")
+        self.assertIn("one demo and no marketing emails",body)
+        self.assertEqual(body.count("https://"),1)
+        self.assertIn("Confirm my demo",body)
+
     async def test_workflow(self):
         worker=entry.Default()
         db=sqlite3.connect(":memory:")
@@ -30,8 +41,8 @@ class Test(unittest.IsolatedAsyncioTestCase):
         provider=entry.Sender(None,None,identity=entry.MailIdentity(entry.ADDRESS,"Smart AI Solutions"))
         provider._request=AsyncMock(return_value={"id":"fake"})
         entry.sender=AsyncMock(return_value=provider)
-        async def post(action):
-            data=dict(action=action,email="test@example.org",business="Test Salon",sample="Hello",marketing=False,token="a"*64,version="sara-v1",bucket="fake")
+        async def post(action,email="test@gmail.com",token="a"*64):
+            data=dict(action=action,email=email,business="Test Salon",sample="Hello",marketing=False,token=token,version="sara-v1",bucket="fake")
             request=types.SimpleNamespace(headers={"Authorization":"Bearer fake"},method="POST",text=AsyncMock(return_value=json.dumps(data)))
             status=await worker.fetch(request)
             for task in tasks:await task
@@ -40,6 +51,8 @@ class Test(unittest.IsolatedAsyncioTestCase):
         for action in ["request","request","confirm","confirm","stop"]:
             self.assertEqual(await post(action),200)
         self.assertEqual(await post("confirm"),410)
+        self.assertEqual(await post("request","t.est+tag@gmail.com","b"*64),200)
+        self.assertEqual(db.execute("SELECT count(*) FROM requests").fetchone()[0],1)
         self.assertEqual([r[0] for r in db.execute("select stage from sends where state='sent' order by rowid")],["confirmation","demo"])
         db.close()
 

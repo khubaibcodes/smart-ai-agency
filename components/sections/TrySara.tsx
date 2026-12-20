@@ -86,8 +86,9 @@ export default function TrySara() {
                 <MailCheck size={46} color="#174de3" />
                 <h3>Check your inbox</h3>
                 <p>
-                  Look for a confirmation link from smrtaisolutions@gmail.com.
-                  It expires in 48 hours. We limit requests to one per address
+                  Look for “Confirm your Sara demo from Smart AI Solutions” from
+                  smrtaisolutions@gmail.com. Check Spam if you don’t see it.
+                  The link expires in 48 hours. We limit requests to one per address
                   per day and respect previous opt-outs.
                 </p>
                 <a href="#create-receptionist">Try the voice demo now →</a>

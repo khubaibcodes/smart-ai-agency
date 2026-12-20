@@ -47,6 +47,14 @@ def sha(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def mailbox(email):
+    # Group consumer Gmail aliases for abuse prevention only. Deliver to the original address.
+    local, domain = email.lower().rsplit("@", 1)
+    if domain in ("gmail.com", "googlemail.com"):
+        return local.split("+", 1)[0].replace(".", "") + "@gmail.com"
+    return email
+
+
 def answer(status=200):
     return Response(json.dumps({"ok":status == 200}),status=status,
                     headers={"Content-Type":"application/json","Cache-Control":"no-store"})
@@ -123,6 +131,14 @@ class Default(WorkerEntrypoint):
                 ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits""",bucket,now).first()
             if hit.hits>5:
                 return answer(429)
+            # Don't let alternate spellings trigger repeat mail to an unverified inbox.
+            if email.endswith(("@gmail.com", "@googlemail.com")):
+                key = "inbox:" + sha(mailbox(email))
+                claimed = await self.sql("""INSERT INTO limits VALUES(?,1,?)
+                    ON CONFLICT(bucket) DO UPDATE SET created=excluded.created
+                    WHERE limits.created<=?""",key,now,now-86400).run()
+                if not claimed.meta.changes:
+                    return answer()
             insert = await self.sql("""INSERT OR IGNORE INTO requests(id,email,payload,created,marketing)
                 SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM stopped WHERE email=?)
                 AND NOT EXISTS (SELECT 1 FROM requests WHERE email=? AND created>?)""",

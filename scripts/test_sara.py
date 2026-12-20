@@ -30,7 +30,10 @@ class DemoTests(unittest.TestCase):
     def test_content(self):
         _, body = worker["message"](self.r)
         self.assertNotIn("Acme", body)
-        self.assertIn("did not select marketing", body)
+        self.assertEqual(body.count("https://"), 1)
+        self.assertIn("https://www.smartaiaoltions.com/sara-email#example", body)
+        self.assertIn("Confirm my demo", body)
+        self.assertIn("one demo and no marketing", body)
         self.r["marketing"] = True
         self.assertIn("selected email tips", worker["message"](self.r)[1])
         self.r["proof"] = {"id": "1"}

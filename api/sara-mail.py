@@ -51,13 +51,16 @@ async def authenticated_sender():
 def compose(r):
     link = SITE + "/sara-email#" + r["token"]
     if r["stage"] == "confirmation":
-        choices = ("You also selected email tips and offers from Smart AI Solutions."
-                   if r["marketing"] else "You did not select marketing emails.")
-        return ("Confirm your Sara demo request",
-                f"Someone requested a personalised receptionist demo using this email address.\n\n{choices}\n\n"
-                f"To confirm these choices, open this page and select Confirm my demo within 48 hours.\n{link}\n\n"
-                "If this wasn’t you, ignore this email. You can also unsubscribe on the same page.\n\n"
-                f"Smart AI Solutions\n{ADDRESS}")
+        choice = ("You also selected email tips and offers from Smart AI Solutions."
+                  if r["marketing"] else "We’ll send one demo and no marketing emails.")
+        return ("Confirm your Sara demo from Smart AI Solutions",
+                "Hi,\n\n"
+                "Thanks for requesting a Sara receptionist demo on the Smart AI Solutions website. "
+                "Once you confirm, I’ll email you a sample call script for your business and a link to hear Sara.\n\n"
+                f"Open this link and select “Confirm my demo” within 48 hours.\n{link}\n\n"
+                f"{choice} You can unsubscribe on the same page.\n\n"
+                "If you didn’t request this demo, ignore this email.\n\n"
+                "Khubaib Haider\nSmart AI Solutions")
     return (f"Sara’s call script for {r['business']}",
             f"Hi {r['business']} team,\n\nHere’s how Sara could answer your next call.\n\n"
             f"“{r['sample']}”\n\nIf a caller can’t book right away, Sara could ask for a preferred callback time "
