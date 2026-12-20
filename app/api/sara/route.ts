@@ -1,7 +1,7 @@
 import { enqueue } from "@/lib/sara-delivery";
 export const maxDuration = 120;
-import { createHash, randomBytes } from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { get, list, put } from "@vercel/blob";
 import { z } from "zod";
 import { greeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
 
@@ -52,9 +52,18 @@ const action = z.object({
 });
 const answer = (status = 200) =>
   Response.json({ ok: status === 200 }, { status });
+const production = process.env.VERCEL_ENV === "production";
+const worker = process.env.SARA_WORKER_URL || (production ? "https://sara-sellbird.smart-ai-sara-mail.workers.dev" : "");
+// Derive a dedicated application secret using the existing production-only key.
+// Only the derived value is provisioned in Cloudflare, never the storage credential.
+function bridgeKey() {
+  if (process.env.SARA_WORKER_KEY) return process.env.SARA_WORKER_KEY;
+  const root = process.env.BLOB_READ_WRITE_TOKEN;
+  return production && root ? createHmac("sha256", root).update("sara-sellbird/production/bridge/v1").digest("hex") : "";
+}
 async function cloud(data: object) {
-  const url = new URL(process.env.SARA_WORKER_URL!);
-  const key = process.env.SARA_WORKER_KEY;
+  const url = new URL(worker);
+  const key = bridgeKey();
   if (!key || url.protocol !== "https:" || !url.hostname.endsWith(".workers.dev"))
     return answer(503);
   const response = await fetch(url, {
@@ -79,11 +88,21 @@ export async function POST(req: Request) {
   const input = await req.json().catch(() => null);
   const now = new Date();
   try {
+    if (input?.action === "health" && worker) {
+      const key = bridgeKey();
+      const auth = Buffer.from(req.headers.get("authorization") || "");
+      const expected = Buffer.from("Bearer " + key);
+      if (!key || auth.length !== expected.length || !timingSafeEqual(auth, expected)) return answer(401);
+      const status = await cloud({ action: "check" });
+      if (!status.ok) return status;
+      const old = await list({ prefix: "requests/", limit: 1 });
+      return Response.json({ ok: true, legacy: old.blobs.length ? "review" : "empty" });
+    }
     if (input?.action) {
       const parsed = action.safeParse(input);
       if (!parsed.success) return answer(400);
       const { token, action: kind } = parsed.data;
-      if (process.env.SARA_WORKER_URL) return await cloud(parsed.data);
+      if (worker) return await cloud(parsed.data);
       const id = digest(token);
       const record = await read("requests/" + id);
       if (!record) return answer(410);
@@ -141,7 +160,7 @@ export async function POST(req: Request) {
       expires: new Date(+now + 48 * 3600000),
       sample: greeting(business, industry),
     };
-    if (process.env.SARA_WORKER_URL) {
+    if (worker) {
       return await cloud({ ...record, action: "request", bucket: key });
     }
     const address = digest(email);
