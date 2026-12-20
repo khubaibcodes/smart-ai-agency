@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS requests(
+ id TEXT PRIMARY KEY, email TEXT NOT NULL, payload TEXT NOT NULL,
+ created INTEGER NOT NULL, confirmed INTEGER, marketing INTEGER NOT NULL,
+ UNIQUE(email,created)
+);
+CREATE INDEX IF NOT EXISTS recent_requests ON requests(email,created);
+CREATE TABLE IF NOT EXISTS stopped(email TEXT PRIMARY KEY, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sends(
+ id TEXT NOT NULL, stage TEXT NOT NULL, created INTEGER NOT NULL,
+ state TEXT NOT NULL DEFAULT 'review', PRIMARY KEY(id,stage)
+);
+CREATE INDEX IF NOT EXISTS recent_sends ON sends(created);
+CREATE TABLE IF NOT EXISTS limits(bucket TEXT PRIMARY KEY, hits INTEGER NOT NULL, created INTEGER NOT NULL);

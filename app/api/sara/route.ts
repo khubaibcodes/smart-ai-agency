@@ -52,6 +52,18 @@ const action = z.object({
 });
 const answer = (status = 200) =>
   Response.json({ ok: status === 200 }, { status });
+async function cloud(data: object) {
+  const url = new URL(process.env.SARA_WORKER_URL!);
+  const key = process.env.SARA_WORKER_KEY;
+  if (!key || url.protocol !== "https:" || !url.hostname.endsWith(".workers.dev"))
+    return answer(503);
+  const response = await fetch(url, {
+    method: "POST", redirect: "error", cache: "no-store",
+    headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+    body: JSON.stringify(data), signal: AbortSignal.timeout(15000),
+  });
+  return answer([200,400,410,429].includes(response.status) ? response.status : 503);
+}
 const limits = new Map<string, number>();
 export async function POST(req: Request) {
   if (
@@ -71,6 +83,7 @@ export async function POST(req: Request) {
       const parsed = action.safeParse(input);
       if (!parsed.success) return answer(400);
       const { token, action: kind } = parsed.data;
+      if (process.env.SARA_WORKER_URL) return await cloud(parsed.data);
       const id = digest(token);
       const record = await read("requests/" + id);
       if (!record) return answer(410);
@@ -115,10 +128,6 @@ export async function POST(req: Request) {
     if (limits.size > 5000) limits.clear();
     limits.set(key, (limits.get(key) || 0) + 1);
     if (limits.get(key)! > 5) return answer(429);
-    const address = digest(email);
-    if (await read("stopped/" + address)) return answer();
-    const slot = "limits/" + now.toISOString().slice(0, 10) + "/" + address;
-    if (await read(slot)) return answer();
     const token = secret();
     const id = digest(token);
     const record = {
@@ -132,6 +141,13 @@ export async function POST(req: Request) {
       expires: new Date(+now + 48 * 3600000),
       sample: greeting(business, industry),
     };
+    if (process.env.SARA_WORKER_URL) {
+      return await cloud({ ...record, action: "request", bucket: key });
+    }
+    const address = digest(email);
+    if (await read("stopped/" + address)) return answer();
+    const slot = "limits/" + now.toISOString().slice(0, 10) + "/" + address;
+    if (await read(slot)) return answer();
     await put(slot, JSON.stringify({ id }), opts);
     try {
       await put("requests/" + id, JSON.stringify(record), opts);
