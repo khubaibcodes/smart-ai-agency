@@ -89,7 +89,7 @@ class Default(WorkerEntrypoint):
         if sent.ok:
             await self.sql("UPDATE sends SET state='sent' WHERE id=? AND stage=?",ident,stage).run()
 
-    async def fetch(self, request):
+    async def fetch(self, request, env=None, ctx=None):
         if request.method != "POST" or not hmac.compare_digest(
                 request.headers.get("Authorization") or "", "Bearer "+self.env.SARA_BRIDGE_KEY):
             return answer(401)
@@ -134,7 +134,7 @@ class Default(WorkerEntrypoint):
         self.ctx.waitUntil(self.send(ident))
         return answer()
 
-    async def scheduled(self, controller):
+    async def scheduled(self, controller, env=None, ctx=None):
         now = int(time.time())
         await self.sql("DELETE FROM limits WHERE created<?",now-86400).run()
         batch = await self.sql("""SELECT r.id FROM requests r
@@ -148,4 +148,3 @@ class Default(WorkerEntrypoint):
           now-604800,now-172800,now-86400).all()
         for item in batch.results:
             await self.send(item.id)
-
