@@ -3,7 +3,8 @@ export const maxDuration = 120;
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { get, put } from "@vercel/blob";
 import { z } from "zod";
-import { greeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
+import pages from "@/lib/industries.json";
+import { industryGreeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
 
 export const preferredRegion = "syd1";
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -27,6 +28,7 @@ const signup = z.object({
   email: z.string().trim().toLowerCase().max(200).pipe(z.email()),
   industry: z.enum(Object.keys(scenes) as (keyof typeof scenes)[]),
   marketing: z.boolean(),
+  landing: z.string().max(40).optional(),
   website: z
     .string()
     .max(200)
@@ -137,7 +139,8 @@ export async function POST(req: Request) {
     if (input?.fax) return answer();
     const parsed = signup.safeParse(input);
     if (!parsed.success) return answer(400);
-    const { email, business, industry } = parsed.data;
+    const { email, business, industry, landing } = parsed.data;
+    if(landing && !pages.some(p=>p.slug===landing && p.scene===industry))return answer(400);
     const ip =
       req.headers.get("x-vercel-forwarded-for") ||
       req.headers.get("x-real-ip") ||
@@ -152,12 +155,12 @@ export async function POST(req: Request) {
       ...parsed.data,
       token,
       version: "sara-v1",
-      source: "/#try-sara",
+      source: landing ? "/ai-receptionist-for-"+landing+"#try-sara" : "/#try-sara",
       permission,
       requestCopy,
       requested: now,
       expires: new Date(+now + 48 * 3600000),
-      sample: greeting(business, industry),
+      sample: industryGreeting(business, industry, landing),
     };
     if (worker) {
       return await cloud({ ...record, action: "request", bucket: key });

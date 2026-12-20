@@ -1,0 +1,44 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ArrowDownRight, Calculator, PhoneIncoming, Check } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
+import pages from "@/lib/industries.json";
+import TrySara from "@/components/sections/TrySara";
+import { CallPlayer, MissedCalls } from "@/components/sections/IndustryTools";
+import "@/components/sections/industry.css";
+
+type Props = {params: Promise<{industryPage:string}>};
+export const dynamicParams = false;
+export function generateStaticParams(){
+  return pages.map(p=>({industryPage:"ai-receptionist-for-"+p.slug}));
+}
+async function findPage(params:Props["params"]){
+  const {industryPage}=await params;
+  return pages.find(p=>"ai-receptionist-for-"+p.slug===industryPage) ?? notFound();
+}
+export async function generateMetadata({params}:Props){
+  const p=await findPage(params);
+  return createPageMetadata({title:"AI Receptionist for "+(p.slug==="hvac"?"HVAC":p.slug[0].toUpperCase()+p.slug.slice(1)),description:p.description+" Hear a sample call and estimate missed revenue.",path:"/ai-receptionist-for-"+p.slug});
+}
+export default async function Industry({params}:Props){
+ const p=await findPage(params);
+ return <article className="industry-page" style={{"--tone":p.color} as React.CSSProperties}>
+ <section className="industry-hero"><div className="container-site industry-grid">
+ <div>
+ <p className="industry-kicker"><PhoneIncoming size={17}/>AI receptionist · {p.label}</p>
+ <h1>{p.title} <span>{p.em}</span></h1>
+ <p className="industry-lede">{p.description}</p>
+ <div className="industry-links"><a className="industry-cta" href="#try-sara">Try my business name <ArrowDownRight size={18}/></a><a href="#missed-calls"><Calculator size={18}/> Calculate missed revenue</a></div>
+ </div>
+ <CallPlayer key={p.slug} page={p}/>
+ </div></section>
+ <section className="industry-result container-site" aria-label="Example call notes">
+ <div><small>Example callback note</small><h2>What your team gets</h2></div>
+ <p>{p.summary}</p><div>{[p.detail,p.when].map(t=><span key={t}><Check size={16}/>{t}</span>)}</div>
+ </section>
+ <MissedCalls key={p.slug} initial={p.value}/>
+ <TrySara key={"try-"+p.slug} landing={p.slug}/>
+ <nav className="container-site industry-more" aria-label="More industries"><h2>Explore other industries</h2>
+ {pages.filter(v=>v.slug!==p.slug).map(v=><Link href={"/ai-receptionist-for-"+v.slug} key={v.slug}>{v.label}</Link>)}
+ </nav></article>
+}

@@ -185,6 +185,10 @@
     0 4px #0c34a7,
     0 10px 20px #174de329;
 }
+.try-preview{grid-column:1/-1;display:grid;gap:9px;padding:14px;background:#eef4ff;border-radius:14px;overflow-wrap:anywhere}
+.try-panel .try-preview button{background:#fff;color:#163d99;margin:0;box-shadow:none;border:1px solid #b0c7fc;min-height:44px;padding:9px}
+.try-panel .try-preview button:hover{background:#d6e4ff}
+.try-preview p:last-child{font-size:12px}
 .try-panel button:hover {
   background: #123fc4;
 }

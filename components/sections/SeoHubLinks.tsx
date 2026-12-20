@@ -1,3 +1,4 @@
+import pages from "@/lib/industries.json";
 import Link from "next/link";
 import { SEO_HUB_LINKS } from "@/lib/constants/content";
 
@@ -12,6 +13,7 @@ export default function SeoHubLinks({
       <div className="container-site">
         <p className="mono-label text-center md:text-left">{title}</p>
         <ul className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+          {pages.map(p=><li key={p.slug}><Link className="inline-flex min-h-11 items-center rounded-full border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50" href={"/ai-receptionist-for-"+p.slug}>Sara for {p.label}</Link></li>)}
           {SEO_HUB_LINKS.map((link) => (
             <li key={link.href}>
               <Link

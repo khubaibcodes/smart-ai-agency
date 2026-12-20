@@ -1,14 +1,38 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import { ArrowRight, AudioLines, MailCheck, ShieldCheck } from "lucide-react";
-import { greeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
+import pages from "@/lib/industries.json";
+import { industryGreeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
 import "./try-sara.css";
 
-export default function TrySara() {
+export default function TrySara({landing}:{landing?:string}) {
+  const page=pages.find(p=>p.slug===landing);
   const [name, setName] = useState("");
-  const [industry, setIndustry] = useState<keyof typeof scenes>("Hair salon");
+  const [industry, setIndustry] = useState<keyof typeof scenes>((page?.scene as keyof typeof scenes) || "Hair salon");
+  const sample=industryGreeting(name.trim(),industry,landing);
+  const [reading,setReading]=useState(false);
+  const [voiceError,setVoiceError]=useState(false);
+  const voice=useRef<SpeechSynthesisUtterance|null>(null);
+  useEffect(()=>{return ()=>{
+    if(voice.current){voice.current=null;window.speechSynthesis?.cancel()}
+  }},[]);
+  function preview(){
+    setVoiceError(false);
+    if(!window.speechSynthesis){setVoiceError(true);return}
+    if(reading){voice.current=null;window.speechSynthesis.cancel();setReading(false);return}
+    document.querySelector<HTMLAudioElement>("#sample-call audio")?.pause();
+    const line=new SpeechSynthesisUtterance(sample);
+    line.lang="en-AU";
+    const voices=window.speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.startsWith("en"));
+    line.voice=voices.find(v=>v.lang==="en-AU")||voices[0]||null;
+    voice.current=line;
+    line.onend=()=>{if(voice.current===line){voice.current=null;setReading(false)}};
+    line.onerror=()=>{if(voice.current===line){voice.current=null;setReading(false);setVoiceError(true)}};
+    setReading(true);
+    window.speechSynthesis.speak(line)
+  }
   const [status, setStatus] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,6 +48,7 @@ export default function TrySara() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           business: name,
+          landing,
           industry,
           website:
             website && !/^https?:\/\//i.test(website)
@@ -63,8 +88,7 @@ export default function TrySara() {
               Your Business
             </h2>
             <p>
-              Enter your business name and choose an industry to preview your
-              greeting.
+              {page ? "Enter your business name to personalise Sara’s greeting." : "Enter your business name and choose an industry to preview your greeting."}
             </p>
             <div className="try-visual">
               <Image
@@ -76,7 +100,7 @@ export default function TrySara() {
               />
               <div className="try-note">
                 <small>Sara · {industry}</small>
-                <p>“{greeting(name.trim(), industry)}”</p>
+                <p>“{sample}”</p>
               </div>
             </div>
           </div>
@@ -91,7 +115,7 @@ export default function TrySara() {
                   The link expires in 48 hours. We limit requests to one per address
                   per day and respect previous opt-outs.
                 </p>
-                <a href="#create-receptionist">Try the voice demo now →</a>
+                <a href={page?"#sample-call":"#create-receptionist"}>Try the voice demo now →</a>
               </div>
             ) : (
               <form onSubmit={submit}>
@@ -107,11 +131,16 @@ export default function TrySara() {
                     maxLength={80}
                     autoComplete="organization"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {setName(e.target.value);if(reading)preview()}}
                     placeholder="Willow & Co"
                   />
                 </label>
-                <label>
+                {page && <div className="try-preview">
+                  <p>“{sample}”</p>
+                  <button type="button" onClick={preview}><AudioLines size={16}/>{reading?"Stop preview":"Hear my greeting"}</button>
+                  <p>{voiceError?"Voice unavailable on this device. Read your greeting above or play the sample call.":"Preview uses your device’s voice. The recorded sample uses Sara’s voice."}</p>
+                </div>}
+                {!page && <label>
                   Industry
                   <select
                     value={industry}
@@ -123,7 +152,7 @@ export default function TrySara() {
                       <option key={item}>{item}</option>
                     ))}
                   </select>
-                </label>
+                </label>}
                 <label>
                   Work email
                   <input

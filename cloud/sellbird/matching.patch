@@ -1,0 +1,184 @@
+diff --git a/cloud/automation.js b/cloud/automation.js
+index bb2d83d..c33d6b5 100644
+--- a/cloud/automation.js
++++ b/cloud/automation.js
+@@ -1 +1,2 @@
++import {matchOptins} from "./matching.js";
+ import {job,log,run,discover,research} from './prospecting.js';
+@@ -4,10 +5,11 @@ export async function status(env){
+  const db=env.DB;
+- const [jobs,counts,replies,sequences,recent]=await db.batch([
++ const [jobs,counts,replies,sequences,recent,optins]=await db.batch([
+  db.prepare("SELECT * FROM jobs ORDER BY at DESC"),
+- db.prepare("SELECT (SELECT count(*) FROM leads WHERE source='CLUE') found,(SELECT count(*) FROM research) assessed,(SELECT count(*) FROM sequences WHERE state='active') active,(SELECT count(*) FROM blocks) blocked"),
++ db.prepare("SELECT (SELECT count(*) FROM verified_optins WHERE state='matched') matched,(SELECT count(*) FROM leads WHERE source='CLUE') found,(SELECT count(*) FROM research) assessed,(SELECT count(*) FROM sequences WHERE state='active') active,(SELECT count(*) FROM blocks) blocked"),
+  db.prepare('SELECT r.kind,r.at,r.thread,l.company,l.id FROM replies r JOIN leads l ON l.id=r.lead ORDER BY r.at DESC LIMIT 50'),
+  db.prepare('SELECT s.state,s.step,s.due,s.zone,l.company,l.id FROM sequences s JOIN leads l ON l.id=s.lead ORDER BY s.changed DESC LIMIT 50'),
+- db.prepare('SELECT r.at,r.score,r.idea,l.company,l.id FROM research r JOIN leads l ON l.id=r.lead ORDER BY r.at DESC LIMIT 10')
++ db.prepare('SELECT r.at,r.score,r.idea,l.company,l.id FROM research r JOIN leads l ON l.id=r.lead ORDER BY r.at DESC LIMIT 10'),
++ db.prepare("SELECT v.lead id,coalesce(l.company,v.address) company,v.confirmed,v.source,v.industry,v.state FROM verified_optins v LEFT JOIN leads l ON l.id=v.lead ORDER BY confirmed DESC LIMIT 50")
+  ]);
+- return {jobs:jobs.results,counts:counts.results[0],replies:replies.results,sequences:sequences.results,recent:recent.results,inbox:!!env.GMAIL_READ,send:!!env.GMAIL_SEND}
++ return {optins:optins.results,jobs:jobs.results,counts:counts.results[0],replies:replies.results,sequences:sequences.results,recent:recent.results,inbox:!!env.GMAIL_READ,send:!!env.GMAIL_SEND}
+ }
+@@ -16,2 +18,3 @@ export async function tick(env,time,snapshot){
+  await log(env.DB,'Scheduler','ok','Cloud trigger received');
++ await job(env,'Consent matching',matchOptins);
+  if(m===15&&h===0)await job(env,'Snapshot',async()=>{await run(env.DB,snapshot);return 'Daily totals saved'});
+diff --git a/cloud/client.txt b/cloud/client.txt
+index 2663a00..388ce7e 100644
+--- a/cloud/client.txt
++++ b/cloud/client.txt
+@@ -3,3 +3,3 @@ const $=s=>document.querySelector(s), on=(s,f)=>$(s).onclick=f;
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+-const views=['Today','People','Outbound','Inbound','Calendar','Numbers','Automation','Set up'];
++const views=['Today','People','Opt-ins','Outbound','Inbound','Calendar','Numbers','Automation','Set up'];
+ const options=['new','review','researched','qualified','conversation','meeting','won','closed','excluded'].map(x=>'<option>'+x+'</option>').join('');
+@@ -27,3 +27,3 @@ async function load(){
+  $('#notice').textContent='';$('#title').textContent=view;$('#people').hidden=!show;
+- $('#note').textContent=({Today:'Follow-ups due first, then recently updated and highest scored prospects.',People:'Open a record to review its evidence, notes and drafts.',Outbound:'Drafts stay on hold unless you explicitly approve a verified subscriber’s sequence.',Inbound:'Conversations include manually tracked replies and matched Gmail messages. See Automation for classifications.',Calendar:'Internal follow-up dates in UTC. No messages are sent.',Numbers:'Live pipeline totals and daily snapshots.', 'Set up':'Private workspace · Cloudflare Workers and D1'})[view];
++ $('#note').textContent=({'Opt-ins':'Confirmed marketing opt-ins matched by email. Review the record and drafts before qualifying. Campaigns require separate approval.',Today:'Follow-ups due first, then recently updated and highest scored prospects.',People:'Open a record to review its evidence, notes and drafts.',Outbound:'Drafts stay on hold unless you explicitly approve a verified subscriber’s sequence.',Inbound:'Conversations include manually tracked replies and matched Gmail messages. See Automation for classifications.',Calendar:'Internal follow-up dates in UTC. No messages are sent.',Numbers:'Live pipeline totals and daily snapshots.', 'Set up':'Private workspace · Cloudflare Workers and D1'})[view];
+  $('#report').innerHTML='';
+@@ -169,2 +169,3 @@ function showAutomation(a){
+  const recent=(list,fn)=>list.map((r,i)=>'<button class="result" data-open="'+esc(r.id)+'"><b>'+esc(r.company)+'</b><br>'+esc(fn(r))+'</button>').join('')||'<p>No records yet.</p>';
++ card('Marketing opt-ins',c.matched+' exact matches. Last 50 decisions with marketing permission.<p>Confirmation alone does not approve a campaign.</p>'+btn('match','Sync opt-ins')+recent(a.optins.filter(o=>o.id),o=>o.state+' · '+o.industry+' · '+time(o.confirmed))+a.optins.filter(o=>!o.id).map(o=>'<p>'+esc(o.company)+' · '+esc(o.state)+'</p>').join(''));
+  card('Discovery',c.found+' businesses from the <a href="https://data.melbourne.vic.gov.au/explore/dataset/business-establishments-with-address-and-industry-classification/" target="_blank" rel="noopener">City of Melbourne</a> · CLUE 2025, filtered under CC BY 4.0.<p>Eight listings daily. Verify current operations and permission separately.</p>'+btn('discover','Check next batch'));
+diff --git a/cloud/index.html b/cloud/index.html
+index ca13948..a809230 100644
+--- a/cloud/index.html
++++ b/cloud/index.html
+@@ -6,3 +6,3 @@
+ <div id="cards"></div><p id="note"></p><section class="panel" id="people">
+-<div id="filter"><input id="search" type="search" placeholder="Search name, email, industry or city" aria-label="Search people"><select id="source" aria-label="Source"><option value="">All sources</option><option>AU/NZ</option><option>Sellbird</option><option>Manual</option><option>CLUE</option></select><select id="stage" aria-label="Stage"></select></div>
++<div id="filter"><input id="search" type="search" placeholder="Search name, email, industry or city" aria-label="Search people"><select id="source" aria-label="Source"><option value="">All sources</option><option>AU/NZ</option><option>Sellbird</option><option>Manual</option><option>CLUE</option><option>Sara</option></select><select id="stage" aria-label="Stage"></select></div>
+ <div id="list"></div><footer><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></footer><button id="export">Export CSV</button></section><div id="report"></div></main></div>
+diff --git a/cloud/matching.js b/cloud/matching.js
+new file mode 100644
+index 0000000..8bb47ce
+--- /dev/null
++++ b/cloud/matching.js
+@@ -0,0 +1,40 @@
++import {get,put,rows,stmt,drafts} from './prospecting.js';
++
++// Scan a bounded page of the latest confirmed decisions, including withdrawals.
++// Prospect records never receive the request token or an automatic campaign approval.
++export async function matchOptins({DB,SARA}) {
++ const cursor=await get(DB,'consentCursor')||'';
++ const batch=await rows(SARA,`
++  SELECT r.email,r.confirmed,r.marketing,
++    json_extract(r.payload,'$.business') company,
++    json_extract(r.payload,'$.industry') industry,
++    json_extract(r.payload,'$.source') source,
++    EXISTS(SELECT 1 FROM stopped WHERE email=r.email) stopped
++  FROM requests r WHERE r.email>? AND r.confirmed BETWEEN r.created AND r.created+172800
++    AND NOT EXISTS(SELECT 1 FROM requests n WHERE n.email=r.email
++      AND n.confirmed BETWEEN n.created AND n.created+172800 AND n.created>r.created)
++  ORDER BY r.email LIMIT 12`,cursor);
++ const ops=[];
++ for(const r of batch){
++  const address=r.email.trim().toLowerCase();
++  if(!r.marketing||r.stopped){
++   ops.push(stmt(DB,'DELETE FROM verified_optins WHERE address=?',address));
++   continue
++  }
++  if(!r.company||!r.industry)continue;
++  // Atomic inserts prevent concurrent runs from duplicating a new lead.
++  ops.push(stmt(DB,`INSERT INTO leads(id,company,person,email,location,industry,stage,score,notes,details,drafts,source,updated)
++    SELECT ?,?,'',?,'',?,'review',0,'','{}',?,'Sara',unixepoch()
++    WHERE NOT EXISTS (SELECT 1 FROM leads WHERE email=? COLLATE NOCASE)
++      AND NOT EXISTS (SELECT 1 FROM blocks WHERE address=?)`,
++    'sara-'+crypto.randomUUID(),r.company,address,r.industry,JSON.stringify(drafts(r.company,r.industry)),address,address));
++  ops.push(stmt(DB,`INSERT OR REPLACE INTO verified_optins(address,lead,confirmed,source,industry,state)
++    SELECT ?,CASE WHEN count(*)=1 THEN min(id) END,?,?,?,
++    CASE WHEN EXISTS(SELECT 1 FROM blocks WHERE address=?) OR max(stage='excluded') THEN 'blocked'
++         WHEN count(*)<>1 THEN 'ambiguous' ELSE 'matched' END
++    FROM leads WHERE email=? COLLATE NOCASE`,address,r.confirmed,r.source||'/#try-sara',r.industry,address,address));
++ }
++ if(ops.length)await DB.batch(ops);
++ await put(DB,'consentCursor',batch.length===12?batch.at(-1).email:'');
++ return batch.length+' confirmed decisions checked'
++}
+diff --git a/cloud/matching.sql b/cloud/matching.sql
+new file mode 100644
+index 0000000..9bb1346
+--- /dev/null
++++ b/cloud/matching.sql
+@@ -0,0 +1,8 @@
++CREATE TABLE IF NOT EXISTS verified_optins (
++ address TEXT PRIMARY KEY COLLATE NOCASE,
++ lead TEXT UNIQUE,
++ confirmed INTEGER NOT NULL,
++ source TEXT NOT NULL,
++ industry TEXT NOT NULL,
++ state TEXT NOT NULL
++);
+diff --git a/cloud/test-match.mjs b/cloud/test-match.mjs
+new file mode 100644
+index 0000000..1e02993
+--- /dev/null
++++ b/cloud/test-match.mjs
+@@ -0,0 +1,33 @@
++import {DatabaseSync} from 'node:sqlite';
++import {readFileSync} from 'node:fs';
++import assert from 'node:assert/strict';
++import {matchOptins} from './matching.js';
++import {status} from './automation.js';
++const d=new DatabaseSync(':memory:');
++for(const f of ['schema','automation','matching'])d.exec(readFileSync(f+'.sql','utf8'));
++d.exec("CREATE TABLE requests(email TEXT, created INTEGER, confirmed INTEGER, marketing INTEGER, payload TEXT); CREATE TABLE stopped(email TEXT)");
++const db={prepare(q){
++ const s=d.prepare(q);let a=[];
++ return {bind(...args){a=args;return this},first(){return s.get(...a)},run(){return {meta:s.run(...a)}},all(){return {results:s.all(...a)}}}
++},batch:async x=>x.map(s=>s.run())};
++const env={DB:db,SARA:db};
++for(const [email,confirmed,marketing] of [['a',10,1],['b',10,1],['c',null,1],['d',12,0],['e',11,1],['f',11,1],['g',900000,1],['h',11,1]]){
++ d.prepare("INSERT INTO requests VALUES(?,1,?,?,?)").run(email+'@example.invalid',confirmed,marketing,JSON.stringify({business:'Demo',industry:'Plumbing',source:'/ai-receptionist-for-plumbers#try-sara'}))
++}
++d.exec("INSERT INTO stopped VALUES('e@example.invalid'); INSERT INTO blocks VALUES('h@example.invalid','bounce',0)");
++for(const [id,email] of [['1','A'],['2','f'],['3','f']]){
++ d.prepare("INSERT INTO leads(id,company,email,stage,notes,drafts) VALUES(?,'Keep',?,'qualified','original','[]')").run(id,email+'@example.invalid')
++}
++for(let i=0;i<2;i++)await matchOptins(env);
++const query=q=>d.prepare(q).get();
++assert.equal(query('SELECT count(*) n FROM leads').n,4);
++assert.equal(query("SELECT lead FROM verified_optins WHERE address='a@example.invalid'").lead,'1');
++assert.equal(query("SELECT notes FROM leads WHERE id='1'").notes,'original');
++assert.equal(query("SELECT state FROM verified_optins WHERE address='f@example.invalid'").state,'ambiguous');
++assert.equal(query("SELECT state FROM verified_optins WHERE address='h@example.invalid'").state,'blocked');
++assert.equal(query("SELECT count(*) n FROM verified_optins WHERE state='matched'").n,2);
++assert.equal(query("SELECT count(*) n FROM sequences").n,0);
++d.exec("INSERT INTO stopped VALUES('a@example.invalid'); INSERT INTO requests VALUES('b@example.invalid',20,21,0,'{}')");
++await matchOptins(env);
++assert.equal(query("SELECT count(*) n FROM verified_optins WHERE state='matched'").n,0);
++console.log('PASS: existing, new, duplicates, opt-out, unconfirmed, declined, expired, suppression, repeat and withdrawal')
+diff --git a/cloud/test.mjs b/cloud/test.mjs
+index 0807228..8a7050e 100644
+--- a/cloud/test.mjs
++++ b/cloud/test.mjs
+@@ -7,3 +7,3 @@ import {now} from './prospecting.js';
+ const database=new DatabaseSync(':memory:');
+-database.exec(readFileSync('schema.sql','utf8')+readFileSync('automation.sql','utf8'));
++database.exec(readFileSync('schema.sql','utf8')+readFileSync('automation.sql','utf8')+readFileSync('matching.sql','utf8'));
+ database.exec('CREATE TABLE requests(id text,email text,created int,confirmed int,marketing int,payload text); CREATE TABLE stopped(email text); CREATE TABLE sends(id text,stage text,created int,state text default "review",primary key(id,stage));'.replace('"review"',"'review'"));
+diff --git a/cloud/worker.js b/cloud/worker.js
+index 29d7c85..7a0d01a 100644
+--- a/cloud/worker.js
++++ b/cloud/worker.js
+@@ -1 +1,2 @@
++import {matchOptins} from "./matching.js";
+ import {status,tick} from "./automation.js";
+@@ -45,2 +46,6 @@ export default {
+         const lead=await sql('SELECT * FROM leads WHERE id=?',q.get('id')).first();
++        if(lead){
++          const match=await sql("SELECT source,industry,confirmed,state FROM verified_optins WHERE lead=?",lead.id).first();
++          if(match)lead.details=JSON.stringify({...JSON.parse(lead.details),Sara_permission:match.state+' · '+new Date(match.confirmed*1000).toISOString()+' · '+match.industry+' · '+match.source})
++        }
+         return lead?reply(lead):reply({},404)
+@@ -50,2 +55,3 @@ export default {
+         const view=q.get('view');
++        if(view==='Opt-ins')where.push("id IN (SELECT lead FROM verified_optins WHERE state='matched')");
+         if(view==='Calendar'){where.push("due<>''");order='due,company,id'}
+@@ -73,2 +79,3 @@ export default {
+     }
++    if(path==='/match')return reply(await job(env,'Consent matching',matchOptins));
+     if(path==='/inbox')return reply(await job(env,'Inbox',syncInbox));
