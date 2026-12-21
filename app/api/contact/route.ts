@@ -1,7 +1,7 @@
 import { callWorker } from "@/lib/sara-worker";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { validateContactPayload } from "@/lib/validation/contact";
 
 /** Requests allowed per IP inside the window. */
@@ -83,18 +83,23 @@ export async function POST(request: Request) {
     }
 
     const { data } = validation;
-    const supabase = getSupabaseAdmin();
     const bucket=createHash("sha256").update(clientIp(request)+":"+Math.floor(Date.now()/RATE_WINDOW_MS)).digest("hex");
-    // Independent delivery paths keep a Gmail outage from losing the inquiry.
-    const [stored,queued]=await Promise.allSettled([
-      supabase?.from("contact_submissions").insert({
-        first_name:data.firstName,last_name:data.lastName,email:data.email,
-        company:data.company||null,service:data.service,budget:data.budget||null,message:data.message,
-      }),
-      callWorker({action:"inquiry",bucket,contact:data}),
-    ]);
-    if(stored.status!=="fulfilled"||!stored.value||stored.value.error) console.error("Contact archive unavailable");
-    if(queued.status!=="fulfilled"||queued.value!==200){
+    // The optional archive must never delay or prevent the owner notification.
+    after(async () => {
+      try {
+        const supabase = getSupabaseAdmin();
+        if (!supabase) return;
+        const {error}=await supabase.from("contact_submissions").insert({
+          first_name:data.firstName,last_name:data.lastName,email:data.email,
+          company:data.company||null,service:data.service,budget:data.budget||null,message:data.message,
+        }).abortSignal(AbortSignal.timeout(5000));
+        if(error) console.error("Contact archive unavailable",error.code);
+      } catch {
+        console.error("Contact archive unavailable");
+      }
+    });
+    const queued=await callWorker({action:"inquiry",bucket,contact:data});
+    if(queued!==200){
       console.error("Inquiry delivery unavailable");
       return NextResponse.json({error:"We couldn’t confirm email delivery. Please email us directly."},{status:503});
     }

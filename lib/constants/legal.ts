@@ -36,7 +36,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     title: "Data Storage & Security",
     paragraphs: [
-      "We store contact form submissions in Supabase and use Cloudflare to send your inquiry and reply address to our Gmail inbox. Cloudflare clears the queued message after successful delivery or within seven days. Contact form submissions do not sign you up for marketing. We do not sell, rent, or share your personal information with third parties for marketing purposes.",
+      "We use Cloudflare to send your inquiry and reply address to our Gmail inbox. We may also keep a backup in Supabase when available. Cloudflare clears the queued message after successful delivery or within seven days. Contact form submissions do not sign you up for marketing. We do not sell, rent, or share your personal information with third parties for marketing purposes.",
       "We retain enquiry data only as long as necessary to respond to your request and maintain business records.",
     ],
   },
