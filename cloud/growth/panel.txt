@@ -1,0 +1,52 @@
+function growthPanel(g){
+ const el=$('#report');
+ $('#note').textContent='Last 30 days · page activity is counted without tracking cookies. Views can include repeat visits.';
+ const card=(name,body)=>'<section class="panel"><h2>'+esc(name)+'</h2>'+body+'</section>';
+ const button=(action,title)=>'<button data-job="'+action+'">'+esc(title)+'</button>';
+ const sum=(a,k)=>a.reduce((s,r)=>s+(Number(r[k])||0),0);
+ const table=(title,group)=>{
+  const keys=[...new Set([...(group==='industry'?g.industries.map(i=>i.slug):[]),...g.events.map(e=>e[group]),...g.requests.map(r=>r[group])])];
+  const entries=keys.map(k=>{
+   const ev=g.events.filter(r=>r[group]===k),rq=g.requests.filter(r=>r[group]===k);
+   const [view,play,calculator,share,guide]=['view','play','calculator','share','guide'].map(x=>sum(ev.filter(r=>r.event===x),'n'));
+   const opt=sum(rq,'optins');
+   return [g.industries.find(i=>i.slug===k)?.label||k,view,guide,play,calculator,share,sum(rq,'requests'),sum(rq,'confirmed'),opt,view?(100*opt/view).toFixed(1)+'%':'—']
+  }).sort((a,b)=>b[1]-a[1]);
+  return card(title,'<div class="scroll-growth"><table><thead><tr>'+[title,'Views','Guide views','Plays','Calculator','Shares','Requests','Confirmed','Opt-ins','Opt-ins / view'].map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+entries.map(row=>'<tr>'+row.map(s=>'<td>'+esc(s)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(keys.length?'':'<p>Waiting for traffic.</p>'))
+ };
+ const social=(post,i)=>'<details><summary>'+esc(post[0])+'</summary><pre>'+esc(post[1])+'</pre><button data-copy="'+i+'">Copy draft</button></details>';
+ const editions=g.editions.map(d=>'<details class="edition" data-edition="'+esc(d.slug)+'"><summary>'+esc(d.published?'Published · ':'Draft · ')+esc(d.title)+'</summary><p>Review facts and local wording before publication. Social posts require separate sharing.</p><label>Headline<input maxlength="139" value="'+esc(d.title)+'" '+(d.published?'readonly':'')+'></label><label>Article · 180–6,000 characters<textarea rows="10" maxlength="6000" '+(d.published?'readonly':'')+'>'+esc(d.article)+'</textarea></label>'+(d.published?button('unpublish','Return to drafts'):button('save','Save draft')+' '+button('publish','Publish on website'))+'<h3>Social drafts</h3>'+JSON.parse(d.social).map(social).join('')+'</details>').join('');
+ const log=g.logs.map(j=>'<p><b>'+esc(j.name)+'</b> '+esc(j.message)+' · '+esc(new Date(j.at*1000).toLocaleString())+'</p>').join('');
+ el.innerHTML='<div class="growth-view">'+card('Traffic and opt-ins','<p>'+sum(g.events.filter(e=>e.event==='view'),'n')+' landing views · '+sum(g.requests,'requests')+' demo requests · '+sum(g.requests,'optins')+' verified marketing opt-ins</p><p>Counts use the request date. Direct includes untagged visits. A confirmation is not marketing permission.</p>')+
+ table('Industry','industry')+table('Country','country')+table('Channel','channel')+
+ card('Sales pipeline · current totals', ['conversation','meeting','won'].map(k=>'<p>'+k+' <b>'+sum(g.stages.filter(s=>s.stage===k),'n')+'</b></p>').join('')+'<p>Recorded closed sales · '+esc(g.revenue.map(v=>v.currency+' '+Number(v.amount).toLocaleString()).join(' · ')||'No amounts recorded')+'</p>')+
+ card('Editorial queue',button('draft','Generate extra draft')+'<p>Monday and Thursday · two article drafts and ten social drafts per week. One additional draft per day on demand.</p>'+editions)+
+ card('Search and optimisation','<p>Google Search Console · '+(g.connected?'Connected':'Authorization pending')+'</p>'+g.google.map(r=>'<p>'+esc(r.country)+' · '+r.clicks+' clicks · '+r.impressions+' impressions</p>').join('')+'<p>Featured guide · '+esc(g.featured||'Default order until there are 50 views and 3 opt-ins for an industry')+'</p>'+button('optimise','Refresh ranking')+' '+button('index','Notify IndexNow')+' '+(g.connected?button('search','Sync Google'):'')+log)+'</div>';
+ el.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copied'}catch{b.textContent='Select the draft above to copy'}});
+ el.querySelectorAll('[data-job]').forEach(b=>b.onclick=async()=>{
+  const action=b.dataset.job,form=b.closest('.edition');
+  const body={action};
+  if(form){
+   const d=g.editions.find(x=>x.slug===form.dataset.edition);
+   Object.assign(body,{slug:d.slug,revision:d.revision,title:form.querySelector('input').value,article:form.querySelector('textarea').value});
+   if(action==='publish'&&!confirm('Publish this reviewed article on the public website?'))return;
+  }
+  b.disabled=true;
+  try{
+   const result=await api('/growth',body);
+   if(result.message.startsWith('Check title')){alert(result.message);return}
+   await load();$('#notice').textContent=result.message
+  }catch(e){warn(e)}finally{b.disabled=false}
+ });
+}
+function revenueControl(l){
+ if(l.stage!=='won')return;
+ const box=document.createElement('details');
+ box.innerHTML='<summary>Record closed sale</summary><label>Amount<input type="number" min="0" step="0.01"></label><select>'+['AUD','NZD','USD','CAD','GBP','EUR','SGD'].map(v=>'<option>'+v+'</option>').join('')+'</select> <button>Save amount</button>';
+ box.querySelector('button').onclick=async()=>{
+  const amount=box.querySelector('input').value;
+  if(!amount)return;
+  try{const r=await api('/growth',{action:'sale',lead:l.id,currency:box.querySelector('select').value,amount:+amount});$('#feedback').textContent=r.message}catch(e){warn(e)}
+ };
+ $('#detail').append(box)
+}

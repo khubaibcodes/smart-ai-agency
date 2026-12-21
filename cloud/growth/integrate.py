@@ -1,0 +1,31 @@
+"""Install the checked-in dashboard extension in the private Sellbird cloud working tree."""
+from pathlib import Path
+import sys,shutil,json
+here=Path(__file__).resolve().parent
+target=Path(sys.argv[1]).resolve()
+config=json.loads((target/'wrangler.json').read_text())
+assert config['name']=='sellbird-prospects'
+config['d1_databases']=[x for x in config['d1_databases'] if x['binding']!='GROWTH']+[{**json.loads((here/'wrangler.json').read_text())['d1_databases'][0],'binding':'GROWTH'}]
+(target/'wrangler.json').write_text(json.dumps(config,indent=2)+'\n')
+shutil.copy(here/'admin.js',target/'growth.js')
+shutil.copy(here.parents[1]/'lib/industries.json',target/'markets.json')
+def patch(name,changes,addon=None):
+ p=target/name
+ s=p.read_text(encoding='utf8')
+ for old,new in changes:
+  if new not in s:
+   assert old in s,old
+   s=s.replace(old,new,1)
+ if addon:s=s.split('/* growth extension */')[0].rstrip()+'\n/* growth extension */\n'+(here/addon).read_text(encoding='utf8')
+ p.write_text(s,encoding='utf8')
+patch('worker.js',[
+ ("import {matchOptins}",'import {growth,growthTick} from "./growth.js";\nimport {matchOptins}'),
+ ('await tick(env,event.scheduledTime,snapshot)','await Promise.all([tick(env,event.scheduledTime,snapshot),growthTick(env,new Date(event.scheduledTime))])'),
+ ("      if(path==='/desktop')","      if(path==='/growth')return reply(await growth(env));\n      if(path==='/desktop')"),
+ ("    if(path==='/desktop-report')","    if(path==='/growth')return reply(await growth(env,x));\n    if(path==='/desktop-report')")])
+patch('client.txt',[
+ ("'Today','People'","'Today','Growth','People'"),
+ ("['Set up','Numbers','Automation']","['Set up','Numbers','Automation','Growth']"),
+ (" if(view==='Automation')"," if(view==='Growth'){const g=await api('/growth');if(id!==serial)return;growthPanel(g)}else if(view==='Automation')"),
+ ('controls(l);','controls(l);revenueControl(l);')],'panel.txt')
+patch('style.css',[],'panel.css')
