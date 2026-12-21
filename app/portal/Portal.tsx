@@ -11,6 +11,7 @@ import {
   Users,
   LogOut,
   CheckCircle2,
+  Circle,
   ArrowRight,
   LockKeyhole,
   History,
@@ -44,6 +45,55 @@ const icons = [
 const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const hours = (n: number) => String(n).padStart(2, "0") + ":00";
 const endpoint = "/api/portal";
+function Availability({
+  slots,
+  zone,
+  duration,
+}: {
+  slots: number[];
+  zone: string;
+  duration: number;
+}) {
+  const day = new Intl.DateTimeFormat("en-NZ", {
+    timeZone: zone,
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+  });
+  const time = new Intl.DateTimeFormat("en-NZ", {
+    timeZone: zone,
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+  const groups = new Map<string, Date[]>();
+  for (const slot of slots) {
+    const date = new Date(slot * 1000);
+    const label = day.format(date);
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label)!.push(date);
+  }
+  return (
+    <section className="sp-availability" aria-label="Available appointments">
+      <h3>Upcoming openings</h3>
+      <p>
+        {zone.replaceAll("_", " ")} · {duration} minutes · Preview only
+      </p>
+      {Array.from(groups, ([label, times]) => (
+        <div key={label}>
+          <h4>{label}</h4>
+          <ul>
+            {times.map((date) => (
+              <li key={date.getTime()}>
+                <time dateTime={date.toISOString()}>{time.format(date)}</time>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
 type Call = { id: string; status: string; start?: number; seconds: number };
 function logo() {
   return (
@@ -80,8 +130,9 @@ export default function Portal() {
     [page, go] = useState(0),
     [p, draft] = useState<Profile>(empty),
     [calls, history] = useState<Call[] | null>(null),
-    [slots, available] = useState<string[]>([]);
+    [slots, available] = useState<number[]>([]);
   function move(i: number) {
+    available([]);
     go(i);
     say("");
     window.scrollTo({ top: 0 });
@@ -123,6 +174,7 @@ export default function Portal() {
   }, []);
   async function run(op: string, data: object = {}, next?: number) {
     if (busy) return;
+    if (op === "availability") available([]);
     lock(true);
     say("");
     try {
@@ -181,10 +233,10 @@ export default function Portal() {
         return;
       }
       if (op === "availability") {
-        available(result.slots.map((s: { time: string }) => s.time));
+        available(result.slots.map((s: { slot: number }) => s.slot));
         say(
           result.slots.length
-            ? "Available in your business time zone."
+            ? "Calendar checked. No appointments were created."
             : "No available times in the next two weeks.",
         );
         return;
@@ -249,6 +301,7 @@ export default function Portal() {
                 <label>
                   Sign-in code
                   <input
+                    key="challenge"
                     required
                     pattern="[0-9]{8}"
                     maxLength={8}
@@ -367,7 +420,7 @@ export default function Portal() {
     <div className="sp-frame">
       <aside>
         {logo()}
-        <nav>
+        <nav aria-label="Workspace">
           {sections.slice(0, a.owner ? 7 : 6).map((s, i) => {
             const Icon = icons[i];
             return (
@@ -433,9 +486,9 @@ export default function Portal() {
               </div>
               <div className="sp-stats">
                 {[
-                  ["Setup", count + " / 5"],
-                  ["Upcoming Sara bookings", a.upcoming],
-                  ["Appointment length", p.duration + " min"],
+                  ["Setup", count + " / " + checklist.length],
+                  ["Upcoming bookings", a.upcoming],
+                  ["Duration", p.duration + " min"],
                 ].map(([label, value]) => (
                   <div key={label} className="sp-card">
                     <p>{label}</p>
@@ -445,15 +498,26 @@ export default function Portal() {
               </div>
               <section className="sp-card">
                 <h2>Setup checklist</h2>
-                <progress value={count} max={5} />
+                <progress
+                  aria-label="Setup progress"
+                  value={count}
+                  max={checklist.length}
+                />
                 {checklist.map(([label, note, done, index]) => (
                   <button
                     key={label}
                     className="sp-step"
                     onClick={() => move(index)}
                   >
-                    <CheckCircle2 color={done ? "#119b7c" : "#a8b5cb"} />
+                    {done ? (
+                      <CheckCircle2 color="#098068" />
+                    ) : (
+                      <Circle color="#9cadc8" />
+                    )}
                     <span>
+                      <span className="sr-only">
+                        {done ? "Complete" : "Pending"}{" "}
+                      </span>
                       {label}
                       <p>{note}</p>
                     </span>
@@ -672,7 +736,7 @@ export default function Portal() {
                     ))}
                   </select>
                 </label>
-                <div className="sp-days">
+                <div className="sp-days" role="group" aria-label="Working days">
                   {days.map((day, i) => (
                     <button
                       key={day}
@@ -746,9 +810,13 @@ export default function Portal() {
                     >
                       Check availability
                     </button>
-                    {slots.slice(0, 8).map((s) => (
-                      <p key={s}>{s}</p>
-                    ))}
+                    {slots.length > 0 && (
+                      <Availability
+                        slots={slots}
+                        zone={p.zone}
+                        duration={p.duration}
+                      />
+                    )}
                     <button
                       className="sp-link"
                       onClick={() => {
@@ -776,6 +844,9 @@ export default function Portal() {
             <>
               <section className="sp-card sp-stack">
                 <h2>Retell AI</h2>
+                <p className="sp-provider">
+                  {a.retell ? "Voice library connected" : "Awaiting connection"}
+                </p>
                 <p>
                   Use a dedicated Retell workspace for this business. Your key
                   is encrypted on the server. Sync applies your saved

@@ -106,6 +106,11 @@
   font-size: clamp(28px, 3.4vw, 40px);
 }
 .sp-orb {
+  border-radius: 50%;
+  border: 3px solid #ffffff80;
+  box-shadow:
+    0 0 0 7px #ffffff18,
+    0 0 42px #c4daff80;
   width: clamp(135px, 20vw, 230px);
   object-fit: contain;
   filter: drop-shadow(0 20px 17px #001e865e);
@@ -380,13 +385,26 @@
   width: 100%;
   height: 8px;
   margin: 16px 0;
-  accent-color: var(--blue);
+  appearance: none;
+  border: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #edf2fc;
+}
+.sp-card progress::-webkit-progress-bar {
+  background: #edf2fc;
+}
+.sp-card progress::-webkit-progress-value {
+  background: var(--blue);
+}
+.sp-card progress::-moz-progress-bar {
+  background: var(--blue);
 }
 .sp-step {
   display: grid;
   align-items: center;
   gap: 14px;
-  grid-template-columns: 24px 1fr 20px;
+  grid-template-columns: 24px minmax(0, 1fr) 20px;
   width: 100%;
   padding: 15px 0;
   border-top: 1px solid var(--line);
@@ -399,6 +417,42 @@
 }
 .sp-step:hover {
   color: var(--blue);
+}
+.sara-office .sp-provider {
+  justify-self: start;
+  border-radius: 12px;
+  background: #eef4ff;
+  color: #244888;
+  padding: 7px 12px;
+  font-weight: 600;
+}
+.sp-availability {
+  background: #f5f8ff;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.sp-availability h3,
+.sp-availability h4 {
+  font-weight: 700;
+}
+.sp-availability h4 {
+  margin: 16px 0 6px;
+  font-size: 14px;
+}
+.sp-availability ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+  gap: 6px;
+}
+.sp-availability li {
+  background: white;
+  padding: 8px;
+  border-radius: 9px;
+  text-align: center;
+  color: #254283;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 .sp-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -517,9 +571,9 @@
   }
   .sp-banner .sp-orb {
     position: absolute;
-    right: -25px;
-    top: -29px;
-    opacity: 0.4;
+    right: -15px;
+    top: -22px;
+    opacity: 0.25;
     z-index: -1;
   }
   .sp-banner {
@@ -539,7 +593,24 @@
     font-size: 17px;
   }
   .sp-stats p {
-    min-height: 54px;
+    min-height: 38px;
+  }
+  .sp-stats .sp-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sp-days {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+    gap: 6px;
+  }
+  .sp-days button {
+    min-height: 44px;
+    padding: 8px 2px;
+  }
+  .sp-body header h1 {
+    font-size: clamp(21px, 6.8vw, 28px);
   }
   .sp-body {
     padding: 14px;
