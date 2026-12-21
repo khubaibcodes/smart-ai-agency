@@ -1,4 +1,6 @@
 """Private Cloudflare entry point. No arbitrary recipient or message API."""
+import base64
+from email.message import EmailMessage
 import hashlib
 import hmac
 import json
@@ -65,6 +67,53 @@ class Default(WorkerEntrypoint):
         stmt = self.env.DB.prepare(query)
         return stmt.bind(*args) if args else stmt
 
+    async def notify(self, ident):
+        now = int(time.time())
+        row = await self.sql("""UPDATE inquiries SET attempts=attempts+1,due=?
+            WHERE id=? AND sent IS NULL AND due<=? AND attempts<8 RETURNING payload""",
+            now+600,ident,now).first()
+        if not row:
+            return
+        c = json.loads(row.payload)
+        msg = EmailMessage()
+        msg["From"] = f"Smart AI Solutions <{ADDRESS}>"
+        msg["To"] = ADDRESS
+        msg["Reply-To"] = c["email"]
+        msg["Subject"] = "Website inquiry · " + c["service"][:80] + " · " + ident[:10]
+        msg["Message-ID"] = f"<inquiry-{ident}@smartaiaoltions.com>"
+        msg.set_content(f"New website inquiry\n\nName: {c['firstName']} {c['lastName']}\n"
+                        f"Email: {c['email']}\nCompany: {c.get('company') or 'Not specified'}\n"
+                        f"Service: {c['service']}\nBudget: {c.get('budget') or 'Not specified'}\n\n"
+                        f"Visitor message\n{c['message']}")
+        provider = await sender(self.env)
+        raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
+        result = await provider._request("POST","/messages/send",json={"raw":raw})
+        if result.get("id"):
+            await self.sql("UPDATE inquiries SET sent=?,payload=NULL WHERE id=?",now,ident).run()
+
+    async def inquiry(self, data):
+        c = data.get("contact",{})
+        if not isinstance(c,dict) or not re.fullmatch("[a-f0-9]{64}",data.get("bucket","")):
+            return answer(400)
+        for field in ("firstName","lastName","service","email","message"):
+            if not isinstance(c.get(field),str) or not c[field].strip():
+                return answer(400)
+        if (not re.fullmatch(r"[-a-zA-Z0-9_.+]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}",c["email"])
+                or re.search(r"[\r\n]",c["service"]) or len(c["message"])>5000):
+            return answer(400)
+        now = int(time.time())
+        hit = await self.sql("""INSERT INTO limits VALUES(?,1,?)
+            ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits""",
+            "contact:"+data["bucket"],now).first()
+        if hit.hits>5:
+            return answer(429)
+        payload = json.dumps(c,sort_keys=True)
+        ident = sha(str(now//600)+":"+payload)
+        await self.sql("INSERT OR IGNORE INTO inquiries(id,payload,created,due) VALUES(?,?,?,?)",
+                       ident,payload,now,now).run()
+        self.ctx.waitUntil(self.notify(ident))
+        return answer()
+
     async def send(self, ident):
         now = int(time.time())
         row = await self.sql("SELECT * FROM requests WHERE id=?",ident).first()
@@ -120,6 +169,8 @@ class Default(WorkerEntrypoint):
             return answer(401)
         data = json.loads(await request.text())
         action = data.get("action")
+        if action == "inquiry":
+            return await self.inquiry(data)
         if action == "check":
             await self.sql("SELECT count(*) FROM sends").first()
             await sender(self.env)
@@ -171,6 +222,13 @@ class Default(WorkerEntrypoint):
 
     async def scheduled(self, controller, env=None, ctx=None):
         now = int(time.time())
+        await self.sql("DELETE FROM inquiries WHERE created<?",now-604800).run()
+        pending = await self.sql("SELECT id FROM inquiries WHERE sent IS NULL AND due<=? AND attempts<8 ORDER BY due LIMIT 3",now).all()
+        for item in pending.results:
+            try:
+                await self.notify(item.id)
+            except Exception:
+                print("Inquiry notification deferred")
         await self.sql("DELETE FROM limits WHERE created<?",now-86400).run()
         batch = await self.sql("""SELECT r.id FROM requests r
           LEFT JOIN sends c ON c.id=r.id AND c.stage='confirmation'

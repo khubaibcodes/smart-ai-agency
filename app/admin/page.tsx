@@ -35,7 +35,7 @@ const CARDS = [
   {
     href: "/admin/sales/setup",
     title: "Setup",
-    blurb: "SMTP Hostinger fields and engine start/stop.",
+    blurb: "Local SMTP fields and engine start/stop.",
   },
 ] as const;
 

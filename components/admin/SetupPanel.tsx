@@ -100,15 +100,15 @@ export default function SetupPanel() {
       <div>
         <h2 className="text-2xl font-bold tracking-[-0.03em]">Setup</h2>
         <p className="mt-1 text-sm text-brand-muted">
-          Owner-only SMTP wiring for {SALES_DECISIONS.mailbox}. Public site users never see this.
+          Website inquiries go to {SALES_DECISIONS.mailbox} via Cloudflare and Gmail. The settings below affect only the local engine.
         </p>
       </div>
 
       <div className="rounded-xl border border-[var(--hairline)] bg-white p-4 text-sm text-brand-muted">
-        <p className="font-semibold text-[var(--brand-text)]">Locked pilot decisions</p>
+        <p className="font-semibold text-[var(--brand-text)]">Mail settings</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Brand: {SALES_DECISIONS.brand}</li>
-          <li>Mailbox: SMTP Hostinger · {SALES_DECISIONS.mailbox}</li>
+          <li>Website inbox · {SALES_DECISIONS.mailbox}</li>
           <li>Hosting: {SALES_DECISIONS.hosting} (engine on your PC)</li>
           <li>Send: {SALES_DECISIONS.sendPolicy}</li>
         </ul>
@@ -118,7 +118,7 @@ export default function SetupPanel() {
         onSubmit={onSave}
         className="space-y-3 rounded-xl border border-[var(--hairline)] bg-white p-4"
       >
-        <h3 className="font-semibold">SMTP (Hostinger)</h3>
+        <h3 className="font-semibold">Local SMTP settings</h3>
         <label className="block text-xs font-semibold text-brand-muted">
           Host
           <input

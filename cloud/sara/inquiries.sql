@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS inquiries(
+ id TEXT PRIMARY KEY, payload TEXT, created INTEGER NOT NULL,
+ due INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, sent INTEGER
+);
+CREATE INDEX IF NOT EXISTS pending_inquiries ON inquiries(due) WHERE sent IS NULL;

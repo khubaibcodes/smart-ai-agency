@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AGENCY } from "@/lib/constants/agency";
 import Image from "next/image";
 import { ArrowRight, AudioLines, MailCheck, ShieldCheck } from "lucide-react";
 import {sourceChannel} from "@/lib/growth";
@@ -125,7 +126,7 @@ export default function TrySara({landing}:{landing?:string}) {
                 <h3>Check your inbox</h3>
                 <p>
                   Look for “Confirm your Sara demo from Smart AI Solutions” from
-                  smrtaisolutions@gmail.com. Check Spam if you don’t see it.
+                  {AGENCY.email}. Check Spam if you don’t see it.
                   The link expires in 48 hours. We limit requests to one per address
                   per day and respect previous opt-outs.
                 </p>

@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { ContactFormPayload } from "@/lib/types";
 
 export const contactFormSchema = z.object({
-  firstName: z.string().trim().min(2, "First name is required"),
-  lastName: z.string().trim().min(2, "Last name is required"),
-  email: z.string().trim().email("Valid email is required"),
-  company: z.string().trim().optional(),
-  service: z.string().trim().min(1, "Please select a service"),
-  budget: z.string().trim().optional(),
-  message: z.string().trim().min(10, "Message must be at least 10 characters"),
+  firstName: z.string().trim().max(100).min(2, "First name is required"),
+  lastName: z.string().trim().max(100).min(2, "Last name is required"),
+  email: z.string().trim().max(254).email("Valid email is required"),
+  company: z.string().trim().max(180).optional(),
+  service: z.string().trim().max(140).regex(/^[^\r\n]*$/).min(1, "Please select a service"),
+  budget: z.string().trim().max(120).optional(),
+  message: z.string().trim().max(5000).min(10, "Message must be at least 10 characters"),
 });
 
 export function validateContactPayload(body: unknown):

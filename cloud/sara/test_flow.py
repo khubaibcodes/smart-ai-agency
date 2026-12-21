@@ -29,6 +29,45 @@ class Test(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(body.count("https://"),1)
         self.assertIn("Confirm my demo",body)
 
+    async def test_inquiry(self):
+        from email import message_from_bytes
+        from email.policy import default
+        import base64
+        worker=entry.Default()
+        db=sqlite3.connect(":memory:")
+        db.row_factory=sqlite3.Row
+        db.executescript(Path(__file__).with_name("schema.sql").read_text())
+        worker.sql=lambda sql,*args:Query(db,sql,args)
+        tasks=[]
+        worker.ctx=types.SimpleNamespace(waitUntil=tasks.append)
+        worker.env=types.SimpleNamespace(SARA_BRIDGE_KEY="fake")
+        provider=types.SimpleNamespace(_request=AsyncMock(side_effect=[RuntimeError("temporary"),{"id":"ok"}]))
+        entry.sender=AsyncMock(return_value=provider)
+        data=dict(action="inquiry",bucket="a"*64,contact=dict(firstName="Test",lastName="Visitor",email="visitor@example.com",
+                  service="Voice agent",message="Please call me back.",to="elsewhere@example.com"))
+        async def submit():
+            return await worker.fetch(types.SimpleNamespace(headers={"Authorization":"Bearer fake"},method="POST",text=AsyncMock(return_value=json.dumps(data))))
+        self.assertEqual(await submit(),200)
+        with self.assertRaises(RuntimeError):
+            await tasks.pop()
+        row=db.execute("select * from inquiries").fetchone()
+        self.assertIsNone(row["sent"])
+        db.execute("update inquiries set due=0")
+        await worker.notify(row["id"])
+        self.assertEqual(await submit(),200)
+        await tasks.pop()
+        self.assertEqual(provider._request.await_count,2)
+        raw=provider._request.await_args.kwargs["json"]["raw"]
+        msg=message_from_bytes(base64.urlsafe_b64decode(raw),policy=default)
+        self.assertEqual(msg["To"],"smrtaisolutions@gmail.com")
+        self.assertEqual(msg["Reply-To"],"visitor@example.com")
+        self.assertIn("Please call me back.",msg.get_content())
+        self.assertIsNone(db.execute("select payload from inquiries").fetchone()[0])
+        self.assertEqual(db.execute("select count(*) from requests").fetchone()[0],0)
+        data["contact"]["email"]="x@example.com\\nBcc:test@example.com"
+        self.assertEqual(await submit(),400)
+        db.close()
+
     def test_report(self):
         data=dict(plan="sara-2",token="b"*64,marketing=True,industry="Plumbing",business="Acme",priority="booking",sample="Hello",report=dict(example="Test handover",demoPath="/ai-receptionist-for-plumbers#sample-call"))
         self.assertIn(".offers",entry.compose(dict(data,stage="confirmation"))[1])

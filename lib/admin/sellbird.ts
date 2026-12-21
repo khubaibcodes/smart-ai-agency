@@ -1,16 +1,16 @@
+import { AGENCY } from "@/lib/constants/agency";
 /**
  * Owner-panel bridge to the local Sellbird FastAPI engine.
  * Not exposed on the public marketing site.
  *
- * Hafiz decisions (2026-12-15): Smart AI Solutions brand, SMTP Hostinger,
- * local-only engine, approval-required send.
+ * Website inquiries use the separate Gmail OAuth worker.
  */
 
 export const SALES_DECISIONS = {
   brand: "Smart AI Solutions",
   site: "https://www.smartaiaoltions.com/",
-  mailbox: "smartaiaoltions@smartaiaoltions.com",
-  smtpHostHint: "smtp.hostinger.com",
+  mailbox: AGENCY.email,
+  smtpHostHint: "smtp.gmail.com",
   hosting: "local-only",
   sendPolicy: "approval-required",
 } as const;

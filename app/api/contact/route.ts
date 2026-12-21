@@ -1,3 +1,5 @@
+import { callWorker } from "@/lib/sara-worker";
+import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { validateContactPayload } from "@/lib/validation/contact";
@@ -53,7 +55,11 @@ function getSupabaseAdmin() {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    if (!request.headers.get("content-type")?.startsWith("application/json") || request.headers.get("sec-fetch-site")==="cross-site")
+      return NextResponse.json({error:"Invalid submission."},{status:403});
+    if (Number(request.headers.get("content-length"))>32000)
+      return NextResponse.json({error:"Message too long."},{status:413});
+    const body = await request.json().catch(()=>null);
 
     // Honeypot: a field hidden from humans via CSS and marked aria-hidden.
     // Anything that fills it is automated. Return 200 so the bot logs a
@@ -76,33 +82,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
 
-    const supabase = getSupabaseAdmin();
-    if (!supabase) {
-      return NextResponse.json(
-        { error: "Contact service is not configured. Please email us directly." },
-        { status: 503 },
-      );
-    }
-
     const { data } = validation;
-    const { error } = await supabase.from("contact_submissions").insert({
-      first_name: data.firstName,
-      last_name: data.lastName,
-      email: data.email,
-      company: data.company || null,
-      service: data.service,
-      budget: data.budget || null,
-      message: data.message,
-    });
-
-    if (error) {
-      console.error("Supabase insert error:", error);
-      return NextResponse.json({ error: "Unable to save your message. Please try again." }, { status: 500 });
+    const supabase = getSupabaseAdmin();
+    const bucket=createHash("sha256").update(clientIp(request)+":"+Math.floor(Date.now()/RATE_WINDOW_MS)).digest("hex");
+    // Independent delivery paths keep a Gmail outage from losing the inquiry.
+    const [stored,queued]=await Promise.allSettled([
+      supabase?.from("contact_submissions").insert({
+        first_name:data.firstName,last_name:data.lastName,email:data.email,
+        company:data.company||null,service:data.service,budget:data.budget||null,message:data.message,
+      }),
+      callWorker({action:"inquiry",bucket,contact:data}),
+    ]);
+    if(stored.status!=="fulfilled"||!stored.value||stored.value.error) console.error("Contact archive unavailable");
+    if(queued.status!=="fulfilled"||queued.value!==200){
+      console.error("Inquiry delivery unavailable");
+      return NextResponse.json({error:"We couldn’t confirm email delivery. Please email us directly."},{status:503});
     }
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Contact API error:", error);
-    return NextResponse.json({ error: "Unexpected server error." }, { status: 500 });
+    return NextResponse.json({success:true});
+  } catch {
+    return NextResponse.json({error:"Unable to submit your message."},{status:500});
   }
 }

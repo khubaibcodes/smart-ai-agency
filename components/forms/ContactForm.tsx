@@ -74,7 +74,8 @@ function ContactFields({
     setStatus("loading");
     setError("");
 
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     // Honeypot — humans never see this field, so anything in it means a bot.
     const honeypot = String(formData.get("website") ?? "");
     const payload = {
@@ -105,7 +106,7 @@ function ContactFields({
       if (!response.ok) throw new Error(data.error || "Unable to send message");
 
       setStatus("success");
-      event.currentTarget.reset();
+      form.reset();
       setService("");
       setBudget("");
       setMessage("");
@@ -125,7 +126,7 @@ function ContactFields({
           <h3 className="text-xl font-semibold">Message sent!</h3>
           <p className="mt-2 text-sm text-muted-foreground">
             Thank you for reaching out. We&apos;ll be in touch{" "}
-            {AGENCY.responseTime}.
+            {AGENCY.responseTime}. Look for a reply from <a className="break-all underline" href={`mailto:${AGENCY.email}`}>{AGENCY.email}</a>.
           </p>
           <Button
             className="mt-6"
@@ -276,7 +277,7 @@ function ContactFields({
           </div>
 
           {status === "error" ? (
-            <p className="text-sm text-destructive">{error}</p>
+            <p role="alert" className="text-sm text-destructive">{error} <a className="break-all underline" href={`mailto:${AGENCY.email}`}>{AGENCY.email}</a></p>
           ) : null}
 
           <Button

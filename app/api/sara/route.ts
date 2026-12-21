@@ -1,6 +1,7 @@
+import {bridgeKey,worker,callWorker} from "@/lib/sara-worker";
 import { enqueue } from "@/lib/sara-delivery";
 export const maxDuration = 120;
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { get, put } from "@vercel/blob";
 import { z } from "zod";
 import channels from "@/lib/traffic-channels.json";
@@ -59,26 +60,9 @@ const action = z.object({
 });
 const answer = (status = 200) =>
   Response.json({ ok: status === 200 }, { status });
-const production = process.env.VERCEL_ENV === "production";
-const worker = process.env.SARA_WORKER_URL || (production ? "https://sara-sellbird.smart-ai-sara-mail.workers.dev" : "");
-// Derive a dedicated application secret using the existing production-only key.
-// Only the derived value is provisioned in Cloudflare, never the storage credential.
-function bridgeKey() {
-  if (process.env.SARA_WORKER_KEY) return process.env.SARA_WORKER_KEY;
-  const root = process.env.BLOB_READ_WRITE_TOKEN;
-  return production && root ? createHmac("sha256", root).update("sara-sellbird/production/bridge/v1").digest("hex") : "";
-}
 async function cloud(data: object) {
-  const url = new URL(worker);
-  const key = bridgeKey();
-  if (!key || url.protocol !== "https:" || !url.hostname.endsWith(".workers.dev"))
-    return answer(503);
-  const response = await fetch(url, {
-    method: "POST", redirect: "error", cache: "no-store",
-    headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-    body: JSON.stringify(data), signal: AbortSignal.timeout(15000),
-  });
-  return answer([200,400,410,429].includes(response.status) ? response.status : 503);
+  const status=await callWorker(data);
+  return answer([200,400,410,429].includes(status) ? status : 503);
 }
 const limits = new Map<string, number>();
 export async function POST(req: Request) {
