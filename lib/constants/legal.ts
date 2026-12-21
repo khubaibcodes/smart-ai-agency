@@ -9,6 +9,13 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     ],
   },
   {
+    title: "Live AI demos and discovery calls",
+    paragraphs: [
+      "We send your demo business details, question and recent conversation to Cloudflare Workers AI to generate replies. Use fictional details. If you use voice, your browser may process speech through its own service.",
+      "For a discovery call we use your name, email and chosen time to hold the slot, email a private management link via Gmail and notify our team. We clear unconfirmed holds from the booking database after a day and booked records seven days after the appointment. Email copies may remain in Gmail. Booking does not subscribe you to marketing.",
+    ],
+  },
+  {
     title: "Information We Collect",
     paragraphs: ["When you submit our contact form, we may collect:"],
     list: [

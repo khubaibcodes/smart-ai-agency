@@ -26,10 +26,7 @@ export const AGENCY = {
     label: "WhatsApp",
   },
   location: {
-    city: "Palmerston North",
-    region: "Manawatū-Whanganui",
-    country: "New Zealand",
-    full: "Palmerston North, New Zealand",
+    full: "Remote team in Pakistan and New Zealand",
   },
   availability: "Available Worldwide",
   linkedin: {
@@ -137,9 +134,9 @@ export const SERVICE_OPTIONS = [
 
 /** All packages stay under $1,000 — clear starter → pro bands. */
 export const BUDGET_OPTIONS = [
-  { value: "under-250", label: "Starter — Under $250" },
-  { value: "250-500", label: "Setup — $250 – $500" },
-  { value: "500-750", label: "Growth — $500 – $750" },
-  { value: "750-1000", label: "Pro — $750 – $1,000" },
+  { value: "under-250", label: "Starter — Under $250 USD" },
+  { value: "250-500", label: "Setup — $250 – $500 USD" },
+  { value: "500-750", label: "Growth — $500 – $750 USD" },
+  { value: "750-1000", label: "Pro — $750 – $1,000 USD" },
   { value: "unsure", label: "Not sure yet" },
 ] as const;

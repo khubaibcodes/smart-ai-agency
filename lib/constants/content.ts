@@ -87,7 +87,7 @@ export const HOME_HERO = {
   headline: ["AI that answers,", "books,", "and runs the busywork."],
   subtitle:
     "Voice, WhatsApp, email, websites, documents, and workflows — one simple AI system for clinics, trades, salons, offices, and everyone in between.",
-  primaryCta: { label: "Book a Free Call", href: "/contact" },
+  primaryCta: { label: "Book a Free Call", href: "/contact#book" },
   secondaryCta: { label: "See All Solutions", href: "/#services" },
 } as const;
 

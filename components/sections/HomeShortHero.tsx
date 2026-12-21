@@ -431,7 +431,7 @@ export default function HomeShortHero() {
                 {label}
               </button>
               <a href="#try-sara">
-                Try Sara <ArrowUpRight size={18} />
+                Try Sara live <ArrowUpRight size={18} />
               </a>
             </div>
             {error && (

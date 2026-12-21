@@ -2,6 +2,7 @@
 import base64
 from email.message import EmailMessage
 import hashlib
+import meetings
 import hmac
 import json
 import re
@@ -62,10 +63,36 @@ def answer(status=200):
                     headers={"Content-Type":"application/json","Cache-Control":"no-store"})
 
 
+def result_json(data,status=200):
+    return Response(json.dumps(data),status=status,headers={"Content-Type":"application/json","Cache-Control":"no-store"})
+
 class Default(WorkerEntrypoint):
     def sql(self, query, *args):
         stmt = self.env.DB.prepare(query)
         return stmt.bind(*args) if args else stmt
+
+    async def allow(self, key, limit):
+        hit = await self.sql("""INSERT INTO limits VALUES(?,1,?)
+          ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits""",key,int(time.time())).first()
+        return hit.hits <= limit
+
+    async def talk(self, data):
+        import asyncio
+        from pyodide.ffi import to_js
+        from js import Object
+        now=int(time.time())
+        if not await self.allow("chat:"+data["bucket"],24) or not await self.allow("ai-day:"+str(now//86400),250):
+            return answer(429)
+        try:
+            args = to_js({"messages":data["messages"],"max_tokens":115,"temperature":0.25},dict_converter=Object.fromEntries)
+            result = await asyncio.wait_for(self.env.AI.run("@cf/ibm-granite/granite-4.0-h-micro",args),timeout=12)
+            reply = str(result.response if getattr(result,"response",None) else result.choices[0].message.content).strip()
+            if not reply or reply in ("undefined","None"):
+                return answer(503)
+            return result_json({"reply":reply[:650],"provider":"workers-ai"})
+        except Exception as e:
+            print("Sara chat unavailable",type(e).__name__)
+            return answer(503)
 
     async def notify(self, ident):
         now = int(time.time())
@@ -169,6 +196,10 @@ class Default(WorkerEntrypoint):
             return answer(401)
         data = json.loads(await request.text())
         action = data.get("action")
+        if action in ("slots","reserve","meetingStatus","confirmMeeting","cancelMeeting"):
+            return await meetings.handle(self,data,sender,result_json)
+        if action == "talk":
+            return await self.talk(data)
         if action == "inquiry":
             return await self.inquiry(data)
         if action == "check":
@@ -222,6 +253,7 @@ class Default(WorkerEntrypoint):
 
     async def scheduled(self, controller, env=None, ctx=None):
         now = int(time.time())
+        await self.sql("DELETE FROM meetings WHERE slot<? OR (confirmed IS NULL AND created<?)",now-604800,now-86400).run()
         await self.sql("DELETE FROM inquiries WHERE created<?",now-604800).run()
         pending = await self.sql("SELECT id FROM inquiries WHERE sent IS NULL AND due<=? AND attempts<8 ORDER BY due LIMIT 3",now).all()
         for item in pending.results:

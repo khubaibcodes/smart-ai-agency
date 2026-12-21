@@ -1,6 +1,7 @@
 import { Mail } from "lucide-react";
 import { AGENCY } from "@/lib/constants";
 import { createPageMetadata } from "@/lib/seo";
+import DiscoveryCalendar from "@/components/sections/DiscoveryCalendar";
 import ContactForm from "@/components/forms/ContactForm";
 import ContactDetails from "@/components/common/ContactDetails";
 import FaqSection from "@/components/sections/FaqSection";
@@ -21,7 +22,7 @@ export default function ContactPage() {
       <BreadcrumbSchema trail={[{ name: "Contact", path: "/contact" }]} />
       <PageHero
         art="chat"
-        action={["#enquiry", "Send a message"]}
+        action={["#book", "Choose a time"]}
         badge={
           <SectionBadge>
             <Mail className="size-4" />
@@ -36,6 +37,7 @@ export default function ContactPage() {
         description={`Book a ${AGENCY.discoveryCall} or drop us a message. We respond ${AGENCY.responseTime}.`}
       />
 
+      <DiscoveryCalendar />
       <section id="enquiry" className="studio-contact section-padding">
         <div className="container-site">
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start">

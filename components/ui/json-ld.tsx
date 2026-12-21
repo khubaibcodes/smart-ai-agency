@@ -17,7 +17,7 @@ import type { FaqItem } from "@/lib/types";
 
 const ORG_ID = `${AGENCY.domain}/#organization`;
 const SITE_ID = `${AGENCY.domain}/#website`;
-const BUSINESS_ID = `${AGENCY.domain}/#localbusiness`;
+
 
 function JsonLd({ schema }: { schema: object }) {
   return (
@@ -31,13 +31,6 @@ function JsonLd({ schema }: { schema: object }) {
     />
   );
 }
-
-const POSTAL_ADDRESS = {
-  "@type": "PostalAddress",
-  addressLocality: AGENCY.location.city,
-  addressRegion: AGENCY.location.region,
-  addressCountry: "NZ",
-} as const;
 
 const SAME_AS = [AGENCY.linkedin.url, AGENCY.instagram.url, AGENCY.github.url];
 
@@ -62,7 +55,6 @@ export function OrganizationSchema() {
         sameAs: SAME_AS,
         email: AGENCY.email,
         telephone: AGENCY.phoneTel,
-        address: POSTAL_ADDRESS,
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "Sales",
@@ -92,44 +84,22 @@ export function WebSiteSchema() {
   );
 }
 
-/**
- * LocalBusiness — the NZ footprint.
- *
- * `ProfessionalService` is the LocalBusiness subtype that actually fits an
- * agency, and it inherits every LocalBusiness property. `geo` is the city
- * centroid, which is honest for a business without a walk-in storefront;
- * `priceRange` stays a coarse band because the site deliberately quotes no
- * fixed prices.
- */
 export function LocalBusinessSchema() {
   return (
     <JsonLd
       schema={{
         "@context": "https://schema.org",
-        "@type": "ProfessionalService",
-        "@id": BUSINESS_ID,
+        "@type": "Organization",
+        "@id": ORG_ID,
         name: AGENCY.name,
         url: AGENCY.domain,
-        parentOrganization: { "@id": ORG_ID },
+
         image: absoluteUrl("/opengraph-image"),
         description:
-          "AI receptionist and voice-agent studio in Palmerston North, New Zealand — after-hours answering, live appointment booking, and SMS confirmation for businesses locally and worldwide.",
+          "AI receptionist and voice-agent studio serving clients worldwide — after-hours answering, live appointment booking, and SMS confirmation for businesses worldwide.",
         email: AGENCY.email,
         telephone: AGENCY.phoneTel,
-        address: POSTAL_ADDRESS,
-        geo: {
-          "@type": "GeoCoordinates",
-          latitude: -40.3523,
-          longitude: 175.6082,
-        },
-        areaServed: [
-          { "@type": "City", name: AGENCY.location.city },
-          { "@type": "Country", name: "New Zealand" },
-          { "@type": "Place", name: AGENCY.availability },
-        ],
-        sameAs: SAME_AS,
-        priceRange: "$$",
-        currenciesAccepted: "NZD",
+        areaServed: "Worldwide",
         knowsAbout: [
           "AI voice agents",
           "AI receptionist",
@@ -298,7 +268,7 @@ export function SoftwareApplicationSchema() {
         provider: { "@id": ORG_ID },
         offers: {
           "@type": "Offer",
-          priceCurrency: "NZD",
+          priceCurrency: "USD",
           availability: "https://schema.org/InStock",
           url: absoluteUrl("/pricing"),
           description: "Starter packages under $1,000 — fixed quote after discovery call.",

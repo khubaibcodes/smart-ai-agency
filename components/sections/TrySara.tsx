@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ArrowRight, AudioLines, MailCheck, ShieldCheck } from "lucide-react";
 import {sourceChannel} from "@/lib/growth";
 import pages from "@/lib/industries.json";
+import LiveConversation from "./LiveConversation";
 import { industryGreeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
 import "./try-sara.css";
 
@@ -96,7 +97,7 @@ export default function TrySara({landing}:{landing?:string}) {
         <div className="try-shell">
           <div className="try-stage">
             <span className="try-tag">
-              <AudioLines size={16} /> Live script preview
+              <AudioLines size={16} /> Live AI demo
             </span>
             <h2 id="try-title">
               Try Sara for <br />
@@ -118,6 +119,9 @@ export default function TrySara({landing}:{landing?:string}) {
                 <p>“{sample}”</p>
               </div>
             </div>
+            <LiveConversation key={industry+name} greeting={sample}
+              profile={{name:name.trim()||industry,description:page?.description||industry,services:[industry,page?.request||scenes[industry]],hours:[]}}
+              suggestion={page?"I need "+page.request+". Can you help?":"Could I arrange a visit next week?"}/>
           </div>
           <div className="try-panel">
             {sent ? (

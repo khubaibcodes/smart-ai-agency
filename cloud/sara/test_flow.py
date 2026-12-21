@@ -10,6 +10,9 @@ class Query:
         self.db=db
         self.sql=sql
         self.args=args
+    async def all(self):
+        rows=self.db.execute(self.sql,self.args)
+        return types.SimpleNamespace(results=[types.SimpleNamespace(**dict(row)) for row in rows])
     async def first(self):
         row=self.db.execute(self.sql,self.args).fetchone()
         return types.SimpleNamespace(**dict(row)) if row else None
@@ -18,6 +21,37 @@ class Query:
         return types.SimpleNamespace(meta=types.SimpleNamespace(changes=result.rowcount))
 
 class Test(unittest.IsolatedAsyncioTestCase):
+    async def test_meetings(self):
+        import time,re,meetings
+        worker=entry.Default()
+        db=sqlite3.connect(":memory:")
+        db.row_factory=sqlite3.Row
+        for file in ("schema.sql","meetings.sql"):
+            db.executescript(Path(__file__).with_name(file).read_text())
+        worker.sql=lambda sql,*args:Query(db,sql,args)
+        worker.env=types.SimpleNamespace()
+        tasks=[]
+        worker.ctx=types.SimpleNamespace(waitUntil=tasks.append)
+        worker.notify=AsyncMock()
+        send=AsyncMock(return_value=types.SimpleNamespace(ok=True))
+        sender=AsyncMock(return_value=types.SimpleNamespace(send_email=send))
+        async def call(action,**payload):
+            return await meetings.handle(worker,dict(action=action,**payload),sender,lambda body,status=200:body if status==200 else status)
+        slot=(int(time.time())//1800+100)*1800
+        data=dict(slot=slot,email="test@example.org",name="Test",label="test time",bucket="test")
+        self.assertTrue((await call("reserve",**data))["held"])
+        token=re.search(r"#meeting=([a-f0-9]{64})",send.await_args.args[2])[1]
+        self.assertEqual(await call("reserve",**dict(data,email="other@example.org")),409)
+        self.assertEqual(await call("reserve",**dict(data,slot=slot+1800)),409)
+        self.assertEqual((await call("meetingStatus",token=token))["state"],"pending")
+        self.assertEqual((await call("confirmMeeting",token=token))["state"],"confirmed")
+        self.assertEqual((await call("slots"))["taken"],[slot])
+        self.assertEqual((await call("cancelMeeting",token=token))["state"],"cancelled")
+        self.assertEqual((await call("slots"))["taken"],[])
+        await asyncio.gather(*tasks)
+        self.assertEqual(worker.notify.await_count,2)
+        db.close()
+
     def test_mailbox(self):
         self.assertEqual(entry.mailbox("A.b+tag@googlemail.com"),"ab@gmail.com")
         self.assertEqual(entry.mailbox("a.b+tag@example.org"),"a.b+tag@example.org")

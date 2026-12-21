@@ -19,7 +19,7 @@ export default function CTASection() {
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Magnetic className="w-full sm:w-auto">
             <Button asChild size="lg" variant="white" className="w-full rounded-full sm:w-auto">
-              <Link href="/contact">Book a Free Call</Link>
+              <Link href="/contact#book">Book a Free Call</Link>
             </Button>
           </Magnetic>
           <Button asChild size="lg" variant="outline" className="w-full rounded-full sm:w-auto">

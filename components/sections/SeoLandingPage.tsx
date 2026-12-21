@@ -1,4 +1,5 @@
 import { BUDGET_OPTIONS } from "@/lib/constants";
+import MonthlyEstimate from "./MonthlyEstimate";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import type { SeoLandingContent } from "@/lib/constants/aeo";
@@ -57,7 +58,7 @@ export default function SeoLandingPage({
         action={
           pricing
             ? ["#budgets", "Compare setup costs"]
-            : ["/contact", "Book a free call"]
+            : ["/contact#book", "Book a free call"]
         }
         badge={<SectionBadge>{content.badge}</SectionBadge>}
         title={content.h1}
@@ -66,7 +67,7 @@ export default function SeoLandingPage({
 
       {pricing && (
         <section className="container-site studio-pricing" id="budgets">
-          <h2>Choose a setup budget</h2>
+          <h2>Choose a one-time setup budget (USD)</h2>
           <p>
             Pick a range to start your enquiry. We’ll confirm the scope and
             quote monthly call minutes separately.
@@ -93,6 +94,7 @@ export default function SeoLandingPage({
           </Link>
         </section>
       )}
+      {pricing && <MonthlyEstimate />}
       {showStory ? <HomeStoryGallery /> : null}
 
       <section className="studio-details py-12 md:py-16">
@@ -136,7 +138,7 @@ export default function SeoLandingPage({
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="rounded-full">
-              <Link href="/contact">
+              <Link href="/contact#book">
                 Book a Free Call
                 <ArrowRight className="size-4" />
               </Link>

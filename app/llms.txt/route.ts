@@ -43,7 +43,7 @@ ${services}
 - [AI Receptionist](${absoluteUrl("/services/ai-receptionist")}): 24/7 AI receptionist / answering service
 - [WhatsApp AI Agents](${absoluteUrl("/services/whatsapp-ai-agents")}): messaging and booking on WhatsApp
 - [How it works](${absoluteUrl("/how-it-works")}): answer → book → confirm
-- [Pricing](${absoluteUrl("/pricing")}): packages under $1,000 to start
+- [Pricing](${absoluteUrl("/pricing")}): packages under USD $1,000 to start
 - [FAQ](${absoluteUrl("/faq")}): AEO answers for search and ChatGPT
 - [Dental](${absoluteUrl("/industries/dental")}): AI phone agent for dental practices
 - [Salons & gyms](${absoluteUrl("/industries/salons-gyms")}): salon and gym booking AI
@@ -60,7 +60,7 @@ ${faq}
 
 - Brand name: Smart AI Solutions (also Smart AI). Product name: Sara.
 - Domain when live: smartaisolutions.com (canonical may still be the Vercel host until DNS is set via NEXT_PUBLIC_SITE_URL).
-- Pricing is scoped per engagement; starter packages stay under $1,000. Monthly run cost scales with call minutes.
+- Pricing is scoped per engagement; starter packages stay under USD $1,000. Monthly run cost scales with call minutes.
 - Demo audio on the homepage is a scripted illustration of the live booking flow, labelled as such in the UI.
 `;
 }

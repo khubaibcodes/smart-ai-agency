@@ -53,7 +53,7 @@ export const AEO_FAQ_ITEMS: FaqItem[] = [
   {
     question: "What is the cost of an AI receptionist?",
     answer:
-      "Smart AI Solutions scopes every build under $1,000 for starter packages, plus a monthly run cost that scales with call minutes. After a free 30-minute discovery call we send a fixed quote — and we’ll say if your volume is too low to be worth it.",
+      "Smart AI Solutions scopes every build under USD $1,000 for starter packages, plus a monthly run cost that scales with call minutes. After a free 30-minute discovery call we send a fixed quote — and we’ll say if your volume is too low to be worth it.",
   },
   {
     question: "Is there an AI voice agent for dental practices?",
@@ -73,7 +73,7 @@ export const AEO_FAQ_ITEMS: FaqItem[] = [
   {
     question: "Do you offer an AI phone agent in New Zealand?",
     answer:
-      "Smart AI Solutions is based in Palmerston North, New Zealand, and builds AI voice agents for NZ businesses and clients worldwide. Sara works on your existing number with calendar and SMS confirmation.",
+      "Smart AI Solutions is a remote team building AI voice agents for NZ businesses and clients worldwide. Sara works on your existing number with calendar and SMS confirmation.",
   },
   {
     question: "Does the AI text booking confirmation?",
@@ -189,7 +189,7 @@ export const AI_RECEPTIONIST_PAGE: SeoLandingContent = {
     "AI receptionist that books appointments",
     "After-hours and weekend coverage",
     "SMS booking confirmation",
-    "From Smart AI Solutions, New Zealand",
+    "From Smart AI Solutions",
   ],
   faqs: [
     {
@@ -446,7 +446,7 @@ export const HOW_IT_WORKS_PAGE: SeoLandingContent = {
     { label: "AI voice agents", href: "/services/voice-ai-agents" },
     { label: "Pricing", href: "/pricing" },
     { label: "FAQ", href: "/faq" },
-    { label: "Book a call", href: "/contact" },
+    { label: "Book a call", href: "/contact#book" },
   ],
 };
 
@@ -454,12 +454,12 @@ export const PRICING_PAGE: SeoLandingContent = {
   path: "/pricing",
   title: "AI Receptionist Pricing | Smart AI Solutions",
   description:
-    "AI receptionist and AI voice agent packages from Smart AI Solutions start under $1,000. Book a free discovery call for a fixed quote.",
+    "AI receptionist and AI voice agent packages from Smart AI Solutions start under USD $1,000. Book a free discovery call for a fixed quote.",
   badge: "Pricing",
   h1: "AI receptionist pricing, kept simple",
-  lead: "Starter builds stay under $1,000. Monthly cost follows call minutes. No surprise invoices.",
+  lead: "Starter builds stay under USD $1,000. Monthly cost follows call minutes. No surprise invoices.",
   answerFirst:
-    "Smart AI Solutions prices an AI receptionist under $1,000 to start, then a monthly fee based on call volume. You get a fixed quote after a free discovery call.",
+    "Smart AI Solutions prices an AI receptionist under USD $1,000 to start, then a monthly fee based on call volume. You get a fixed quote after a free discovery call.",
   sections: [
     {
       heading: "What affects the setup cost?",
@@ -477,7 +477,7 @@ export const PRICING_PAGE: SeoLandingContent = {
   bullets: [
     "Fixed quote after discovery",
     "No long-term lock-in required to start",
-    "NZ-based, available worldwide",
+    "Remote team serving clients worldwide",
     "Talk to Sara demo before you buy",
   ],
   related: [

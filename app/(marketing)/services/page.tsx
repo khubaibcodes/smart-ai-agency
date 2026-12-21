@@ -3,10 +3,7 @@ import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo";
 import PageHero from "@/components/sections/PageHero";
 import SeoHubLinks from "@/components/sections/SeoHubLinks";
-import BentoServices from "@/components/sections/BentoServices";
-import SystemFlowSection from "@/components/sections/SystemFlowSection";
-import BookingWebsites from "@/components/sections/BookingWebsites";
-import IndustriesSection from "@/components/sections/IndustriesSection";
+import ServiceDirectory from "@/components/sections/ServiceDirectory";
 import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
 
@@ -61,10 +58,7 @@ export default function ServicesPage() {
           </Link>
         ))}
       </section>
-      <BentoServices />
-      <SystemFlowSection />
-      <BookingWebsites />
-      <IndustriesSection />
+      <ServiceDirectory />
       <FaqSection
         schema={false}
         subtitle="How projects work, from setup to ongoing support."

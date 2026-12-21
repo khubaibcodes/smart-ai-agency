@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS meetings(
+ slot INTEGER PRIMARY KEY, ref TEXT UNIQUE NOT NULL, email TEXT NOT NULL, name TEXT NOT NULL,
+ label TEXT NOT NULL, created INTEGER NOT NULL, confirmed INTEGER, cancelled INTEGER
+);
+CREATE INDEX IF NOT EXISTS meeting_email ON meetings(email);

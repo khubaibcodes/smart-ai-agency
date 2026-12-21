@@ -398,7 +398,7 @@ export const HOME_SHORT = {
   subline:
     "Our AI voice agent answers after hours, books the job, and texts the confirmation.",
   primaryCta: { label: "Talk to Sara", href: "#talk-to-sara" },
-  secondaryCta: { label: "Book a Free Call", href: "/contact" },
+  secondaryCta: { label: "Book a Free Call", href: "/contact#book" },
   benefits: [
     {
       title: "Answers every call",
@@ -421,6 +421,6 @@ export const HOME_SHORT = {
   ],
   close: {
     question: "What would you stop missing tomorrow?",
-    cta: { label: "Book a Free Call", href: "/contact" },
+    cta: { label: "Book a Free Call", href: "/contact#book" },
   },
 } as const;
