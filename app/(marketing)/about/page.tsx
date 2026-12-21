@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo";
 import PageHero from "@/components/sections/PageHero";
 import TeamSection from "@/components/sections/TeamSection";
@@ -26,7 +27,7 @@ export default function AboutPage() {
         <div className="mx-auto max-w-3xl rounded-3xl bg-blue-50 p-8">
           <h2 className="text-2xl font-bold">Inside our own booking process</h2>
           <p className="my-4">Our team works across time zones. To avoid back-and-forth emails, our site shows you local appointment times and holds your choice for 15 minutes. When you confirm by email, the calendar reserves your slot and alerts our team. The same private link lets you cancel.</p>
-          <a className="font-semibold text-blue-700" href="/contact#book">See the live calendar →</a>
+          <Link className="font-semibold text-blue-700" href="/contact#book">See the live calendar →</Link>
         </div>
       </section>
       <CTASection />

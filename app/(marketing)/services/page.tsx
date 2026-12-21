@@ -3,6 +3,9 @@ import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo";
 import PageHero from "@/components/sections/PageHero";
 import SeoHubLinks from "@/components/sections/SeoHubLinks";
+import SystemFlowSection from "@/components/sections/SystemFlowSection";
+import BookingWebsites from "@/components/sections/BookingWebsites";
+import IndustriesSection from "@/components/sections/IndustriesSection";
 import ServiceDirectory from "@/components/sections/ServiceDirectory";
 import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
@@ -59,6 +62,12 @@ export default function ServicesPage() {
         ))}
       </section>
       <ServiceDirectory />
+      <details className="my-5">
+        <summary className="container-site cursor-pointer rounded-2xl bg-blue-50 p-5 font-semibold text-blue-700">Explore workflows, booking websites and industries</summary>
+        <SystemFlowSection />
+        <BookingWebsites />
+        <IndustriesSection />
+      </details>
       <FaqSection
         schema={false}
         subtitle="How projects work, from setup to ongoing support."

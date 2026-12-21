@@ -150,23 +150,56 @@ export default function CreateYourReceptionist() {
           {phase === "customize" && profile ? (
             <div className="space-y-5">
               <div className="rounded-xl border border-[var(--hairline)] bg-muted/50 p-4">
-                <p className="mono-label">Detected</p>
-                <p className="mt-1 text-lg font-semibold">{profile.name}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {profile.description}
+                <p className="mono-label">Review website details</p>
+                <p className="my-2 text-sm">
+                  Correct any page headings picked up as services. Use one
+                  service per line, up to six.
                 </p>
-                {profile.services.length ? (
-                  <ul className="mt-3 flex flex-wrap gap-2">
-                    {profile.services.slice(0, 5).map((s) => (
-                      <li
-                        key={s}
-                        className="rounded-full bg-brand-primary px-3 py-1 text-xs font-semibold text-white"
-                      >
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                <label className="block text-sm">
+                  Business name
+                  <Input
+                    maxLength={180}
+                    value={profile.name}
+                    onChange={(e) =>
+                      setProfile({ ...profile, name: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="mt-3 block text-sm">
+                  Description
+                  <Input
+                    maxLength={500}
+                    value={profile.description}
+                    onChange={(e) =>
+                      setProfile({ ...profile, description: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="mt-3 block text-sm">
+                  Services
+                  <textarea
+                    className="block w-full rounded-xl border bg-white p-3"
+                    rows={5}
+                    maxLength={1500}
+                    value={profile.services.join("\n")}
+                    onChange={(e) =>
+                      setProfile({
+                        ...profile,
+                        services: e.target.value.split("\n"),
+                      })
+                    }
+                  />
+                </label>
+                <label className="mt-3 block text-sm">
+                  Opening hours
+                  <Input
+                    maxLength={250}
+                    value={profile.hours.join(" ")}
+                    onChange={(e) =>
+                      setProfile({ ...profile, hours: [e.target.value] })
+                    }
+                  />
+                </label>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -211,7 +244,11 @@ export default function CreateYourReceptionist() {
                 type="button"
                 size="lg"
                 className="w-full rounded-full"
-                disabled={!agentName.trim() || agentName.trim().length > 40}
+                disabled={
+                  !profile.name.trim() ||
+                  !agentName.trim() ||
+                  agentName.trim().length > 40
+                }
                 onClick={() => setPhase("ready")}
               >
                 Generate receptionist
@@ -222,7 +259,10 @@ export default function CreateYourReceptionist() {
           {phase === "ready" && profile && (
             <>
               <LiveConversation
-                profile={profile}
+                profile={{
+                  ...profile,
+                  services: profile.services.filter((s) => s.trim()),
+                }}
                 agentName={agentName.trim()}
                 voice={voice}
               />

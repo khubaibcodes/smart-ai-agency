@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect } from "react";
 import { ServiceIcon } from "@/components/ui/service-icon";
 import { SERVICES } from "@/lib/constants/services";
@@ -60,9 +61,9 @@ export default function ServiceDirectory() {
                   <li key={f}>{f}</li>
                 ))}
               </ul>
-              <a href="/contact#book" className="font-semibold text-blue-700">
+              <Link href="/contact#book" className="font-semibold text-blue-700">
                 Discuss this service ↗
-              </a>
+              </Link>
             </details>
           ),
         )}

@@ -2,49 +2,92 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AGENCY } from "@/lib/constants/agency";
+import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, AudioLines, MailCheck, ShieldCheck } from "lucide-react";
-import {sourceChannel} from "@/lib/growth";
+import { sourceChannel } from "@/lib/growth";
 import pages from "@/lib/industries.json";
 import LiveConversation from "./LiveConversation";
-import { industryGreeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
+import {
+  industryGreeting,
+  permission,
+  requestCopy,
+  scenes,
+} from "@/lib/sara-demo";
 import "./try-sara.css";
 
-export default function TrySara({landing}:{landing?:string}) {
-  const page=pages.find(p=>p.slug===landing);
+export default function TrySara({ landing }: { landing?: string }) {
+  const page = pages.find((p) => p.slug === landing);
   const [name, setName] = useState("");
-  const [industry, setIndustry] = useState<keyof typeof scenes>((page?.scene as keyof typeof scenes) || "Hair salon");
-  useEffect(()=>{
-    const link=new URLSearchParams(location.hash.slice(1));
-    const business=link.get("demo");
-    if(!business||!/^[\p{L}\p{M}\p{N} &'’(),+\-]{2,80}$/u.test(business))return;
-    setName(business);
-    const choice=link.get("scene");
-    if(!landing&&choice&&Object.hasOwn(scenes,choice))setIndustry(choice as keyof typeof scenes);
-    history.replaceState(history.state,"",location.pathname+location.search+"#try-sara");
-    document.getElementById("try-sara")?.scrollIntoView({block:"start"});
-  },[landing]);
-  const sample=industryGreeting(name.trim(),industry,landing);
-  const [reading,setReading]=useState(false);
-  const [voiceError,setVoiceError]=useState(false);
-  const voice=useRef<SpeechSynthesisUtterance|null>(null);
-  useEffect(()=>{return ()=>{
-    if(voice.current){voice.current=null;window.speechSynthesis?.cancel()}
-  }},[]);
-  function preview(){
+  const [industry, setIndustry] = useState<keyof typeof scenes>(
+    (page?.scene as keyof typeof scenes) || "Hair salon",
+  );
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const link = new URLSearchParams(location.hash.slice(1));
+      const business = link.get("demo");
+      if (!business || !/^[\p{L}\p{M}\p{N} &'’(),+\-]{2,80}$/u.test(business))
+        return;
+      setName(business);
+      const choice = link.get("scene");
+      if (!landing && choice && Object.hasOwn(scenes, choice))
+        setIndustry(choice as keyof typeof scenes);
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search + "#try-sara",
+      );
+      document.getElementById("try-sara")?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [landing]);
+  const sample = industryGreeting(name.trim(), industry, landing);
+  const [reading, setReading] = useState(false);
+  const [voiceError, setVoiceError] = useState(false);
+  const voice = useRef<SpeechSynthesisUtterance | null>(null);
+  useEffect(() => {
+    return () => {
+      if (voice.current) {
+        voice.current = null;
+        window.speechSynthesis?.cancel();
+      }
+    };
+  }, []);
+  function preview() {
     setVoiceError(false);
-    if(!window.speechSynthesis){setVoiceError(true);return}
-    if(reading){voice.current=null;window.speechSynthesis.cancel();setReading(false);return}
+    if (!window.speechSynthesis) {
+      setVoiceError(true);
+      return;
+    }
+    if (reading) {
+      voice.current = null;
+      window.speechSynthesis.cancel();
+      setReading(false);
+      return;
+    }
     document.querySelector<HTMLAudioElement>("#sample-call audio")?.pause();
-    const line=new SpeechSynthesisUtterance(sample);
-    line.lang="en-AU";
-    const voices=window.speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.startsWith("en"));
-    line.voice=voices.find(v=>v.lang==="en-AU")||voices[0]||null;
-    voice.current=line;
-    line.onend=()=>{if(voice.current===line){voice.current=null;setReading(false)}};
-    line.onerror=()=>{if(voice.current===line){voice.current=null;setReading(false);setVoiceError(true)}};
+    const line = new SpeechSynthesisUtterance(sample);
+    line.lang = "en-AU";
+    const voices = window.speechSynthesis
+      .getVoices()
+      .filter((v) => v.localService && v.lang.startsWith("en"));
+    line.voice = voices.find((v) => v.lang === "en-AU") || voices[0] || null;
+    voice.current = line;
+    line.onend = () => {
+      if (voice.current === line) {
+        voice.current = null;
+        setReading(false);
+      }
+    };
+    line.onerror = () => {
+      if (voice.current === line) {
+        voice.current = null;
+        setReading(false);
+        setVoiceError(true);
+      }
+    };
     setReading(true);
-    window.speechSynthesis.speak(line)
+    window.speechSynthesis.speak(line);
   }
   const [status, setStatus] = useState("");
   const [sent, setSent] = useState(false);
@@ -61,10 +104,10 @@ export default function TrySara({landing}:{landing?:string}) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           business: name,
-          plan:"sara-2",
-          priority:data.get("priority"),
+          plan: "sara-2",
+          priority: data.get("priority"),
           landing,
-          channel:sourceChannel(),
+          channel: sourceChannel(),
           industry,
           website:
             website && !/^https?:\/\//i.test(website)
@@ -104,7 +147,9 @@ export default function TrySara({landing}:{landing?:string}) {
               Your Business
             </h2>
             <p>
-              {page ? "Enter your business name to personalise Sara’s greeting." : "Enter your business name and choose an industry to preview your greeting."}
+              {page
+                ? "Enter your business name to personalise Sara’s greeting."
+                : "Enter your business name and choose an industry to preview your greeting."}
             </p>
             <div className="try-visual">
               <Image
@@ -119,9 +164,21 @@ export default function TrySara({landing}:{landing?:string}) {
                 <p>“{sample}”</p>
               </div>
             </div>
-            <LiveConversation key={industry+name} greeting={sample}
-              profile={{name:name.trim()||industry,description:page?.description||industry,services:[industry,page?.request||scenes[industry]],hours:[]}}
-              suggestion={page?"I need "+page.request+". Can you help?":"Could I arrange a visit next week?"}/>
+            <LiveConversation
+              key={industry + name}
+              greeting={sample}
+              profile={{
+                name: name.trim() || industry,
+                description: page?.description || industry,
+                services: [industry, page?.request || scenes[industry]],
+                hours: [],
+              }}
+              suggestion={
+                page
+                  ? "I need " + page.request + ". Can you help?"
+                  : "Could I arrange a visit next week?"
+              }
+            />
           </div>
           <div className="try-panel">
             {sent ? (
@@ -130,17 +187,20 @@ export default function TrySara({landing}:{landing?:string}) {
                 <h3>Check your inbox</h3>
                 <p>
                   Look for “Confirm your Sara demo from Smart AI Solutions” from
-                  {AGENCY.email}. Check Spam if you don’t see it.
-                  The link expires in 48 hours. We limit requests to one per address
-                  per day and respect previous opt-outs.
+                  {AGENCY.email}. Check Spam if you don’t see it. The link
+                  expires in 48 hours. We limit requests to one per address per
+                  day and respect previous opt-outs.
                 </p>
-                <a href={page?"#sample-call":"#create-receptionist"}>Try the voice demo now →</a>
+                <a href={page ? "#sample-call" : "#create-receptionist"}>
+                  Try the voice demo now →
+                </a>
               </div>
             ) : (
               <form onSubmit={submit}>
                 <h3>Get your free demo & report</h3>
                 <p>
-                  Hear your greeting, get a sample callback note and choose one improvement to test this week.
+                  Hear your greeting, get a sample callback note and choose one
+                  improvement to test this week.
                 </p>
                 <label>
                   Business name
@@ -150,28 +210,42 @@ export default function TrySara({landing}:{landing?:string}) {
                     maxLength={80}
                     autoComplete="organization"
                     value={name}
-                    onChange={(e) => {setName(e.target.value);if(reading)preview()}}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (reading) preview();
+                    }}
                     placeholder="Willow & Co"
                   />
                 </label>
-                {page && <div className="try-preview">
-                  <p>“{sample}”</p>
-                  <button type="button" onClick={preview}><AudioLines size={16}/>{reading?"Stop preview":"Hear my greeting"}</button>
-                  <p>{voiceError?"Voice unavailable on this device. Read your greeting above or play the sample call.":"Preview uses your device’s voice. The recorded sample uses Sara’s voice."}</p>
-                </div>}
-                {!page && <label>
-                  Industry
-                  <select
-                    value={industry}
-                    onChange={(e) =>
-                      setIndustry(e.target.value as keyof typeof scenes)
-                    }
-                  >
-                    {Object.keys(scenes).map((item) => (
-                      <option key={item}>{item}</option>
-                    ))}
-                  </select>
-                </label>}
+                {page && (
+                  <div className="try-preview">
+                    <p>“{sample}”</p>
+                    <button type="button" onClick={preview}>
+                      <AudioLines size={16} />
+                      {reading ? "Stop preview" : "Hear my greeting"}
+                    </button>
+                    <p>
+                      {voiceError
+                        ? "Voice unavailable on this device. Read your greeting above or play the sample call."
+                        : "Preview uses your device’s voice. The recorded sample uses Sara’s voice."}
+                    </p>
+                  </div>
+                )}
+                {!page && (
+                  <label>
+                    Industry
+                    <select
+                      value={industry}
+                      onChange={(e) =>
+                        setIndustry(e.target.value as keyof typeof scenes)
+                      }
+                    >
+                      {Object.keys(scenes).map((item) => (
+                        <option key={item}>{item}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <label>
                   Work email
                   <input
@@ -214,7 +288,7 @@ export default function TrySara({landing}:{landing?:string}) {
                 </button>
                 <div className="try-foot">
                   <ShieldCheck size={16} /> Marketing is optional.{" "}
-                  <a href="/privacy">Privacy policy</a>
+                  <Link href="/privacy">Privacy policy</Link>
                 </div>
               </form>
             )}
