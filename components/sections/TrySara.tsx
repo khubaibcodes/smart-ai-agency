@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import { ArrowRight, AudioLines, MailCheck, ShieldCheck } from "lucide-react";
+import {sourceChannel} from "@/lib/growth";
 import pages from "@/lib/industries.json";
 import { industryGreeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
 import "./try-sara.css";
@@ -49,6 +50,7 @@ export default function TrySara({landing}:{landing?:string}) {
         body: JSON.stringify({
           business: name,
           landing,
+          channel:sourceChannel(),
           industry,
           website:
             website && !/^https?:\/\//i.test(website)

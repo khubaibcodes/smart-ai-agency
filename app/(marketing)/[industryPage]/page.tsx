@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import ShareDemo from "@/components/sections/ShareDemo";
 import Link from "next/link";
 import { ArrowDownRight, Calculator, PhoneIncoming, Check } from "lucide-react";
 import { createPageMetadata } from "@/lib/seo";
@@ -36,8 +37,9 @@ export default async function Industry({params}:Props){
  <div><small>Example callback note</small><h2>What your team gets</h2></div>
  <p>{p.summary}</p><div>{[p.detail,p.when].map(t=><span key={t}><Check size={16}/>{t}</span>)}</div>
  </section>
- <MissedCalls key={p.slug} initial={p.value}/>
+ <MissedCalls industry={p.slug} key={p.slug} initial={p.value}/>
  <TrySara key={"try-"+p.slug} landing={p.slug}/>
+ <div className="container-site pt-9"><Link className="font-bold text-blue-800" href={"/resources/"+p.slug+"-callback-guide"}>Read the {p.label.toLowerCase()} callback guide →</Link><ShareDemo industry={p.slug}/></div>
  <nav className="container-site industry-more" aria-label="More industries"><h2>Explore other industries</h2>
  {pages.filter(v=>v.slug!==p.slug).map(v=><Link href={"/ai-receptionist-for-"+v.slug} key={v.slug}>{v.label}</Link>)}
  </nav></article>

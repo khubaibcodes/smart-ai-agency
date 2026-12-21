@@ -1,10 +1,12 @@
 "use client";
 import {useRef,useState} from "react";
+import {measure} from "@/lib/growth";
 import Image from "next/image";
 import {Play,Pause,ArrowRight,AudioLines} from "lucide-react";
 import type pages from "@/lib/industries.json";
 
 export function CallPlayer({page:p}:{page:(typeof pages)[number]}){
+ const played=useRef(false);
  const player=useRef<HTMLAudioElement>(null);
  const [playing,setPlaying]=useState(false);
  const [progress,setProgress]=useState(0);
@@ -23,7 +25,7 @@ export function CallPlayer({page:p}:{page:(typeof pages)[number]}){
  <span><AudioLines size={18}/> Sara · {p.label}</span>
  </div>
  <div className="industry-player">
- <audio ref={player} src={"/sara/"+p.slug+".mp3"} preload="none" onPlay={()=>{setPlaying(true);setFailed(false)}} onPause={()=>setPlaying(false)} onEnded={()=>setProgress(0)} onTimeUpdate={e=>setProgress(e.currentTarget.currentTime/e.currentTarget.duration||0)}/>
+ <audio ref={player} src={"/sara/"+p.slug+".mp3"} preload="none" onPlay={()=>{if(!played.current){played.current=true;measure(p.slug,"play")}setPlaying(true);setFailed(false)}} onPause={()=>setPlaying(false)} onEnded={()=>setProgress(0)} onTimeUpdate={e=>setProgress(e.currentTarget.currentTime/e.currentTarget.duration||0)}/>
  <button onClick={toggle}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}<span>{playing?"Pause call":progress>0?"Resume call":"Hear a sample call"}</span>
  <span className="industry-wave" aria-hidden>{Array.from({length:28},(_,i)=><i key={i} style={{height:8+Math.abs(Math.sin(i*2.3)*Math.cos(i*.31))*27,opacity:i<progress*28?1:.32}}/>)}</span></button>
  {failed&&<p role="alert">Audio unavailable. Read the conversation below.</p>}
@@ -31,7 +33,8 @@ export function CallPlayer({page:p}:{page:(typeof pages)[number]}){
  </div></div>
 }
 
-export function MissedCalls({initial}:{initial:number}){
+export function MissedCalls({initial,industry}:{initial:number;industry:string}){
+ const changed=useRef(false);
  const [calls,setCalls]=useState("12"), [rate,setRate]=useState(25),[value,setValue]=useState(String(initial)),[currency,setCurrency]=useState("AUD");
  const bookings=Number(calls)*rate/100;
  const money=new Intl.NumberFormat("en-AU",{style:"currency",currency,maximumFractionDigits:0});
@@ -41,7 +44,7 @@ export function MissedCalls({initial}:{initial:number}){
  return <section className="industry-calc" id="missed-calls"><div className="container-site industry-grid">
  <div><small>Missed call calculator</small><h2>What could those calls be worth?</h2>
  <p>Try your own numbers. The starting values are examples.</p>
- <div className="calc-fields">
+ <div className="calc-fields" onChange={()=>{if(!changed.current){changed.current=true;measure(industry,"calculator")}}}>
  {numberInput("Missed calls per month",calls,setCalls)}
  {numberInput("Average booking value",value,setValue)}
  <label>Currency<select value={currency} onChange={e=>setCurrency(e.target.value)}>{["AUD","NZD","USD","GBP","CAD"].map(c=><option key={c}>{c}</option>)}</select></label>

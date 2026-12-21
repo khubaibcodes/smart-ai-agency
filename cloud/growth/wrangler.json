@@ -1,0 +1,14 @@
+{
+  "preview_urls": false,
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "database_name": "sara-growth",
+      "binding": "DB",
+      "database_id": "93776612-0307-4d67-a007-9c952062a3bd"
+    }
+  ],
+  "compatibility_date": "2026-06-01",
+  "name": "sara-growth",
+  "main": "public.js"
+}

@@ -31,7 +31,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     title: "Sara demo requests",
-    paragraphs: ["We store your business name, industry, email address, optional website, browser time zone and confirmation choices in private Cloudflare storage. Earlier requests may remain in private Vercel storage. We use Sellbird and Gmail to deliver your confirmation and requested demo. Only people who separately opt in and confirm can receive marketing. We match verified marketing requests to Sellbird prospects by email address or create a new record for review. Calculator inputs stay in your browser. Personalised voice previews use your browser’s speech service. Use the email preferences link to unsubscribe. We keep a suppression record to prevent unwanted emails."],
+    paragraphs: ["We store your business name, industry, email address, optional website, browser time zone and confirmation choices in private Cloudflare storage. Earlier requests may remain in private Vercel storage. We use Sellbird and Gmail to deliver your confirmation and requested demo. Only people who separately opt in and confirm can receive marketing. We record a broad source category, landing page and country estimate with demo requests to measure which channels lead to confirmations. We match verified marketing requests to Sellbird prospects by email address or create a new record for review. Calculator inputs stay in your browser. Personalised voice previews use your browser’s speech service. Use the email preferences link to unsubscribe. We keep a suppression record to prevent unwanted emails."],
   },
   {
     title: "Data Storage & Security",
@@ -43,7 +43,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     title: "Cookies & Tracking",
     paragraphs: [
-      "Our website does not use tracking cookies or third-party analytics by default. We do not use Google Analytics, Facebook Pixel, or advertising trackers unless explicitly enabled later with your consent.",
+      "We use Cloudflare to count industry page and guide views, sample plays, calculator use and share actions by day, source category and approximate country. The analytics table does not store IP addresses, page query strings, device identifiers or calculator values. We skip those counts when your browser sends Global Privacy Control or Do Not Track. We do not set tracking cookies. We do not use Google Analytics, Facebook Pixel, or advertising trackers unless explicitly enabled later with your consent.",
     ],
   },
   {

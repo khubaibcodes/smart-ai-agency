@@ -71,6 +71,7 @@ export const FOOTER_SERVICE_LINKS = SERVICES.map((service) => ({
 }));
 
 export const FOOTER_COMPANY_LINKS = [
+  { label:"Call handling guides", href:"/resources" },
   { label: "Talk to Sara", href: "/#talk-to-sara" },
   { label: "Services", href: "/services" },
   { label: "AI Voice Agents", href: "/services/voice-ai-agents" },

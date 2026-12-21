@@ -3,6 +3,7 @@ export const maxDuration = 120;
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { get, put } from "@vercel/blob";
 import { z } from "zod";
+import channels from "@/lib/traffic-channels.json";
 import pages from "@/lib/industries.json";
 import { industryGreeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
 
@@ -28,6 +29,7 @@ const signup = z.object({
   email: z.string().trim().toLowerCase().max(200).pipe(z.email()),
   industry: z.enum(Object.keys(scenes) as (keyof typeof scenes)[]),
   marketing: z.boolean(),
+  channel:z.string().refine(v=>channels.includes(v)).optional(),
   landing: z.string().max(40).optional(),
   website: z
     .string()
@@ -153,6 +155,7 @@ export async function POST(req: Request) {
     const id = digest(token);
     const record = {
       ...parsed.data,
+      country:(req.headers.get("x-vercel-ip-country")||"").match(/^[A-Z]{2}$/)?.[0]||"XX",
       token,
       version: "sara-v1",
       source: landing ? "/ai-receptionist-for-"+landing+"#try-sara" : "/#try-sara",
