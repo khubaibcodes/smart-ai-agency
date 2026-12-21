@@ -7,6 +7,7 @@ config=json.loads((target/'wrangler.json').read_text())
 assert config['name']=='sellbird-prospects'
 config['d1_databases']=[x for x in config['d1_databases'] if x['binding']!='GROWTH']+[{**json.loads((here/'wrangler.json').read_text())['d1_databases'][0],'binding':'GROWTH'}]
 (target/'wrangler.json').write_text(json.dumps(config,indent=2)+'\n')
+shutil.copy(here/'editor.mjs',target/'editor.mjs')
 shutil.copy(here/'admin.js',target/'growth.js')
 shutil.copy(here.parents[1]/'lib/industries.json',target/'markets.json')
 def patch(name,changes,addon=None):

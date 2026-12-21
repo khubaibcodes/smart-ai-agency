@@ -1,4 +1,5 @@
 // Imported by the authenticated Sellbird Worker. Only static industry data is used for generation.
+import {review} from './editor.mjs';
 import industries from './markets.json';
 const site='https://www.smartaiaoltions.com';
 const key='ad450ca0ac9b41379c1a889fe8de84e7';
@@ -42,16 +43,10 @@ async function optimise({GROWTH:db,SARA}){
  await run(db,"DELETE FROM activity WHERE day < date('now','-90 days') AND ?=1",1);
  return winner?'Featured guide · '+winner:'Collecting data · requires 50 views and 3 verified opt-ins'
 }
-function social(p,market,topic){
- const link=channel=>landing(p.slug)+'?utm_source='+channel;
- return [
- ['LinkedIn',market+' · '+p.label+'\n\nWhat would your team need to know before returning this call?\n\n“'+p.answer+'”\n\nA useful handover could read: '+p.summary+'\n\nListen to the sample and try the calculator with your own numbers. '+link('linkedin')],
- ['Facebook','For '+p.label.toLowerCase()+' teams in '+market+': what’s the first thing you ask a caller about '+p.request+'? Our example starts with “'+p.question+'” Hear how it sounds: '+link('facebook')],
- ['Instagram Reel','0–4s · Show the incoming call: “I’m calling about '+p.request+'.”\n4–12s · Play Sara: “'+p.question+'”\n12–20s · Reveal the note: '+p.summary+'\nCaption: Try this '+p.label.toLowerCase()+' demo in '+market+'. '+link('instagram')],
- ['YouTube Short','Title: '+topic+'\nShow a missed call. Read “'+p.answer+'” aloud, then show the handover. End with the missed-call calculator using a clearly labelled example.\nDescription: '+link('youtube')],
- ['LinkedIn question','Which detail is most useful to your '+p.label.toLowerCase()+' team: '+p.detail+' or '+p.when+'? Here’s how Sara captures both. '+link('linkedin')],
- ['Facebook discussion','How do you follow up when the phone rings mid-job? Here is a sample note you can adapt: '+p.summary+' Try the call here: '+link('facebook')]
- ]
+function instagram(p,market,topic){
+ const reel='0–4s · Incoming call about '+p.request+'\n4–11s · Sara asks “'+p.question+'”\n11–16s · Caller says “'+p.answer+'”\n16–21s · Show the callback note “'+p.summary+'”';
+ const caption=topic+'\n\nWhat would your team need before calling back? Here’s a sample handover for '+p.label.toLowerCase()+' teams in '+market+'. Try the Sara demo at '+landing(p.slug)+'?utm_source=instagram';
+ return [['Instagram Reel script',reel],['Instagram caption',caption]]
 }
 async function generate({GROWTH:db,AI},manual=false){
  const day=iso(Date.now());
@@ -63,15 +58,12 @@ async function generate({GROWTH:db,AI},manual=false){
  const themes=['What to put in a callback note','How to handle two callers requesting the same time','How to check a quote request before calling back','How to hand over a call at closing time','How to test a new reception script'];
  const title=themes[Math.floor(count/industries.length)%themes.length]+' · '+p.label+' in '+market;
  const r=await AI.run('@cf/ibm-granite/granite-4.0-h-micro',{messages:[
- {role:'system',content:'Write 3 short practical plain text paragraphs for a local business owner, under 165 words. Use concrete dialogue and a checklist. Limit callback details to a first name, callback number and preferred time. Never request health information, payment details or identity documents. No markdown, title, statistics, health, legal or safety advice. Do not invent facts about the region or claim actual outcomes.'},
+ {role:'system',content:'Write 3 separate plain text paragraphs of 100 to 155 words total. Focus on the specific industry and example. Show a common mistake and its correction, a useful question and a concrete next step for the person returning the call. Use concrete dialogue and a checklist. Limit callback details to a first name, callback number and preferred time. Never request health information, payment details or identity documents. No markdown, title, statistics, health, legal or safety advice. Do not invent facts about the region or claim actual outcomes.'},
  {role:'user',content:JSON.stringify({title,example:p.summary,question:p.question})}
  ],max_tokens:360,temperature:0.4});
- let article=(r.response||r.choices?.[0]?.message?.content||'').replace(/[*#`]/g,'').trim();
- if(/medical|health history|symptom|medication|diagnos|insurance|payment|card number|bank account|date of birth|passport/i.test(article)){
-  article='When a caller needs a callback, ask “What first name and number should I pass along? Is there a time that works best?”\n\nRead back the number and preferred time. Make clear that the team still needs to confirm availability.\n\nAssign the note to one person. Ask them to record the outcome so the next shift can see whether another call is needed.';
- }
+ const article=(r.response||r.choices?.[0]?.message?.content||'').replace(/[*#`]/g,'').trim();
  if(article.length<180)safeFail('Draft too short. Retry later.');
- const pack=social(p,market,title).slice(0,count%2?4:6);
+ const pack=instagram(p,market,title);
  await run(db,"INSERT OR IGNORE INTO editions(slug,industry,market,title,article,social,created) VALUES(?,?,?,?,?,?,unixepoch())",slug,p.slug,market,title,article,JSON.stringify(pack));
  return 'Review ready · '+p.label+' · '+market
 }
@@ -107,6 +99,10 @@ export async function growthTick(env,date){
  if(!env.GROWTH)return;
  const h=date.getUTCHours(),m=date.getUTCMinutes();
  if(m===25&&h===1&&[1,4].includes(date.getUTCDay()))await job(env,'Editorial',e=>generate(e));
+ if(m===30&&[1,4].includes(date.getUTCDay())&&h>=1&&h<=4){
+  const pending=await env.GROWTH.prepare("SELECT slug FROM editions WHERE slug=? AND revision=1 AND published IS NULL").bind('field-'+iso(date)).first();
+  if(pending)await job(env,'Article review',e=>review(e,industries));
+ }
  if(m===35&&h===2)await job(env,'Optimisation',optimise);
  if(m===25&&h===3&&env.GSC_AUTH)await job(env,'Search Console',search);
  if(m===55&&h%6===0)await job(env,'IndexNow',indexing)
@@ -116,13 +112,24 @@ export async function growth(env,x){
  if(!x){
   const [events,requests,editions,logs,google,stages,featured,revenue]=await Promise.all([
    all(db,activitySQL),all(env.SARA,requestsSQL),
-   all(db,"SELECT * FROM editions ORDER BY published IS NULL DESC,created DESC LIMIT 24"),all(db,"SELECT * FROM logs ORDER BY at DESC"),
+   all(db,"SELECT *, (SELECT v FROM settings WHERE k='review:'||slug) AS verdict FROM editions ORDER BY created DESC LIMIT 24"),all(db,"SELECT * FROM logs ORDER BY at DESC"),
    all(db,"SELECT country,sum(clicks) clicks,sum(impressions) impressions FROM search GROUP BY country ORDER BY clicks DESC LIMIT 20"),
    all(env.DB,"SELECT stage,count(*) n FROM leads WHERE stage IN ('conversation','meeting','won') GROUP BY stage"),setting(db,'featured'),
    all(env.DB,"SELECT currency,sum(cents)/100.0 amount FROM growth_sales JOIN leads ON leads.id=growth_sales.lead WHERE stage='won' GROUP BY currency")
   ]);
-  return {revenue,events,requests,editions,logs,google,stages,featured,connected:!!env.GSC_AUTH,industries:industries.map(({slug,label})=>({slug,label}))}
+  for(const d of editions){
+   const p=industries.find(i=>i.slug===d.industry);
+   if(p&&!d.social.includes('Instagram caption'))d.social=JSON.stringify(instagram(p,d.market,d.title));
+  }
+  const paused=await setting(db,'pause-publication')==='1';
+  return {paused,revenue,events,requests,editions,logs,google,stages,featured,connected:!!env.GSC_AUTH,industries:industries.map(({slug,label})=>({slug,label}))}
  }
+ if(['pause-publication','resume-publication'].includes(x.action)){
+  const pause=x.action==='pause-publication';
+  await set(db,'pause-publication',pause?'1':'0');
+  return {message:pause?'Automatic publishing paused':'Automatic publishing active'}
+ }
+ if(x.action==='review'&&typeof x.slug==='string'&&Number.isInteger(x.revision))return job(env,'Article review',e=>review(e,industries,x));
  if(x.action==='sale'){
   if(!['AUD','NZD','USD','CAD','GBP','EUR','SGD'].includes(x.currency)||!Number.isFinite(x.amount)||x.amount<0||x.amount>100000000)return {message:'Invalid sale amount'};
   const result=await run(env.DB,"INSERT OR REPLACE INTO growth_sales SELECT id,?,? FROM leads WHERE stage='won' AND id=?",x.currency,Math.round(x.amount*100),x.lead);
