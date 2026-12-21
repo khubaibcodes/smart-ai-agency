@@ -13,6 +13,7 @@ type Props = {
   profile: Pick<BusinessProfile, "name" | "description" | "services" | "hours">;
   agentName?: string;
   voice?: ReceptionistVoice;
+  speed?: number;
   greeting?: string;
   suggestion?: string;
 };
@@ -20,6 +21,7 @@ export default function LiveConversation({
   profile,
   agentName = "Sara",
   voice = "female",
+  speed = 1,
   greeting,
   suggestion,
 }: Props) {
@@ -51,6 +53,7 @@ export default function LiveConversation({
     window.speechSynthesis.cancel();
     const line = new SpeechSynthesisUtterance(text);
     line.lang = "en-US";
+    line.rate = speed;
     const preferred =
       voice === "female"
         ? /female|zira|samantha|jenny|susan|karen/i
@@ -150,7 +153,9 @@ export default function LiveConversation({
         }}
       >
         <Mic size={18} />
-        {greeting ? "Talk to Sara live" : "Talk with your receptionist"}
+        {greeting
+          ? "Talk to " + agentName + " live"
+          : "Talk with your receptionist"}
       </button>
     );
   return (

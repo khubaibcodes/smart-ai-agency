@@ -16,6 +16,14 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     ],
   },
   {
+    title: "Sara client portal",
+    paragraphs: [
+      "Approved businesses receive one-time sign-in codes by email. We use a secure session cookie and store account information and encrypted receptionist settings in Cloudflare. Business owners can ask us to remove their workspace.",
+      "With your permission Sara checks free time and creates private events in your primary Google Calendar. We send the caller’s name, phone number and chosen time to Google to create the event. Disconnect in the portal and revoke access in your Google Account to withdraw permission.",
+      "Connecting Retell shares your agent configuration with Retell for voice processing. Twilio credentials are used to verify your existing line and are not saved. Your provider may charge for calls. The browser practice call is separate from the phone service.",
+    ],
+  },
+  {
     title: "Information We Collect",
     paragraphs: ["When you submit our contact form, we may collect:"],
     list: [

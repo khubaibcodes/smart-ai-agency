@@ -17,6 +17,7 @@ if len(sys.argv)>1:
 shutil.copy(base/"schema.sql",target)
 shutil.copy(base/"src/entry.py",src)
 shutil.copy(base/"src/meetings.py",src)
+shutil.copy(base/"src/portal.py",src)
 original = (repo/"api/sara-mail.py").read_text(encoding="utf8")
 (src/"templates.py").write_text(original[original.index("ADDRESS ="):original.index("class Sender")] +
     original[original.index("def compose"):original.index("async def deliver")],encoding="utf8")

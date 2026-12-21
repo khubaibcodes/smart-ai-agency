@@ -2,7 +2,7 @@
 import base64
 from email.message import EmailMessage
 import hashlib
-import meetings
+import meetings, portal
 import hmac
 import json
 import re
@@ -196,6 +196,8 @@ class Default(WorkerEntrypoint):
             return answer(401)
         data = json.loads(await request.text())
         action = data.get("action")
+        if action=="portal":
+            return await portal.handle(self,data,sender,result_json)
         if action in ("slots","reserve","meetingStatus","confirmMeeting","cancelMeeting"):
             return await meetings.handle(self,data,sender,result_json)
         if action == "talk":
@@ -253,6 +255,7 @@ class Default(WorkerEntrypoint):
 
     async def scheduled(self, controller, env=None, ctx=None):
         now = int(time.time())
+        await self.sql("DELETE FROM portal_bookings WHERE slot<?",now-604800).run()
         await self.sql("DELETE FROM meetings WHERE slot<? OR (confirmed IS NULL AND created<?)",now-604800,now-86400).run()
         await self.sql("DELETE FROM inquiries WHERE created<?",now-604800).run()
         pending = await self.sql("SELECT id FROM inquiries WHERE sent IS NULL AND due<=? AND attempts<8 ORDER BY due LIMIT 3",now).all()

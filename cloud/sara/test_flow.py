@@ -52,6 +52,41 @@ class Test(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(worker.notify.await_count,2)
         db.close()
 
+    async def test_portal_access(self):
+        import portal
+        w=entry.Default()
+        db=sqlite3.connect(":memory:")
+        db.row_factory=sqlite3.Row
+        for f in ("schema.sql","portal.sql"):
+            db.executescript(Path(__file__).with_name(f).read_text())
+        w.sql=lambda sql,*args:Query(db,sql,args)
+        w.env=types.SimpleNamespace()
+        mail=AsyncMock(return_value=types.SimpleNamespace(ok=True))
+        async def call(op,**fields):
+            return await portal.handle(w,dict(op=op,**fields),AsyncMock(return_value=types.SimpleNamespace(send_email=mail)),lambda body,status=200:body if status==200 else status)
+        async def login(address,token):
+            self.assertEqual(await call("request",bucket="test",email=address,code="12345678",digest="correct"),{})
+            self.assertEqual(await call("verify",email=address,digest="bad",session=token),401)
+            self.assertEqual(await call("verify",email=address,digest="correct",session=token),{})
+            self.assertEqual(await call("verify",email=address,digest="correct",session=token),401)
+        other="person@example.org"
+        await login(portal.OWNER,"a")
+        await call("access",session="a",email=other,enabled=True)
+        await login(other,"b")
+        self.assertEqual(await call("access",session="b",email="test@example.org",enabled=True),403)
+        self.assertEqual(await call("save",session="a",config="private",revision=0),{})
+        self.assertEqual(await call("save",session="a",config="old",revision=0),409)
+        self.assertIsNone((await call("read",session="b"))["config"])
+        self.assertNotIn("clients",await call("read",session="b"))
+        await call("access",session="a",email=other,enabled=False)
+        self.assertEqual(await call("read",session="b"),401)
+        db.execute("UPDATE portal_accounts SET until_ts=0 WHERE session='a'")
+        self.assertEqual(await call("read",session="a"),401)
+        await login(portal.OWNER,"a")
+        await call("logout",session="a")
+        self.assertEqual(await call("read",session="a"),401)
+        db.close()
+
     def test_mailbox(self):
         self.assertEqual(entry.mailbox("A.b+tag@googlemail.com"),"ab@gmail.com")
         self.assertEqual(entry.mailbox("a.b+tag@example.org"),"a.b+tag@example.org")

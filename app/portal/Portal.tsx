@@ -1,0 +1,966 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import Image from "next/image";
+import {
+  AudioLines,
+  LayoutDashboard,
+  Building2,
+  Mic,
+  CalendarDays,
+  Phone,
+  Users,
+  LogOut,
+  CheckCircle2,
+  ArrowRight,
+  LockKeyhole,
+  History,
+} from "lucide-react";
+import {
+  empty,
+  profileSchema,
+  type PortalView,
+  type Profile,
+} from "@/lib/portal/profile";
+import LiveConversation from "@/components/sections/LiveConversation";
+
+const sections = [
+  "Overview",
+  "Business",
+  "Voice studio",
+  "Calendar",
+  "Connections",
+  "Call history",
+  "Client access",
+];
+const icons = [
+  LayoutDashboard,
+  Building2,
+  Mic,
+  CalendarDays,
+  Phone,
+  History,
+  Users,
+];
+const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const hours = (n: number) => String(n).padStart(2, "0") + ":00";
+const endpoint = "/api/portal";
+type Call = { id: string; status: string; start?: number; seconds: number };
+function logo() {
+  return (
+    <div className="sp-logo">
+      <AudioLines size={34} />
+      Sara<span>Studio</span>
+    </div>
+  );
+}
+function orb() {
+  return (
+    <Image
+      src="/sara/orb.webp"
+      alt=""
+      width={240}
+      height={240}
+      className="sp-orb"
+      unoptimized
+      priority
+    />
+  );
+}
+function form(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  return Object.fromEntries(new FormData(e.currentTarget));
+}
+export default function Portal() {
+  const [account, set] = useState<PortalView | null>(null),
+    [loading, load] = useState(true),
+    [busy, lock] = useState(false),
+    [message, say] = useState(""),
+    [email, identify] = useState(""),
+    [sent, challenge] = useState(false),
+    [page, go] = useState(0),
+    [p, draft] = useState<Profile>(empty),
+    [calls, history] = useState<Call[] | null>(null),
+    [slots, available] = useState<string[]>([]);
+  function move(i: number) {
+    go(i);
+    say("");
+    window.scrollTo({ top: 0 });
+  }
+  function edit(patch: Partial<Profile>) {
+    draft((old) => ({ ...old, ...patch }));
+    say("");
+    available([]);
+  }
+  useEffect(() => {
+    let active = true;
+    fetch(endpoint, { cache: "no-store" })
+      .then(async (r) => {
+        if (r.status === 401) return;
+        if (!r.ok) throw Error();
+        const a = await r.json();
+        if (active) {
+          set(a);
+          draft(a.profile);
+          const status = new URLSearchParams(location.search).get("calendar");
+          if (status) {
+            go(3);
+            say(
+              status === "connected"
+                ? "Google Calendar connected."
+                : "Calendar sign-in incomplete. Please retry.",
+            );
+            window.history.replaceState(null, "", "/portal");
+          }
+        }
+      })
+      .catch(() => say("Portal unavailable. Please reload."))
+      .finally(() => {
+        if (active) load(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function run(op: string, data: object = {}, next?: number) {
+    if (busy) return;
+    lock(true);
+    say("");
+    try {
+      if (op === "analyze") {
+        const r = await fetch("/api/receptionist/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const result = await r.json();
+        if (!r.ok)
+          throw Error("Could not import that site. Enter your details below.");
+        const info = result.profile;
+        edit({
+          business: info.name.slice(0, 110),
+          services: info.services.join("\n").slice(0, 2000),
+          instructions: [info.description, ...info.hours]
+            .join("\n")
+            .slice(0, 1500),
+        });
+        say(
+          "Review the imported details, then choose your booking hours separately.",
+        );
+        return;
+      }
+      const r = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, op, revision: account?.revision }),
+      });
+      const result = await r.json();
+      if (!r.ok) {
+        if (r.status === 401 && account) {
+          window.location.replace("/portal");
+          return;
+        }
+        throw Error(result.error || "Please check your settings.");
+      }
+      if (op === "request") {
+        challenge(true);
+        say(
+          "If this address has access, a code will arrive shortly. It expires in 10 minutes.",
+        );
+        return;
+      }
+      if (op === "verify" || op === "logout") {
+        window.location.replace("/portal");
+        return;
+      }
+      if (op === "google") {
+        window.location.assign(result.url);
+        return;
+      }
+      if (op === "calls") {
+        history(result.calls);
+        return;
+      }
+      if (op === "availability") {
+        available(result.slots.map((s: { time: string }) => s.time));
+        say(
+          result.slots.length
+            ? "Available in your business time zone."
+            : "No available times in the next two weeks.",
+        );
+        return;
+      }
+      set(result);
+      if (op === "profile") draft(result.profile);
+      if (next !== undefined) move(next);
+      say(
+        (
+          {
+            profile: "Saved to your workspace.",
+            retell: "Voice library connected. Select a voice in Voice studio.",
+            sync: "Agent synced with Retell.",
+            twilio: "Number and SIP route verified. Calling remains off.",
+            access: "Access updated. Share the portal link privately.",
+            disconnect: "Calendar disconnected.",
+          } as Record<string, string>
+        )[op] || "Updated.",
+      );
+    } catch (e) {
+      say(e instanceof Error ? e.message : "Please retry.");
+    } finally {
+      lock(false);
+    }
+  }
+  const notice = (
+    <div role="status" className="sp-status">
+      {busy ? "Working…" : message}
+    </div>
+  );
+  if (loading) return <div className="sp-loading">Opening Sara…</div>;
+  if (!account)
+    return (
+      <div className="sp-login">
+        <div className="sp-box">
+          <div className="sp-poster">
+            {logo()}
+            <div className="sp-glow">{orb()}</div>
+            <div>
+              <small>PRIVATE WORKSPACE</small>
+              <h1>Your calls, in good hands.</h1>
+              <p>
+                Shape how your receptionist sounds, what it knows and when it
+                can book.
+              </p>
+            </div>
+          </div>
+          <div className="sp-entry">
+            <LockKeyhole color="#2258e8" />
+            <h2>{sent ? "Check your email" : "Welcome back"}</h2>
+            <p>
+              {sent
+                ? "Enter the eight-digit code for " + email
+                : "Sign in with the email your agency approved."}
+            </p>
+            <form
+              onSubmit={(e) =>
+                run(sent ? "verify" : "request", { ...form(e), email })
+              }
+            >
+              {sent ? (
+                <label>
+                  Sign-in code
+                  <input
+                    required
+                    pattern="[0-9]{8}"
+                    maxLength={8}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    name="code"
+                  />
+                </label>
+              ) : (
+                <label>
+                  Business email
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => identify(e.target.value)}
+                    placeholder="you@business.com"
+                    autoComplete="email"
+                  />
+                </label>
+              )}
+              <button className="sp-primary" disabled={busy}>
+                {sent ? "Sign in" : "Email me a code"}
+                <ArrowRight size={17} />
+              </button>
+            </form>
+            {sent && (
+              <button
+                className="sp-link"
+                onClick={() => {
+                  challenge(false);
+                  say("");
+                }}
+              >
+                Change email or resend
+              </button>
+            )}
+            {notice}
+            <p className="sp-help">
+              Need access?{" "}
+              <a href="mailto:smrtaisolutions@gmail.com">
+                Contact Smart AI Solutions
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  const a = account,
+    dirty = JSON.stringify(p) !== JSON.stringify(a.profile);
+  const voice = a.voices.find((v) => v.id === p.voice);
+  const greeting =
+    "Hi, I’m " +
+    p.agent +
+    ", the AI receptionist at " +
+    (p.business || "your business") +
+    ". " +
+    (p.greeting || "How can I help?");
+  const checklist: [string, string, boolean, number][] = [
+    [
+      "Business details",
+      a.profile.business || "Add your services and frequently asked questions",
+      !!a.profile.business,
+      1,
+    ],
+    [
+      "Receptionist voice",
+      a.voices.find((v) => v.id === a.profile.voice)?.name ||
+        "Choose a voice and try the greeting",
+      !!a.profile.voice,
+      2,
+    ],
+    [
+      "Google Calendar",
+      a.calendar ? "Connected" : "Set hours and connect a calendar",
+      a.calendar,
+      3,
+    ],
+    [
+      "Retell agent",
+      a.synced ? "Profile synced" : "Connect your voice provider and sync",
+      a.synced,
+      4,
+    ],
+    [
+      "Twilio number",
+      a.phone || a.numbers[0] || "Verify a dedicated incoming line",
+      !!a.numbers.length,
+      4,
+    ],
+  ];
+  const count = checklist.filter((t) => t[2]).length;
+  function save(next?: number) {
+    if (!profileSchema.safeParse(p).success) {
+      say(
+        "Check your business name, industry, services, receptionist name and hours. Select at least one open day.",
+      );
+      return;
+    }
+    void run("profile", { profile: p }, next);
+  }
+  function action(op: string, data: object = {}) {
+    if (dirty) {
+      say("Save your profile changes first.");
+      return;
+    }
+    void run(op, data);
+  }
+  const saveButton = (next?: number) => (
+    <button className="sp-primary" disabled={busy} onClick={() => save(next)}>
+      {next ? "Save and continue" : "Save changes"}
+      <ArrowRight size={16} />
+    </button>
+  );
+  return (
+    <div className="sp-frame">
+      <aside>
+        {logo()}
+        <nav>
+          {sections.slice(0, a.owner ? 7 : 6).map((s, i) => {
+            const Icon = icons[i];
+            return (
+              <button
+                key={s}
+                aria-current={page === i ? "page" : undefined}
+                onClick={() => move(i)}
+              >
+                <Icon size={18} />
+                {s}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="sp-user">
+          <p>{a.email}</p>
+          <button className="sp-link" onClick={() => run("logout")}>
+            <LogOut size={16} /> Sign out
+          </button>
+        </div>
+      </aside>
+      <div className="sp-body">
+        <header>
+          <div>
+            <small>{a.owner ? "AGENCY OWNER" : "CLIENT WORKSPACE"}</small>
+            <h1>{sections[page]}</h1>
+          </div>
+          <span className="sp-badge">
+            {a.phone ? "Line linked" : "Calls off"}
+          </span>
+        </header>
+        {notice}
+        {dirty && (
+          <div className="sp-row sp-unsaved">
+            Unsaved changes{" "}
+            <button className="sp-link" onClick={() => draft(a.profile)}>
+              Discard
+            </button>
+            {saveButton()}
+          </div>
+        )}
+        <fieldset disabled={busy} key={page} className="sp-stack">
+          {page === 0 && (
+            <>
+              <div className="sp-banner">
+                <div>
+                  <small>YOUR RECEPTIONIST</small>
+                  <h2>{p.business || "Let’s set up Sara"}</h2>
+                  <p>
+                    {a.profile.business
+                      ? greeting
+                      : "Start with your business details. Test the conversation before connecting a phone line."}
+                  </p>
+                  <button
+                    className="sp-light"
+                    onClick={() => move(a.profile.business ? 2 : 1)}
+                  >
+                    {a.profile.business ? "Test receptionist" : "Start setup"}{" "}
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+                {orb()}
+              </div>
+              <div className="sp-stats">
+                {[
+                  ["Setup", count + " / 5"],
+                  ["Upcoming Sara bookings", a.upcoming],
+                  ["Appointment length", p.duration + " min"],
+                ].map(([label, value]) => (
+                  <div key={label} className="sp-card">
+                    <p>{label}</p>
+                    <b>{value}</b>
+                  </div>
+                ))}
+              </div>
+              <section className="sp-card">
+                <h2>Setup checklist</h2>
+                <progress value={count} max={5} />
+                {checklist.map(([label, note, done, index]) => (
+                  <button
+                    key={label}
+                    className="sp-step"
+                    onClick={() => move(index)}
+                  >
+                    <CheckCircle2 color={done ? "#119b7c" : "#a8b5cb"} />
+                    <span>
+                      {label}
+                      <p>{note}</p>
+                    </span>
+                    <ArrowRight size={17} />
+                  </button>
+                ))}
+              </section>
+            </>
+          )}
+          {page === 1 && (
+            <section className="sp-card sp-stack">
+              <h2>Tell Sara about your business</h2>
+              <form
+                className="sp-inline"
+                onSubmit={(e) => run("analyze", form(e))}
+              >
+                <label>
+                  Public website · optional
+                  <input
+                    name="url"
+                    type="url"
+                    required
+                    placeholder="https://example.com"
+                  />
+                </label>
+                <button className="sp-soft">Import details</button>
+              </form>
+              <div className="sp-grid">
+                <label>
+                  Business name
+                  <input
+                    value={p.business}
+                    maxLength={110}
+                    onChange={(e) => edit({ business: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Industry
+                  <input
+                    value={p.industry}
+                    maxLength={100}
+                    placeholder="Plumbing"
+                    onChange={(e) => edit({ industry: e.target.value })}
+                  />
+                </label>
+              </div>
+              <label>
+                Services
+                <textarea
+                  rows={5}
+                  value={p.services}
+                  maxLength={2000}
+                  placeholder="Add one service per line"
+                  onChange={(e) => edit({ services: e.target.value })}
+                />
+              </label>
+              <label>
+                Service area, common questions and instructions
+                <textarea
+                  rows={5}
+                  value={p.instructions}
+                  maxLength={1500}
+                  onChange={(e) => edit({ instructions: e.target.value })}
+                />
+              </label>
+              <p>
+                Only include information you want shared with callers. Never
+                enter passwords or private customer details.
+              </p>
+              {saveButton(2)}
+            </section>
+          )}
+          {page === 2 && (
+            <>
+              <section className="sp-card sp-stack">
+                <h2>Make the voice your own</h2>
+                <div className="sp-grid">
+                  <label>
+                    Receptionist name
+                    <input
+                      value={p.agent}
+                      maxLength={40}
+                      onChange={(e) => edit({ agent: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Personality
+                    <select
+                      value={p.style}
+                      onChange={(e) =>
+                        edit({ style: e.target.value as Profile["style"] })
+                      }
+                    >
+                      {["Friendly", "Professional", "Relaxed"].map((s) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <div className="sp-grid">
+                  {(["female", "male"] as const).map((g) => (
+                    <button
+                      key={g}
+                      className="sp-choice"
+                      aria-pressed={p.gender === g}
+                      onClick={() =>
+                        edit({
+                          gender: g,
+                          voice: p.gender === g ? p.voice : "",
+                        })
+                      }
+                    >
+                      <AudioLines />
+                      {g === "female" ? "Female" : "Male"}
+                    </button>
+                  ))}
+                </div>
+                {a.retell ? (
+                  <label>
+                    Retell voice
+                    <select
+                      value={p.voice}
+                      onChange={(e) => edit({ voice: e.target.value })}
+                    >
+                      <option value="">Choose a voice</option>
+                      {a.voices
+                        .filter((v) => v.gender === p.gender)
+                        .map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.name} · {v.accent}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                ) : (
+                  <p>
+                    Save your preference, then{" "}
+                    <button className="sp-link" onClick={() => move(4)}>
+                      connect Retell
+                    </button>{" "}
+                    for phone voices and accents.
+                  </p>
+                )}
+                {voice?.url && (
+                  <audio controls preload="none" src={voice.url} />
+                )}
+                <label>
+                  Speaking speed · {p.speed.toFixed(2)}×
+                  <input
+                    type="range"
+                    min=".8"
+                    max="1.2"
+                    step=".05"
+                    value={p.speed}
+                    onChange={(e) => edit({ speed: Number(e.target.value) })}
+                  />
+                </label>
+                <label>
+                  After introducing itself, Sara says
+                  <input
+                    value={p.greeting}
+                    maxLength={350}
+                    placeholder="How can I help?"
+                    onChange={(e) => edit({ greeting: e.target.value })}
+                  />
+                </label>
+                {saveButton(3)}
+              </section>
+              <section className="sp-card">
+                <h2>Practice conversation</h2>
+                <p>{greeting}</p>
+                <p>
+                  This preview uses your browser’s available voices and
+                  Cloudflare AI. Phone voices may sound different.
+                </p>
+                <LiveConversation
+                  key={JSON.stringify(p)}
+                  profile={{
+                    name: p.business || "Example business",
+                    description:
+                      p.style + " · " + p.industry + " " + p.instructions,
+                    services: p.services.split("\n"),
+                    hours: [
+                      p.days.map((i) => days[i]).join(", ") +
+                        " " +
+                        hours(p.start) +
+                        " to " +
+                        hours(p.end) +
+                        " " +
+                        p.zone,
+                    ],
+                  }}
+                  agentName={p.agent || "Sara"}
+                  voice={p.gender}
+                  speed={p.speed}
+                  greeting={greeting}
+                />
+              </section>
+            </>
+          )}
+
+          {page === 3 && (
+            <>
+              <section className="sp-card sp-stack">
+                <h2>Appointment hours</h2>
+                <label>
+                  Business time zone
+                  <select
+                    value={p.zone}
+                    onChange={(e) => edit({ zone: e.target.value })}
+                  >
+                    {Array.from(
+                      new Set([p.zone, ...Intl.supportedValuesOf("timeZone")]),
+                    ).map((zone) => (
+                      <option key={zone}>{zone}</option>
+                    ))}
+                  </select>
+                </label>
+                <div className="sp-days">
+                  {days.map((day, i) => (
+                    <button
+                      key={day}
+                      aria-pressed={p.days.includes(i)}
+                      onClick={() =>
+                        edit({
+                          days: p.days.includes(i)
+                            ? p.days.filter((d) => d !== i)
+                            : [...p.days, i].sort(),
+                        })
+                      }
+                    >
+                      {day}
+                    </button>
+                  ))}
+                </div>
+                <div className="sp-grid">
+                  {(["start", "end"] as const).map((k) => (
+                    <label key={k}>
+                      {k === "start" ? "Open" : "Close"}
+                      <select
+                        value={p[k]}
+                        onChange={(e) => edit({ [k]: Number(e.target.value) })}
+                      >
+                        {Array.from(
+                          { length: 24 },
+                          (_, i) => i + (k === "end" ? 1 : 0),
+                        ).map((n) => (
+                          <option key={n} value={n}>
+                            {hours(n)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+                <label>
+                  Appointment length
+                  <select
+                    value={p.duration}
+                    onChange={(e) =>
+                      edit({ duration: Number(e.target.value) as 30 | 60 })
+                    }
+                  >
+                    <option value={30}>30 minutes</option>
+                    <option value={60}>60 minutes</option>
+                  </select>
+                </label>
+                <label className="sp-check">
+                  <input
+                    type="checkbox"
+                    checked={p.booking}
+                    onChange={(e) => edit({ booking: e.target.checked })}
+                  />
+                  Allow confirmed phone appointments after syncing the agent
+                </label>
+                {saveButton()}
+              </section>
+              <section className="sp-card sp-stack">
+                <h2>Google Calendar</h2>
+                <p>
+                  Connect your business account. Sara checks free time and
+                  creates private appointments in its primary calendar. Google
+                  requests permission to manage events on calendars you own.
+                </p>
+                {a.calendar ? (
+                  <>
+                    <button
+                      className="sp-primary"
+                      onClick={() => action("availability")}
+                    >
+                      Check availability
+                    </button>
+                    {slots.slice(0, 8).map((s) => (
+                      <p key={s}>{s}</p>
+                    ))}
+                    <button
+                      className="sp-link"
+                      onClick={() => {
+                        available([]);
+                        action("disconnect");
+                      }}
+                    >
+                      Disconnect from Sara
+                    </button>
+                  </>
+                ) : a.googleReady ? (
+                  <button
+                    className="sp-primary"
+                    onClick={() => action("google")}
+                  >
+                    Connect Google Calendar
+                  </button>
+                ) : (
+                  <p>Waiting for agency Google registration.</p>
+                )}
+              </section>
+            </>
+          )}
+          {page === 4 && (
+            <>
+              <section className="sp-card sp-stack">
+                <h2>Retell AI</h2>
+                <p>
+                  Use a dedicated Retell workspace for this business. Your key
+                  is encrypted on the server. Sync applies your saved
+                  instructions to your agent.
+                </p>
+                <form
+                  className="sp-inline"
+                  onSubmit={(e) => {
+                    const data = form(e);
+                    e.currentTarget.reset();
+                    action("retell", data);
+                  }}
+                >
+                  <label>
+                    Retell API key
+                    <input
+                      name="key"
+                      type="password"
+                      autoComplete="off"
+                      required
+                      placeholder={
+                        a.retell
+                          ? "Connected · replace key"
+                          : "Enter private key"
+                      }
+                    />
+                  </label>
+                  <button className="sp-soft">Load voices</button>
+                </form>
+                {a.retell && (
+                  <>
+                    <button className="sp-link" onClick={() => move(2)}>
+                      Choose a voice
+                    </button>
+                    <button
+                      className="sp-primary"
+                      disabled={!a.profile.voice || dirty}
+                      onClick={() => action("sync")}
+                    >
+                      {a.agent ? "Update agent" : "Create agent"}
+                    </button>
+                  </>
+                )}
+              </section>
+              <section className="sp-card sp-stack">
+                <h2>Twilio phone line</h2>
+                <p>
+                  Use a dedicated Twilio number attached to an Elastic SIP
+                  trunk. Its incoming route must point to{" "}
+                  <code>sip:sip.retellai.com</code>. Keep forwarding off while
+                  testing.{" "}
+                  <a
+                    href="https://docs.retellai.com/deploy/twilio"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Setup guide ↗
+                  </a>
+                </p>
+                <p>
+                  Verification reads your number and route. The Twilio token is
+                  used once and never saved.
+                </p>
+                <form
+                  className="sp-stack"
+                  onSubmit={(e) => {
+                    const data = form(e);
+                    e.currentTarget.reset();
+                    action("twilio", data);
+                  }}
+                >
+                  <label>
+                    Account SID
+                    <input
+                      name="sid"
+                      autoComplete="off"
+                      required
+                      placeholder="AC…"
+                    />
+                  </label>
+                  <label>
+                    Auth token
+                    <input
+                      type="password"
+                      autoComplete="off"
+                      name="token"
+                      required
+                    />
+                  </label>
+                  <label>
+                    Twilio number with country code
+                    <input
+                      name="number"
+                      type="tel"
+                      placeholder="+64…"
+                      required
+                      defaultValue={a.numbers[0]}
+                    />
+                  </label>
+                  <button className="sp-primary">Verify number</button>
+                </form>
+                {a.numbers.map((n) => (
+                  <p key={n}>Verified line · {n}</p>
+                ))}
+                <p>
+                  {a.phone
+                    ? "Linked to " + a.phone
+                    : "Real phone activation is locked. This portal will not purchase a number or start billable calls."}
+                </p>
+              </section>
+            </>
+          )}
+          {page === 5 && (
+            <section className="sp-card sp-stack">
+              <h2>Recent calls</h2>
+              <p>
+                Up to 20 recent calls from your Retell agent. Sara keeps
+                recordings and transcripts out of this dashboard.
+              </p>
+              {a.agent ? (
+                <button className="sp-primary" onClick={() => run("calls")}>
+                  Refresh calls
+                </button>
+              ) : (
+                <button className="sp-soft" onClick={() => move(4)}>
+                  Connect a phone agent
+                </button>
+              )}
+              {calls?.length === 0 && <p>No calls yet.</p>}
+              {calls?.map((c) => (
+                <div className="sp-row" key={c.id}>
+                  <p>
+                    {c.start ? new Date(c.start).toLocaleString() : "Pending"}
+                  </p>
+                  <b>{c.status}</b>
+                  <span>{c.seconds}s</span>
+                </div>
+              ))}
+            </section>
+          )}
+          {page === 6 && a.owner && (
+            <section className="sp-card sp-stack">
+              <h2>Manage client access</h2>
+              <p>
+                Approve an email, then share the private link yourself. Each
+                address opens its own workspace. Suspending access ends the
+                session and blocks booking tools. Phone routing is managed
+                separately.
+              </p>
+              <code>https://www.smartaiaoltions.com/portal</code>
+              <form
+                className="sp-inline"
+                onSubmit={(e) => {
+                  const data = form(e);
+                  e.currentTarget.reset();
+                  action("access", { ...data, enabled: true });
+                }}
+              >
+                <label>
+                  Client email
+                  <input required type="email" name="email" />
+                </label>
+                <button className="sp-primary">Approve email</button>
+              </form>
+              {a.clients?.map((c) => (
+                <div key={c.email} className="sp-row">
+                  <p>{c.email}</p>
+                  <button
+                    className="sp-soft"
+                    onClick={() =>
+                      action("access", { email: c.email, enabled: !c.enabled })
+                    }
+                  >
+                    {c.enabled ? "Suspend" : "Restore"}
+                  </button>
+                </div>
+              ))}
+            </section>
+          )}
+        </fieldset>
+        <footer>
+          <a href="mailto:smrtaisolutions@gmail.com">Get help</a> · Smart AI
+          Solutions
+        </footer>
+      </div>
+    </div>
+  );
+}
