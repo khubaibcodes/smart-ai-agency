@@ -160,6 +160,7 @@
   outline: 3px solid #729aff;
   outline-offset: 3px;
 }
+.try-panel .try-goal {grid-column:1/-1}
 .try-panel .try-check {
   display: flex;
   gap: 10px;

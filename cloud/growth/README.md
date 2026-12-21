@@ -11,3 +11,11 @@ Scheduled articles enter review at 01:30 UTC. Unprocessed drafts retry hourly th
 Run `node cloud/growth/editor.test.mjs` with Node 22.19 or later to exercise publication controls locally.
 
 Counts include repeat events and tests. Privacy preferences can suppress view events. Guide ranking requires at least 50 views and 3 verified marketing opt-ins over 30 days. It never authorizes email or changes campaign state.
+
+## Verified subscriber automation
+
+Apply acquisition.sql to sellbird-prospects once before deploying the dashboard. Run the integration script, then run node test-acquisition.mjs, node test.mjs and node test-match.mjs in the private Worker directory. Deploy the Sara confirmation Worker before publishing the updated form. In Growth, enable verified follow-ups after checking inbox sync and the campaign queue.
+
+The new form records sara-2 and a priority. Marketing requires a separate selection and affirmative confirmation, a recent unique match and a successful demo send. Enrollment prepends two controlled drafts to the record. Older records, ambiguous matches and full draft lists stay out of automatic enrollment. No opt-in comes from opening a demo link. A first send waits at least 24 hours, and a second waits at least four days. Campaigns use weekday hours 09:00–17:00 in the browser time zone captured at signup. Replies, withdrawals and edits stop the sequence. All confirmations, demos and campaigns share 20 reservations per rolling day. The campaign pause control leaves requested confirmations and demos running.
+
+Use the personalised demo link inside a record only where sharing is appropriate. The business name is in the URL fragment and visible to anyone who has the link. The industry page reads it locally. Analytics report aggregate landing views, confirmation events, Gmail-accepted sends and first Won transitions from installation onward.

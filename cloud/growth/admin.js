@@ -1,4 +1,5 @@
 // Imported by the authenticated Sellbird Worker. Only static industry data is used for generation.
+import {daily,switchMail} from './acquisition.js';
 import {review} from './editor.mjs';
 import industries from './markets.json';
 const site='https://www.smartaiaoltions.com';
@@ -122,8 +123,9 @@ export async function growth(env,x){
    if(p&&!d.social.includes('Instagram caption'))d.social=JSON.stringify(instagram(p,d.market,d.title));
   }
   const paused=await setting(db,'pause-publication')==='1';
-  return {paused,revenue,events,requests,editions,logs,google,stages,featured,connected:!!env.GSC_AUTH,industries:industries.map(({slug,label})=>({slug,label}))}
+  return {acquisition:await daily(env),paused,revenue,events,requests,editions,logs,google,stages,featured,connected:!!env.GSC_AUTH,industries:industries.map(({slug,label})=>({slug,label}))}
  }
+ if(['mail-on','mail-off'].includes(x.action))return switchMail(env.DB,x.action==='mail-on');
  if(['pause-publication','resume-publication'].includes(x.action)){
   const pause=x.action==='pause-publication';
   await set(db,'pause-publication',pause?'1':'0');

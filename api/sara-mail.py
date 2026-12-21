@@ -51,6 +51,16 @@ async def authenticated_sender():
 def compose(r):
     link = SITE + "/sara-email#" + r["token"]
     if r["stage"] == "confirmation":
+        if r.get("plan") == "sara-2":
+            opted = r["marketing"]
+            return ("Confirm your Sara demo from Smart AI Solutions",
+                    "Hi,\n\nThanks for requesting a Sara call script and an AI receptionist opportunity report. "
+                    "Use the link below within 48 hours to confirm your email.\n\n"
+                    + ("You also selected up to two follow-up emails with Sara tips and offers from Smart AI Solutions. "
+                       "Choose ‘Confirm demo and follow-ups’ or ‘Demo and report only’ on the next page.\n" if opted
+                       else "Select ‘Confirm my demo’ to receive one email with your demo and report. No marketing emails.\n")
+                    + link + (".offers" if opted else "") +
+                    "\n\nIf you didn’t request this, ignore this message. You can unsubscribe on the same page.\n\nKhubaib Haider\nSmart AI Solutions")
         choice = ("You also selected email tips and offers from Smart AI Solutions."
                   if r["marketing"] else "We’ll send one demo and no marketing emails.")
         return ("Confirm your Sara demo from Smart AI Solutions",
@@ -61,6 +71,24 @@ def compose(r):
                 f"{choice} You can unsubscribe on the same page.\n\n"
                 "If you didn’t request this demo, ignore this email.\n\n"
                 "Khubaib Haider\nSmart AI Solutions")
+    if r.get("report"):
+        plans = {
+            "missed": ("Recover missed calls", "Ask for a callback window and repeat the number. Give one team member responsibility for returning the call.", "How many missed calls received a callback that day?"),
+            "booking": ("Clarify booking requests", "Ask for two suitable times. Check the calendar before confirming either one.", "How many requests became confirmed bookings?"),
+            "handover": ("Make handovers easier", "Use a short note with the request, callback window and next owner. Read it back before the call ends.", "How many notes could staff act on without asking for clarification?")
+        }
+        goal,action,metric = plans.get(r.get("priority"),plans["missed"])
+        checks = {"timing":"Try a call just before closing and check who receives the note.",
+                  "conflict":"Try two requests for the same slot and check that neither gets a premature confirmation.",
+                  "detail":"Test a caller who changes their preferred day mid-call and check the final note."}
+        check = checks.get(r.get("check"),"Review five example calls with your team before making changes.")
+        return (f"Your Sara demo and opportunity report for {r['business']}",
+                f"Hi {r['business']} team,\n\nYour AI receptionist opportunity report · {r['industry']}\n\n"
+                f"Your goal — {goal}\n{action}\n\nTry this greeting\n“{r['sample']}”\n\n"
+                f"Example handover\n{r['report']['example']}\n\nOne test for this week\n{check}\n\n"
+                f"Measure the result\n{metric} Compare one week before and after the change.\n\n"
+                f"Listen to the sample call\n{SITE}{r['report']['demoPath']}\n\n"
+                f"Khubaib Haider\nSmart AI Solutions\n{ADDRESS}\n\nUnsubscribe or manage preferences\n{link}")
     return (f"Sara’s call script for {r['business']}",
             f"Hi {r['business']} team,\n\nHere’s how Sara could answer your next call.\n\n"
             f"“{r['sample']}”\n\nIf a caller can’t book right away, Sara could ask for a preferred callback time "

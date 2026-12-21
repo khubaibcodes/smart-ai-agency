@@ -17,7 +17,10 @@ function growthPanel(g){
  const social=(post,i)=>'<details><summary>'+esc(post[0])+'</summary><pre>'+esc(post[1])+'</pre><button data-copy="'+i+'">Copy draft</button></details>';
  const editions=g.editions.map(d=>'<details class="edition" data-edition="'+esc(d.slug)+'"><summary>'+esc(d.published?'Published · ':'Draft · ')+esc(d.title)+'</summary><p>'+esc(d.published?'Live on the website':d.revision===1&&!d.slug.endsWith('-extra')?'Scheduled for review':d.verdict?.startsWith('Held')?d.verdict:'Manual draft')+' · Instagram drafts stay private.</p><label>Headline<input maxlength="139" value="'+esc(d.title)+'" '+(d.published?'readonly':'')+'></label><label>Article · 180–6,000 characters<textarea rows="10" maxlength="6000" '+(d.published?'readonly':'')+'>'+esc(d.article)+'</textarea></label>'+(d.published?'<a target="_blank" rel="noopener" href="https://www.smartaiaoltions.com/resources/'+encodeURIComponent(d.slug)+'">View article ↗</a> '+button('unpublish','Return to drafts'):button('review','Review saved version and publish if approved')+' '+button('save','Save draft')+' '+button('publish','Publish on website'))+'<h3>Instagram drafts</h3>'+JSON.parse(d.social).map(social).join('')+'</details>').join('');
  const log=g.logs.map(j=>'<p><b>'+esc(j.name)+'</b> '+esc(j.message)+' · '+esc(new Date(j.at*1000).toLocaleString())+'</p>').join('');
- el.innerHTML='<div class="growth-view">'+card('Traffic and opt-ins','<p>'+sum(g.events.filter(e=>e.event==='view'),'n')+' landing views · '+sum(g.requests,'requests')+' demo requests · '+sum(g.requests,'optins')+' verified marketing opt-ins</p><p>Counts use the request date. Direct includes untagged visits. A confirmation is not marketing permission.</p>')+
+ const a=g.acquisition;
+ const dayRows=a.days.map(r=>'<tr>'+['day','views','optins','confirmations','demos','firsts','followups','wins'].map(k=>'<td>'+esc(r[k]??0)+'</td>').join('')+'</tr>').join('');
+ const daily=card('Daily acquisition · UTC','<p>Verified follow-ups · '+(a.active?'Enabled':'Paused')+' · '+a.used+' / 20 shared send slots used over 24 hours</p>'+button(a.active?'mail-off':'mail-on',a.active?'Pause campaign emails':'Enable verified follow-ups')+'<p>Only new, confirmed subscribers receive automatic follow-ups. The first waits at least 24 hours after the demo. The second waits four more days. Replies and opt-outs stop delivery.</p><div class="scroll-growth"><table><thead><tr>'+['Date','Landing views','Opt-ins','Confirmations','Reports / demos','First emails','Follow-ups','New wins'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+dayRows+'</tbody></table></div><p>Opt-ins count confirmation events. Email counts reflect sends accepted by Gmail. Wins start when a lead first enters Won after tracking began.</p>');
+ el.innerHTML='<div class="growth-view">'+daily+card('Traffic and opt-ins','<p>'+sum(g.events.filter(e=>e.event==='view'),'n')+' landing views · '+sum(g.requests,'requests')+' demo requests · '+sum(g.requests,'optins')+' verified marketing opt-ins</p><p>Counts use the request date. Direct includes untagged visits. A confirmation is not marketing permission.</p>')+
  table('Industry','industry')+table('Country','country')+table('Channel','channel')+
  card('Sales pipeline · current totals', ['conversation','meeting','won'].map(k=>'<p>'+k+' <b>'+sum(g.stages.filter(s=>s.stage===k),'n')+'</b></p>').join('')+'<p>Recorded closed sales · '+esc(g.revenue.map(v=>v.currency+' '+Number(v.amount).toLocaleString()).join(' · ')||'No amounts recorded')+'</p>')+
  card('Website publishing · '+(g.paused?'Paused':'Automatic'),button(g.paused?'resume-publication':'pause-publication',g.paused?'Resume publishing':'Pause publishing')+' '+button('draft','Generate extra draft')+'<p>Monday and Thursday at 01:25 UTC. New scheduled guides publish only after quality and AI checks. Edited, returned and extra drafts stay private until you act. Instagram scripts and captions are saved here only.</p>'+editions)+
@@ -25,6 +28,7 @@ function growthPanel(g){
  el.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copied'}catch{b.textContent='Select the draft above to copy'}});
  el.querySelectorAll('[data-job]').forEach(b=>b.onclick=async()=>{
   const action=b.dataset.job,form=b.closest('.edition');
+  if(action==='mail-on'&&!confirm('Enable verified follow-ups and resume approved campaigns?'))return;
   const body={action};
   if(form){
    const d=g.editions.find(x=>x.slug===form.dataset.edition);
@@ -42,6 +46,21 @@ function growthPanel(g){
  });
 }
 function revenueControl(l){
+ const demos=document.createElement('section');
+ const choices=[['','Other'],['dentists','Dental clinic'],['plumbers','Plumbing'],['electricians','Electrical'],['physiotherapists','Physiotherapy'],['mechanics','Automotive'],['hvac','Heating & AC'],['salons','Hair salon'],['cleaners','Cleaning']];
+ const match=[/dent/i,/plumb/i,/electri/i,/physio/i,/mechanic|auto/i,/hvac|heating|air cond/i,/salon|hair/i,/clean/i].findIndex(rx=>rx.test(l.industry+' '+l.company));
+ demos.innerHTML='<h3>Personalised demo</h3><p>Use when requested. This link includes the business name. It cannot grant marketing permission.</p><label>Business name<input maxlength="80"></label><label>Industry<select>'+choices.map(([slug,label])=>'<option value="'+slug+'">'+esc(label)+'</option>').join('')+'</select></label><a target="_blank" rel="noopener noreferrer">Preview demo ↗</a> <button>Copy demo link</button>';
+ const input=demos.querySelector('input'),select=demos.querySelector('select'),link=demos.querySelector('a'),copy=demos.querySelector('button');
+ input.value=l.company.replace(/[^\p{L}\p{M}\p{N} &'’(),+-]/gu,' ').trim().slice(0,80);
+ select.selectedIndex=match+1;
+ function refresh(){
+  const [slug,scene]=choices[select.selectedIndex];
+  link.href='https://www.smartaiaoltions.com/'+(slug?'ai-receptionist-for-'+slug:'')+'?utm_source=referral#'+new URLSearchParams({demo:input.value.trim(),scene});
+  copy.disabled=input.value.trim().length<2;copy.textContent='Copy demo link'
+ }
+ refresh();select.onchange=input.oninput=refresh;
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.href);copy.textContent='Copied'}catch{copy.textContent='Copy the preview link'}};
+ $('#detail').append(demos);
  if(l.stage!=='won')return;
  const box=document.createElement('details');
  box.innerHTML='<summary>Record closed sale</summary><label>Amount<input type="number" min="0" step="0.01"></label><select>'+['AUD','NZD','USD','CAD','GBP','EUR','SGD'].map(v=>'<option>'+v+'</option>').join('')+'</select> <button>Save amount</button>';

@@ -29,6 +29,13 @@ class Test(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(body.count("https://"),1)
         self.assertIn("Confirm my demo",body)
 
+    def test_report(self):
+        data=dict(plan="sara-2",token="b"*64,marketing=True,industry="Plumbing",business="Acme",priority="booking",sample="Hello",report=dict(example="Test handover",demoPath="/ai-receptionist-for-plumbers#sample-call"))
+        self.assertIn(".offers",entry.compose(dict(data,stage="confirmation"))[1])
+        body=entry.compose(dict(data,stage="demo"))[1]
+        for expected in ("Test handover","Acme","Clarify booking","plumbers#sample-call"):
+            self.assertIn(expected,body)
+
     async def test_workflow(self):
         worker=entry.Default()
         db=sqlite3.connect(":memory:")
@@ -41,8 +48,8 @@ class Test(unittest.IsolatedAsyncioTestCase):
         provider=entry.Sender(None,None,identity=entry.MailIdentity(entry.ADDRESS,"Smart AI Solutions"))
         provider._request=AsyncMock(return_value={"id":"fake"})
         entry.sender=AsyncMock(return_value=provider)
-        async def post(action,email="test@gmail.com",token="a"*64):
-            data=dict(action=action,email=email,business="Test Salon",sample="Hello",marketing=False,token=token,version="sara-v1",bucket="fake")
+        async def post(action,email="test@gmail.com",token="a"*64,offers=False):
+            data=dict(action=action,email=email,business="Test Salon",sample="Hello",marketing=True,acceptOffers=offers,plan="sara-2",token=token,version="sara-v1",bucket="fake")
             request=types.SimpleNamespace(headers={"Authorization":"Bearer fake"},method="POST",text=AsyncMock(return_value=json.dumps(data)))
             status=await worker.fetch(request)
             for task in tasks:await task
@@ -54,6 +61,10 @@ class Test(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await post("request","t.est+tag@gmail.com","b"*64),200)
         self.assertEqual(db.execute("SELECT count(*) FROM requests").fetchone()[0],1)
         self.assertEqual([r[0] for r in db.execute("select stage from sends where state='sent' order by rowid")],["confirmation","demo"])
+        self.assertEqual(db.execute("select marketing from requests").fetchone()[0],0)
+        for action in ("request","confirm"):
+            self.assertEqual(await post(action,"new@example.com","c"*64,True),200)
+        self.assertEqual(db.execute("select marketing from requests where email='new@example.com'").fetchone()[0],1)
         db.close()
 
 if __name__=="__main__":unittest.main()

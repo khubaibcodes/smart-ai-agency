@@ -84,6 +84,23 @@ class Default(WorkerEntrypoint):
         if await self.sql("SELECT 1 FROM stopped WHERE email=?",row.email).first():
             return
         stage = "demo" if first else "confirmation"
+        if first and record.get("report"):
+            # Only fixed public categories enter inference. Never send the contact record.
+            try:
+                import asyncio
+                from pyodide.ffi import to_js
+                from js import Object
+                priority = record.get("priority","missed")
+                record["check"] = {"booking":"conflict","missed":"timing","handover":"detail"}[priority]
+                prompt = ("Pick one reception test: timing, conflict, or detail. Return one word. "
+                          + record["industry"] + " goal: " + priority)
+                args = to_js({"messages":[{"role":"user","content":prompt}],"max_tokens":8},dict_converter=Object.fromEntries)
+                result = await asyncio.wait_for(self.env.AI.run("@cf/ibm-granite/granite-4.0-h-micro",args),timeout=8)
+                check = str(result.response).strip().lower().rstrip(".")
+                if check in ("timing","conflict","detail"):
+                    record["check"] = check
+            except Exception:
+                pass  # Use the editorial fallback when inference is unavailable.
         subject,body = compose({**record,"stage":stage})
         provider = await sender(self.env)
         # One atomic statement reserves a quota slot and prevents concurrent delivery.
@@ -121,7 +138,9 @@ class Default(WorkerEntrypoint):
                 return answer()
             if now > row.created+172800 or await self.sql("SELECT 1 FROM stopped WHERE email=?",row.email).first():
                 return answer(410)
-            await self.sql("UPDATE requests SET confirmed=coalesce(confirmed,?) WHERE id=?",now,ident).run()
+            await self.sql("""UPDATE requests SET confirmed=?,
+                marketing=CASE WHEN json_extract(payload,'$.plan')='sara-2' THEN marketing AND ? ELSE marketing END
+                WHERE id=? AND confirmed IS NULL""",now,int(data.get("acceptOffers") is True),ident).run()
         elif action == "request" and data.get("version") == "sara-v1":
             email = data["email"]
             if not re.fullmatch(r"[^@\s,;<>]+@[^@\s,;<>]+",email):

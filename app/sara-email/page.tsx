@@ -1,19 +1,21 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export default function SaraEmail() {
   const [state, set] = useState("ready");
+  const [offers,showOffers]=useState(false);
+  useEffect(()=>{showOffers(location.hash.endsWith(".offers"))},[]);
   const [stop, setStop] = useState(false);
-  async function submit(cancel: boolean) {
+  async function submit(cancel: boolean,acceptOffers=false) {
     set("busy");
-    const token = location.hash.slice(1);
+    const token = location.hash.slice(1).split(".")[0];
     try {
       const response = await fetch("/api/sara", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: cancel ? "stop" : "confirm", token }),
+        body: JSON.stringify({ action: cancel ? "stop" : "confirm", token,acceptOffers }),
       });
       if (response.ok) {
         history.replaceState(null, "", location.pathname);
@@ -39,15 +41,15 @@ export default function SaraEmail() {
             <>
               {state === "retry" && <p>We couldn’t save that. Please retry.</p>}
               <p>
-                Confirm the demo and the email preferences listed in your
-                request email, or unsubscribe below.
+                {offers?"Choose whether to include up to two personalised emails with Sara tips and offers from Smart AI Solutions. You can unsubscribe anytime.":"Confirm the request described in your email, or unsubscribe below."}
               </p>
               <div className="mt-5 flex flex-wrap gap-4">
+                {offers && <Button disabled={state==="busy"} onClick={()=>submit(false,true)}>Confirm demo and follow-ups</Button>}
                 <Button
                   disabled={state === "busy"}
                   onClick={() => submit(false)}
                 >
-                  Confirm my demo
+                  {offers?"Demo and report only":"Confirm my demo"}
                 </Button>
                 <Button
                   variant="outline"

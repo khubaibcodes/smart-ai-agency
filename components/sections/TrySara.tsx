@@ -12,6 +12,16 @@ export default function TrySara({landing}:{landing?:string}) {
   const page=pages.find(p=>p.slug===landing);
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState<keyof typeof scenes>((page?.scene as keyof typeof scenes) || "Hair salon");
+  useEffect(()=>{
+    const link=new URLSearchParams(location.hash.slice(1));
+    const business=link.get("demo");
+    if(!business||!/^[\p{L}\p{M}\p{N} &'’(),+\-]{2,80}$/u.test(business))return;
+    setName(business);
+    const choice=link.get("scene");
+    if(!landing&&choice&&Object.hasOwn(scenes,choice))setIndustry(choice as keyof typeof scenes);
+    history.replaceState(history.state,"",location.pathname+location.search+"#try-sara");
+    document.getElementById("try-sara")?.scrollIntoView({block:"start"});
+  },[landing]);
   const sample=industryGreeting(name.trim(),industry,landing);
   const [reading,setReading]=useState(false);
   const [voiceError,setVoiceError]=useState(false);
@@ -49,6 +59,8 @@ export default function TrySara({landing}:{landing?:string}) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           business: name,
+          plan:"sara-2",
+          priority:data.get("priority"),
           landing,
           channel:sourceChannel(),
           industry,
@@ -121,9 +133,9 @@ export default function TrySara({landing}:{landing?:string}) {
               </div>
             ) : (
               <form onSubmit={submit}>
-                <h3>Get your free demo</h3>
+                <h3>Get your free demo & report</h3>
                 <p>
-                  Receive a custom call script and a link to try Sara’s voice.
+                  Hear your greeting, get a sample callback note and choose one improvement to test this week.
                 </p>
                 <label>
                   Business name
@@ -177,9 +189,17 @@ export default function TrySara({landing}:{landing?:string}) {
                   />
                 </label>
                 <input hidden name="fax" tabIndex={-1} autoComplete="off" />
+                <label className="try-goal">
+                  What would you like to improve?
+                  <select name="priority" defaultValue="missed">
+                    <option value="missed">Recover more missed calls</option>
+                    <option value="booking">Handle booking requests</option>
+                    <option value="handover">Give staff clearer notes</option>
+                  </select>
+                </label>
                 <label className="try-check">
                   <input type="checkbox" name="marketing" />
-                  {permission}
+                  <span>{permission}</span>
                 </label>
                 <p>{requestCopy}</p>
                 {status && <p role="alert">{status}</p>}

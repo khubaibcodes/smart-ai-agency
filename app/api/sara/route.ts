@@ -29,6 +29,8 @@ const signup = z.object({
   email: z.string().trim().toLowerCase().max(200).pipe(z.email()),
   industry: z.enum(Object.keys(scenes) as (keyof typeof scenes)[]),
   marketing: z.boolean(),
+  plan:z.literal("sara-2").optional(),
+  priority:z.enum(["missed","booking","handover"]).optional(),
   channel:z.string().refine(v=>channels.includes(v)).optional(),
   landing: z.string().max(40).optional(),
   website: z
@@ -51,6 +53,7 @@ const signup = z.object({
     }),
 });
 const action = z.object({
+  acceptOffers:z.boolean().optional(),
   action: z.enum(["confirm", "stop"]),
   token: z.string().regex(/^[a-f0-9]{64}$/),
 });
@@ -155,6 +158,10 @@ export async function POST(req: Request) {
     const id = digest(token);
     const record = {
       ...parsed.data,
+      report:parsed.data.plan ? {
+        example:pages.find(p=>p.scene===industry)?.summary||"A caller wants to discuss availability and would like a callback.",
+        demoPath:pages.find(p=>p.scene===industry) ? "/ai-receptionist-for-"+pages.find(p=>p.scene===industry)!.slug+"#sample-call" : "/#create-receptionist"
+      }:undefined,
       country:(req.headers.get("x-vercel-ip-country")||"").match(/^[A-Z]{2}$/)?.[0]||"XX",
       token,
       version: "sara-v1",

@@ -20,8 +20,8 @@ export function industryGreeting(business:string,industry:keyof typeof scenes,la
   return match ? `Hi, thanks for calling ${business || "your business"}. This is Sara. ${match.question}` : greeting(business,industry);
 }
 export const permission =
-  "Email me occasional tips and offers from Smart AI Solutions. I can unsubscribe anytime.";
+  "Yes, send me up to two personalised follow-up emails with Sara tips and offers from Smart AI Solutions. I can unsubscribe anytime.";
 export const requestCopy =
-  "Send me a confirmation link and, after I confirm, one personalised Sara demo by email.";
+  "Send me a confirmation link and, after I confirm, one email with my Sara demo and AI receptionist opportunity report.";
 export const greeting = (business: string, industry: keyof typeof scenes) =>
   `Hi, thanks for calling ${business || "your business"}. This is Sara. ${scenes[industry]}`;
