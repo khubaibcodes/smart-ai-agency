@@ -8,23 +8,34 @@ import {
   type WriteResult,
 } from "./booking";
 import { external, origin, Problem, db, mac, type Account } from "./server";
+import { googleConfig, isStaging } from "../sara-deployment";
 import type { Profile } from "./profile";
 export const callback = origin + "/api/portal/google";
 export const scope =
-  "https://www.googleapis.com/auth/calendar.events.owned https://www.googleapis.com/auth/calendar.freebusy";
+  "https://www.googleapis.com/auth/calendar.events.owned https://www.googleapis.com/auth/calendar.freebusy" + (isStaging() ? " openid email" : "");
 export async function tokens(values: Record<string, string>) {
-  return external(
+  const config = googleConfig();
+  const result = await external(
     "https://oauth2.googleapis.com/token",
     {
       method: "POST",
       body: new URLSearchParams({
-        client_id: process.env.SARA_GOOGLE_ID!,
-        client_secret: process.env.SARA_GOOGLE_SECRET!,
+        client_id: config.id!,
+        client_secret: config.secret!,
         ...values,
       }),
     },
     "Reconnect Google Calendar.",
   );
+  if (isStaging()) {
+    if (!config.email || !result.access_token) throw new Problem("Configure the staging Google identity.", 403);
+    const identity = await external("https://openidconnect.googleapis.com/v1/userinfo", {
+      headers: { Authorization: "Bearer " + result.access_token },
+    });
+    if (identity.email_verified !== true || identity.email?.toLowerCase() !== config.email.toLowerCase())
+      throw new Problem("Only the approved test Google account can be connected to staging.", 403);
+  }
+  return result;
 }
 export function candidates(p: Profile, now = Date.now()) {
   const format = new Intl.DateTimeFormat("en-US", {

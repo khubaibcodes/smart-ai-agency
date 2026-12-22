@@ -1,3 +1,4 @@
+import { allowProvider, googleConfig } from "@/lib/sara-deployment";
 import { NextRequest } from "next/server";
 import { randomBytes, randomInt } from "node:crypto";
 import { z } from "zod";
@@ -183,7 +184,7 @@ export async function POST(req: NextRequest) {
         url:
           "https://accounts.google.com/o/oauth2/v2/auth?" +
           new URLSearchParams({
-            client_id: process.env.SARA_GOOGLE_ID!,
+            client_id: googleConfig().id!,
             redirect_uri: callback,
             response_type: "code",
             scope,
@@ -200,7 +201,7 @@ export async function POST(req: NextRequest) {
     } else if (op === "twilio" || op === "activate") {
       const { number, domain } = await verifyLine(data);
       if (op === "activate") {
-        if (process.env.SARA_ALLOW_PHONE !== "yes")
+        if (!allowProvider("PHONE"))
           throw new Problem("Live routing is disabled to avoid charges.", 403);
         if (
           !c.agent ||

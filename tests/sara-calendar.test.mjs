@@ -23,6 +23,7 @@ const hooks = registerHooks({
       if (specifier === "./server")
         return { url: bridgeUrl, shortCircuit: true };
       if (specifier === "./booking") return next("./booking.ts", context);
+      if (specifier === "../sara-deployment") return next("../sara-deployment.ts", context);
     }
     return next(specifier, context);
   },

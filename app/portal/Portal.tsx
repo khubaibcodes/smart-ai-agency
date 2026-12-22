@@ -459,7 +459,7 @@ export default function Portal() {
       <div className="sp-body">
         <header>
           <div>
-            <small>{a.owner ? "AGENCY OWNER" : "CLIENT WORKSPACE"}</small>
+            <small>{a.staging ? "TEST WORKSPACE · STAGING" : a.owner ? "AGENCY OWNER" : "CLIENT WORKSPACE"}</small>
             <h1>{sections[page]}</h1>
           </div>
           <span className="sp-badge">
@@ -467,6 +467,7 @@ export default function Portal() {
           </span>
         </header>
         {notice}
+        {a.staging && <p className="sp-status">Isolated test workspace. Use approved test contacts only. Production data and customer routing are not available here.</p>}
         {dirty && (
           <div className="sp-row sp-unsaved">
             Unsaved changes{" "}

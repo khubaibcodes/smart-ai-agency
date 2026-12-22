@@ -6,12 +6,13 @@ import {
   createHmac,
 } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { allowProvider, googleConfig, isStaging, stagingOrigin } from "@/lib/sara-deployment";
 import { bridgeKey, workerResponse } from "@/lib/sara-worker";
 import { empty, type PortalView, type Voice, type Profile } from "./profile";
 // Set a separate origin for an isolated staging portal; production remains unchanged.
-export const origin = new URL(
-  process.env.SARA_PORTAL_ORIGIN || "https://www.smartaiaoltions.com",
-).origin;
+export const origin = isStaging()
+  ? stagingOrigin() || "https://unconfigured-staging.invalid"
+  : new URL(process.env.SARA_PORTAL_ORIGIN || "https://www.smartaiaoltions.com").origin;
 export const cookie = "__Host-sara";
 export class Problem extends Error {
   readonly status: number;
@@ -111,14 +112,15 @@ export function publicView(a: Account): PortalView {
   const c = a.c;
   return {
     email: a.email,
+    staging: isStaging(),
     owner: a.owner,
     revision: a.revision,
     clients: a.clients,
     profile: c.profile || empty,
     googleReady: !!(
-      process.env.SARA_GOOGLE_ID && process.env.SARA_GOOGLE_SECRET
+      googleConfig().id && googleConfig().secret && (!isStaging() || googleConfig().email)
     ),
-    webTestReady: process.env.SARA_ALLOW_WEB_TEST === "yes",
+    webTestReady: allowProvider("WEB_TEST"),
     calendar: !!c.refresh,
     retell: !!c.retell,
     agent: !!c.agent,

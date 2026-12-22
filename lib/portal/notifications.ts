@@ -1,3 +1,4 @@
+import { allowedStagingValue, allowProvider } from "../sara-deployment";
 import { randomBytes } from "node:crypto";
 import { managedBookings } from "./management";
 import { matchesEvent } from "./booking";
@@ -19,16 +20,17 @@ export async function notification(a: Account, session: string, ref: string, inp
   const when = new Date(row.slot * 1000).toLocaleString("en-NZ", { timeZone: a.c.profile.zone, dateStyle: "full", timeStyle: "short" });
   const message = "Appointment confirmed at " + a.c.profile.business + " on " + when + " (" + a.c.profile.zone + "). Contact the business directly if you need to make a change.";
   const phone = typeof event.description === "string" ? /^Callback (\+[1-9]\d{7,14})$/.exec(event.description)?.[1] : undefined;
-  if (!input) return { message, smsAvailable: !!phone, enabled: process.env.SARA_ALLOW_NOTIFICATIONS === "yes" };
-  if (process.env.SARA_ALLOW_NOTIFICATIONS !== "yes") throw new Problem("Live notifications are disabled.", 403);
+  if (!input) return { message, smsAvailable: !!phone, enabled: allowProvider("NOTIFICATIONS") };
+  if (!allowProvider("NOTIFICATIONS")) throw new Problem("Live notifications are disabled.", 403);
   let destination = url + "?sendUpdates=all", init: RequestInit;
   if (input.channel === "email") {
+    if (!allowedStagingValue(input.email, "EMAIL")) throw new Problem("Only the approved test email can receive staging invitations.", 403);
     // A separate email confirmation is a standard Google Calendar invitation.
     // Avoid notifying any pre-existing attendees a second time.
     if (event.attendees?.length) throw new Problem("This event already has attendees. Review their invitation in Google Calendar.", 409);
     init = { method: "PATCH", headers: { ...headers, "If-Match": event.etag }, body: JSON.stringify({ attendees: [{ email: input.email }] }) };
   } else {
-    if (!phone || !a.c.trunks?.[input.number]) throw new Problem("Use the workspace's verified SMS-capable Twilio line.");
+    if (!phone || !allowedStagingValue(phone, "CALLER") || !allowedStagingValue(input.number, "PHONE") || !a.c.trunks?.[input.number]) throw new Problem("Use the workspace's verified SMS-capable Twilio line.");
     const auth = "Basic " + Buffer.from(input.sid + ":" + input.token).toString("base64");
     const twilio = "https://api.twilio.com/2010-04-01/Accounts/" + input.sid;
     const line = await external(twilio + "/IncomingPhoneNumbers.json?PhoneNumber=" + encodeURIComponent(input.number), { headers: { Authorization: auth } });

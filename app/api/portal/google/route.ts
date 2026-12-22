@@ -1,3 +1,4 @@
+import { isStaging } from "@/lib/sara-deployment";
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { account, session, save, origin, mac } from "@/lib/portal/server";
@@ -22,6 +23,7 @@ export async function GET(req: NextRequest) {
       !code ||
       !/^\d{13}\.[a-f0-9]{64}$/.test(state) ||
       Date.now() - Number(stamp) > 600000 ||
+      Number(stamp) > Date.now() ||
       !timingSafeEqual(Buffer.from(state), Buffer.from(expected))
     )
       return redirect("retry");
@@ -32,7 +34,8 @@ export async function GET(req: NextRequest) {
     });
     if (
       !t.refresh_token ||
-      !scope.split(" ").every((x) => t.scope?.split(" ").includes(x))
+      !scope.split(" ").every((x) => t.scope?.split(" ").includes(x) ||
+        (isStaging() && x === "email" && t.scope?.split(" ").includes("https://www.googleapis.com/auth/userinfo.email")))
     )
       return redirect("retry");
     a.c.refresh = t.refresh_token;
