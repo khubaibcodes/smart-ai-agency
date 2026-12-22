@@ -93,7 +93,8 @@ export async function calendar(
         items: [{ id: "primary" }],
       }),
     });
-    const cal = data.calendars?.primary;
+    const calendars = Object.values(data.calendars || {});
+    const cal = data.calendars?.primary ?? (calendars.length === 1 ? calendars[0] : undefined);
     if (cal?.errors?.length || !Array.isArray(cal?.busy))
       throw new Problem("Availability unavailable.");
     const blocks = cal.busy.map((b: { start: string; end: string }) => ({

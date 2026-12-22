@@ -17,7 +17,7 @@ worker.env = types.SimpleNamespace()
 
 async def main():
     if data["action"] == "seed":
-        for f in ("schema.sql","portal.sql","portal_booking_reliability.sql"):
+        for f in ("schema.sql","portal.sql","portal_booking_reliability.sql","portal_booking_changes.sql"):
             db.executescript((root / "cloud/sara" / f).read_text())
         for row in data["accounts"]:
             db.execute("""INSERT INTO portal_accounts(id,email,config,session,until_ts)

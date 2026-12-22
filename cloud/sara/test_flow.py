@@ -57,7 +57,7 @@ class Test(unittest.IsolatedAsyncioTestCase):
         w=entry.Default()
         db=sqlite3.connect(":memory:")
         db.row_factory=sqlite3.Row
-        for f in ("schema.sql","portal.sql","portal_booking_reliability.sql"):
+        for f in ("schema.sql","portal.sql","portal_booking_reliability.sql","portal_booking_changes.sql"):
             db.executescript(Path(__file__).with_name(f).read_text())
         w.sql=lambda sql,*args:Query(db,sql,args)
         w.env=types.SimpleNamespace()
@@ -106,7 +106,8 @@ class Test(unittest.IsolatedAsyncioTestCase):
         slot=now+86400
         # Upgrade preserves old records and treats unknown legacy durations conservatively.
         db.execute("INSERT INTO portal_bookings VALUES(?,?,?,'pending',?)",(tenant,slot,"legacy",now))
-        db.executescript(Path(__file__).with_name("portal_booking_reliability.sql").read_text())
+        for f in ("portal_booking_reliability.sql","portal_booking_changes.sql"):
+            db.executescript(Path(__file__).with_name(f).read_text())
         other="other-tenant"
         db.execute("INSERT INTO portal_accounts(id,email) VALUES(?,?)",(other,"other@example.org"))
         w.sql=lambda sql,*args:Query(db,sql,args)
@@ -141,7 +142,7 @@ class Test(unittest.IsolatedAsyncioTestCase):
         w=entry.Default()
         db=sqlite3.connect(":memory:")
         db.row_factory=sqlite3.Row
-        for f in ("schema.sql","portal.sql","portal_booking_reliability.sql"):
+        for f in ("schema.sql","portal.sql","portal_booking_reliability.sql","portal_booking_changes.sql"):
             db.executescript(Path(__file__).with_name(f).read_text())
         tenant=db.execute("SELECT id FROM portal_accounts").fetchone()[0]
         slot=int(time.time())+86400
