@@ -24,6 +24,8 @@ import {
 } from "@/lib/portal/profile";
 import LiveConversation from "@/components/sections/LiveConversation";
 import RetellVoiceTest from "./RetellVoiceTest";
+import BookingManager from "./BookingManager";
+import UsagePanel from "./UsagePanel";
 import type { HealthItem } from "@/lib/portal/health";
 
 const sections = [
@@ -860,6 +862,7 @@ export default function Portal() {
               </section>
             </>
           )}
+          {page === 3 && a.calendar && <BookingManager key={a.revision} revision={a.revision} zone={a.profile.zone} numbers={a.numbers} />}
           {page === 4 && (
             <>
               <section className="sp-card sp-stack">
@@ -1019,6 +1022,7 @@ export default function Portal() {
               ))}
             </section>
           )}
+          {page === 5 && <UsagePanel revision={a.revision} />}
           {page === 6 && a.owner && (
             <section className="sp-card sp-stack">
               <h2>Manage client access</h2>

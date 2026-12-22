@@ -18,6 +18,9 @@ import { callback, calendar, scope } from "@/lib/portal/calendar";
 import { profileSchema } from "@/lib/portal/profile";
 import { client, sync, verifyLine, voices } from "@/lib/portal/providers";
 import { webTestRequest } from "@/lib/portal/web-test";
+import { usage } from "@/lib/portal/usage";
+import { notification } from "@/lib/portal/notifications";
+import { listBookings, manageBooking } from "@/lib/portal/management";
 import { integrationHealth } from "@/lib/portal/health";
 const email = z.string().trim().toLowerCase().email().max(254);
 const opts = {
@@ -135,6 +138,27 @@ export async function POST(req: NextRequest) {
     } else if (op === "health") {
       await db("health", { session: s, revision: a.revision });
       return json({ checks: await integrationHealth(a) });
+    } else if (op === "booking_list") {
+      return json({ bookings: await listBookings(a, s) });
+    } else if (op === "manage_booking") {
+      const ref = z.string().regex(/^[a-f0-9]{64}$/).parse(data.ref);
+      const action = z.enum(["cancel", "reschedule"]).parse(data.action);
+      if (data.confirmed !== true) throw new Problem("Confirm the appointment change first.");
+      const target = action === "cancel" ? null : z.number().int().positive().parse(data.slot);
+      return json(await manageBooking(a, s, ref, action, target));
+    } else if (op === "notification_preview" || op === "notify") {
+      const ref = z.string().regex(/^[a-f0-9]{64}$/).parse(data.ref);
+      if (op === "notification_preview") return json(await notification(a, s, ref));
+      if (data.consent !== true || data.acceptCharges !== true)
+        throw new Problem("Confirm recipient consent and possible provider charges.", 403);
+      const input = z.discriminatedUnion("channel", [
+        z.object({ channel: z.literal("email"), email }),
+        z.object({ channel: z.literal("sms"), sid: z.string().regex(/^AC[a-fA-F0-9]{32}$/),
+          token: z.string().regex(/^[a-fA-F0-9]{32}$/), number: z.string().regex(/^\+[1-9]\d{7,14}$/) }),
+      ]).parse(data);
+      return json(await notification(a, s, ref, input));
+    } else if (op === "usage") {
+      return json(await usage(a, s, z.union([z.literal(7), z.literal(30)]).parse(data.days)));
     } else if (op === "calls") {
       if (!c.agent) return json({ calls: [] });
       const rows = await client(c.retell).call.list({

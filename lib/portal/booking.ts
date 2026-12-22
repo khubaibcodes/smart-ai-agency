@@ -15,7 +15,7 @@ export type Reservation = {
   ref: string;
   attempt: string | null;
   calendarKey: string | null;
-  state: "checking" | "pending" | "confirmed";
+  state: "checking" | "pending" | "confirmed" | "cancelled";
 };
 
 export type BookingResult =

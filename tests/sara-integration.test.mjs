@@ -109,6 +109,7 @@ test("end-to-end isolated inbound booking and integration checks", async (t) => 
   const events = new Map();
   let writes = 0,
     lostResponse = false,
+    changes = 0, smsWrites = 0, emailWrites = 0, loseChangeBeforeWrite = false, lostSms = false,
     providerCall = {
       call_id: "call-good",
       call_type: "phone_call",
@@ -135,6 +136,14 @@ test("end-to-end isolated inbound booking and integration checks", async (t) => 
         request.headers.get("authorization"),
         "Bearer fake-retell-key",
       );
+      if (url.pathname === "/v3/list-calls") {
+        const q = JSON.parse(body);
+        assert.equal(q.filter_criteria.agent[0].agent_id, config.agent);
+        const call = { call_id:"usage-good", call_type:"phone_call", agent_id:config.agent, call_status:"ended", duration_ms:90000, call_cost:{combined_cost:12.5}, start_timestamp:Date.now()-3600000 };
+        return Response.json(q.pagination_key ?
+          {has_more:false,items:[call, {...call,call_id:"usage-web",call_type:"web_call",duration_ms:30000,call_cost:undefined}, {...call,call_id:"other",agent_id:"other-agent"}]} :
+          {has_more:true,pagination_key:"next",items:[call]});
+      }
       if (url.pathname.startsWith("/v2/get-call/"))
         return Response.json({
           ...providerCall,
@@ -156,12 +165,21 @@ test("end-to-end isolated inbound booking and integration checks", async (t) => 
       assert.fail("Unexpected Retell request " + url.pathname);
     }
     if (url.hostname === "api.twilio.com") {
+      if (request.method === "POST" && url.pathname.endsWith("/Messages.json")) {
+        const form = new URLSearchParams(body);
+        assert.equal(form.get("To"), "+15550100002");
+        assert.equal(form.get("From"), phone);
+        assert.match(form.get("Body"), /Appointment confirmed at Test Clinic/);
+        smsWrites++;
+        if (lostSms) throw Error("ambiguous SMS");
+        return Response.json({sid:"SM"+"0".repeat(32), status:"queued"}, {status:201});
+      }
       assert.equal(url.searchParams.get("PhoneNumber"), phone);
       return Response.json({
         incoming_phone_numbers: [
           {
             phone_number: phone,
-            capabilities: { voice: true },
+            capabilities: { voice: true, sms: true },
             trunk_sid: trunk,
           },
         ],
@@ -185,7 +203,7 @@ test("end-to-end isolated inbound booking and integration checks", async (t) => 
         return Response.json({
           calendars: {
             primary: {
-              busy: [...events.values()].map((e) => ({
+              busy: [...events.values()].filter(e => e.status === "confirmed").map((e) => ({
                 start: e.start.dateTime,
                 end: e.end.dateTime,
               })),
@@ -204,6 +222,26 @@ test("end-to-end isolated inbound booking and integration checks", async (t) => 
         return Response.json(event);
       }
       const found = events.get(url.pathname.split("/").at(-1));
+      if (found && ["PATCH","DELETE"].includes(request.method)) {
+        assert.equal(request.headers.get("if-match"), found.etag);
+        if (request.method === "DELETE") {
+          changes++;
+          events.set(found.id,{...found,status:"cancelled"});
+          return new Response(null,{status:204});
+        }
+        const patch = JSON.parse(body);
+        if (patch.attendees) {
+          emailWrites++;
+          assert.equal(url.searchParams.get("sendUpdates"),"all");
+        } else {
+          changes++;
+          if (loseChangeBeforeWrite) throw Error("lost request");
+        }
+        const updated = {...found,...patch,etag:'"updated"'};
+        events.set(found.id,updated);
+        if (lostResponse && patch.start) throw Error("lost response after update");
+        return Response.json(updated);
+      }
       return found ? Response.json(found) : Response.json({}, { status: 404 });
     }
     assert.fail("Unexpected network call: " + url.hostname);
@@ -332,4 +370,63 @@ test("end-to-end isolated inbound booking and integration checks", async (t) => 
   assert.equal(writes, 1);
   assert.equal((await post("availability", { revision: 1 })).status, 200);
   assert.ok(candidates(profile).includes(slot));
+  const staff = (op, fields = {}, token = session) => post(op, {revision:1,...fields}, token);
+  const list = await staff("booking_list");
+  assert.equal(list.status, 200);
+  const ref = list.data.bookings[0].ref;
+  assert.equal(list.data.bookings[0].calendarKey, undefined);
+  assert.deepEqual((await post("booking_list", {}, "other")).data.bookings, []);
+  assert.equal((await post("manage_booking", {ref, action:"cancel",confirmed:true}, "other")).status,404);
+  assert.equal((await staff("manage_booking",{ref,action:"cancel"})).status,400);
+  const newSlot = (await invoke("availability")).data.slots[0].slot;
+  // A write that fails before any provider mutation holds both slots and never
+  // reissues automatically. A later provider read-back reconciles it.
+  loseChangeBeforeWrite = true;
+  const uncertain = await staff("manage_booking",{ref,action:"reschedule",slot:newSlot,confirmed:true});
+  assert.equal(uncertain.data.status,"review");
+  assert.equal(changes,1);
+  const blocked = (await invoke("availability")).data.slots.map(x=>x.slot);
+  assert.ok(!blocked.includes(newSlot) && !blocked.includes(slot));
+  assert.equal((await staff("manage_booking",{ref,action:"cancel",confirmed:true})).status,409);
+  assert.equal((await staff("manage_booking",{ref,action:"reschedule",slot:newSlot,confirmed:true})).data.status,"review");
+  assert.equal(changes,1);
+  // External verification shows the originally requested change took effect.
+  const moved = events.get(ref);
+  events.set(ref,{...moved,start:{dateTime:new Date(newSlot*1000).toISOString()},end:{dateTime:new Date((newSlot+1800)*1000).toISOString()}});
+  assert.equal((await staff("manage_booking",{ref,action:"reschedule",slot:newSlot,confirmed:true})).data.status,"done");
+  assert.equal((await staff("booking_list")).data.bookings[0].slot,newSlot);
+  assert.ok((await invoke("availability")).data.slots.some(x=>x.slot===slot));
+  const preview = await staff("notification_preview",{ref});
+  assert.equal(preview.data.enabled,false);
+  assert.equal(preview.data.smsAvailable,true);
+  const consent = {ref,consent:true,acceptCharges:true};
+  const email = {...consent,channel:"email",email:"test@example.invalid"};
+  assert.equal((await staff("notify",email)).status,403);
+  process.env.SARA_ALLOW_NOTIFICATIONS="yes";
+  t.after(()=>delete process.env.SARA_ALLOW_NOTIFICATIONS);
+  assert.equal((await staff("notify",{...email,consent:false})).status,403);
+  assert.equal((await staff("notify",email)).data.status,"accepted");
+  assert.equal(emailWrites,1);
+  assert.equal((await staff("notify",email)).status,409);
+  assert.equal(emailWrites,1);
+  lostSms = true;
+  const sms = {...consent,channel:"sms",sid,token:"c".repeat(32),number:phone};
+  assert.equal((await staff("notify",sms)).data.status,"review");
+  assert.equal((await staff("notify",sms)).status,409);
+  assert.equal(smsWrites,1);
+  const cancelled = await staff("manage_booking",{ref,action:"cancel",confirmed:true});
+  assert.equal(cancelled.data.status,"done");
+  assert.equal((await staff("booking_list")).data.bookings.length,0);
+  assert.equal((await invoke("book",args)).data.status,"review");
+  assert.equal(writes,1);
+  const usage = await staff("usage",{days:7});
+  assert.equal(usage.status,200);
+  assert.equal(usage.data.calls,2);
+  assert.equal(usage.data.durationMs,120000);
+  assert.equal(usage.data.costCents,12.5);
+  assert.equal(usage.data.missingCost,1);
+  assert.equal(usage.data.booking.cancelled,1);
+  assert.equal(usage.data.booking.rescheduled,1);
+  assert.equal(usage.data.booking.accepted,1);
+  assert.equal(usage.data.complete,true);
 });
