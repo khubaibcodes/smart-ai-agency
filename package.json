@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:sara-booking": "node --experimental-strip-types --test tests/sara-booking.test.mjs tests/sara-calendar.test.mjs",
-    "test:sara": "node --experimental-strip-types --test tests/sara-*.test.mjs"
+    "test:sara": "python cloud/sara/build.py && node --experimental-strip-types --test tests/sara-*.test.mjs"
   },
   "engines": {
     "node": "22.x"

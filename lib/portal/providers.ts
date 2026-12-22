@@ -48,7 +48,7 @@ export async function sync(a: Account) {
       additionalProperties: false,
     },
     max_retry: 0,
-    timeout_ms: name === "book" ? 45000 : 20000,
+    timeout_ms: name === "book" ? 55000 : 35000,
     speak_after_execution: true,
   });
   const llmBody = {
@@ -171,4 +171,13 @@ export async function verifyLine(data: unknown) {
       "Check your trunk domain and enabled Retell origination route.",
     );
   return { number, domain: trunk.domain_name };
+}
+
+/** Verify an active Retell telephone call before any appointment tool action. */
+export async function verifiedInboundCall(a: Account, callId: string) {
+  if (!a.c.retell || !a.c.agent || !a.c.phone || !/^[a-zA-Z0-9_-]{1,150}$/.test(callId)) return false;
+  const call = await client(a.c.retell).call.retrieve(callId);
+  return call.call_type === "phone_call" && call.call_id === callId &&
+    call.call_status === "ongoing" && call.direction === "inbound" &&
+    call.agent_id === a.c.agent && call.to_number === a.c.phone;
 }

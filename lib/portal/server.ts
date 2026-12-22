@@ -14,11 +14,10 @@ export const origin = new URL(
 ).origin;
 export const cookie = "__Host-sara";
 export class Problem extends Error {
-  constructor(
-    message: string,
-    public status = 400,
-  ) {
+  readonly status: number;
+  constructor(message: string, status = 400) {
     super(message);
+    this.status = status;
   }
 }
 export function mac(value: string) {

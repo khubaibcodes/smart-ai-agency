@@ -3,6 +3,7 @@ import { z } from "zod";
 import { account, json, mac } from "@/lib/portal/server";
 import { calendar } from "@/lib/portal/calendar";
 import { profileSchema } from "@/lib/portal/profile";
+import { verifiedInboundCall } from "@/lib/portal/providers";
 export const maxDuration = 60;
 export async function POST(req: Request) {
   try {
@@ -22,9 +23,10 @@ export async function POST(req: Request) {
       call?.agent_id !== a.c.agent ||
       call?.to_number !== a.c.phone ||
       call.direction !== "inbound" ||
-      !call.call_id
+      typeof call.call_id !== "string"
     )
       return json({}, 403);
+    if (!(await verifiedInboundCall(a, call.call_id))) return json({}, 403);
     const p = profileSchema.parse(JSON.parse(a.c.synced || "null"));
     if (!p.booking) return json({}, 403);
     if (name === "availability") return json(await calendar(a, p));

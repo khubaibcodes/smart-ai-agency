@@ -292,3 +292,9 @@ The D1 migration and isolated provider tests are required before a production ro
 
 Phase 2 adds opt-in, time-limited Retell conversations inside the private Voice
 studio. See [the isolated provider test guide](cloud/sara/RETELL_WEB_TEST.md).
+
+## Sara integration checks
+
+Phase 3 adds verified active inbound-call authorization, read-only connection
+diagnostics, and a real-handler/SQLite integration suite with simulated
+providers. See [the live staging checklist](cloud/sara/INTEGRATION_TESTING.md).
