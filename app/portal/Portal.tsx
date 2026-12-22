@@ -235,9 +235,14 @@ export default function Portal() {
       if (op === "availability") {
         available(result.slots.map((s: { slot: number }) => s.slot));
         say(
-          result.slots.length
+          (result.slots.length
             ? "Calendar checked. No appointments were created."
-            : "No available times in the next two weeks.",
+            : "No available times in the next two weeks.") +
+            (result.unconfirmed
+              ? " " + result.unconfirmed + " unconfirmed reservation(s) are blocked. " +
+                (result.reviewTimes?.length ? "First affected times (" + result.zone + "): " + result.reviewTimes.join("; ") + ". " : "") +
+                "Check Google Calendar and resolve with the team before offering those times."
+              : ""),
         );
         return;
       }

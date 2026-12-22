@@ -280,3 +280,10 @@ npm run lint     # ESLint  ⚠️ currently fails to start, see Known issues
 - [ ] Google Search Console verification
 - [x] Rebuild admin panel as a protected Next.js route (`/admin` owner-only; sales Today/Outbound/Setup; not linked from public nav)
 - [ ] Wire production `ADMIN_PANEL_PASSWORD` + local `SELLBIRD_*` env for live outbox in owner panel
+
+## Sara Studio booking reliability
+
+Phase 1 introduces short-lived checking reservations, overlapping appointment
+protection, idempotent event reconciliation, and staff visibility into unresolved
+calendar writes. See [the deployment and testing guide](cloud/sara/BOOKING_RELIABILITY.md).
+The D1 migration and isolated provider tests are required before a production rollout.

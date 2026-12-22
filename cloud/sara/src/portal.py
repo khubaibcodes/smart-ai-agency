@@ -1,6 +1,7 @@
 """Private Sara bridge. Session and code digests are computed by the web server."""
 import time, secrets
 OWNER="smrtaisolutions@gmail.com"
+CHECK_LEASE=90
 
 async def handle(w,d,sender,reply):
     op=d["op"]
@@ -27,7 +28,7 @@ async def handle(w,d,sender,reply):
             if change.meta.changes:
                 return reply({})
         return reply({},401)
-    if op in ("tool","hold","finish"):
+    if op in ("tool","hold","finish","booking_lookup","booking_reserved","booking_reserve","booking_begin","booking_release","booking_confirm"):
         row=await w.sql("SELECT * FROM portal_accounts WHERE id=? AND enabled=1",d["id"]).first()
     else:
         if not d.get("session"):
@@ -57,15 +58,62 @@ async def handle(w,d,sender,reply):
                 clients=await w.sql("SELECT email,enabled FROM portal_accounts WHERE email<>? ORDER BY email LIMIT 200",OWNER).all()
                 data["clients"]=[dict(email=c.email,enabled=bool(c.enabled)) for c in clients.results]
         return reply(data)
+    elif op=="booking_lookup":
+        b=await w.sql("""SELECT slot,COALESCE(end_slot,slot+3600) AS end_slot,ref,state,attempt,calendar_key
+            FROM portal_bookings WHERE tenant=? AND ref=? AND (state<>'checking' OR created>?)""",
+            row.id,d["ref"],now-CHECK_LEASE).first()
+        return reply({"booking":dict(slot=b.slot,end=b.end_slot,ref=b.ref,state=b.state,
+            attempt=b.attempt,calendarKey=b.calendar_key) if b else None})
+    elif op=="booking_reserved":
+        rows=await w.sql("""SELECT slot,COALESCE(end_slot,slot+3600) AS end_slot,state,ref,attempt,calendar_key
+            FROM portal_bookings WHERE tenant=? AND slot<? AND COALESCE(end_slot,slot+3600)>?
+            AND (state<>'checking' OR created>?)""",
+            row.id,d["end"],d["start"],now-CHECK_LEASE).all()
+        return reply({"reserved":[dict(slot=b.slot,end=b.end_slot,state=b.state,ref=b.ref,attempt=b.attempt,calendarKey=b.calendar_key) for b in rows.results]})
+    elif op=="booking_reserve":
+        slot,end=d["slot"],d["end"]
+        if not isinstance(slot,int) or not isinstance(end,int) or end-slot not in (1800,3600):
+            return reply({},400)
+        await w.sql("DELETE FROM portal_bookings WHERE tenant=? AND state='checking' AND created<=?",
+            row.id,now-CHECK_LEASE).run()
+        change=await w.sql("""INSERT OR IGNORE INTO portal_bookings
+            (tenant,slot,ref,state,created,end_slot,attempt,calendar_key)
+            SELECT ?,?,?,'checking',?,?,?,?
+            WHERE NOT EXISTS (SELECT 1 FROM portal_bookings WHERE tenant=?
+                AND slot<? AND COALESCE(end_slot,slot+3600)>?)""",
+            row.id,slot,d["ref"],now,end,d["attempt"],d["calendarKey"],row.id,end,slot).run()
+        if not change.meta.changes:
+            return reply({},409)
+    elif op=="booking_begin":
+        change=await w.sql("""UPDATE portal_bookings SET state='pending' WHERE tenant=? AND ref=?
+            AND attempt=? AND state='checking' AND created>?""",
+            row.id,d["ref"],d["attempt"],now-CHECK_LEASE).run()
+        if not change.meta.changes:
+            return reply({},409)
+    elif op=="booking_release":
+        change=await w.sql("""DELETE FROM portal_bookings WHERE tenant=? AND ref=?
+            AND attempt=? AND state IN ('checking','pending')""",row.id,d["ref"],d["attempt"]).run()
+        if not change.meta.changes:
+            return reply({},409)
+    elif op=="booking_confirm":
+        change=await w.sql("""UPDATE portal_bookings SET state='confirmed' WHERE tenant=? AND ref=?
+            AND attempt=? AND state IN ('pending','confirmed')""",row.id,d["ref"],d["attempt"]).run()
+        if not change.meta.changes:
+            return reply({},409)
     elif op=="hold":
-        change=await w.sql("INSERT OR IGNORE INTO portal_bookings VALUES(?,?,?,'pending',?)",row.id,d["slot"],d["ref"],now).run()
+        await w.sql("DELETE FROM portal_bookings WHERE tenant=? AND state='checking' AND created<=?",
+            row.id,now-CHECK_LEASE).run()
+        change=await w.sql("""INSERT OR IGNORE INTO portal_bookings(tenant,slot,ref,state,created)
+            SELECT ?,?,?,'pending',? WHERE NOT EXISTS (SELECT 1 FROM portal_bookings WHERE tenant=?
+                AND slot<? AND COALESCE(end_slot,slot+3600)>?)""",row.id,d["slot"],d["ref"],now,
+            row.id,d["slot"]+3600,d["slot"]).run()
         if not change.meta.changes:
             return reply({},409)
     elif op=="finish":
         if d["ok"]:
-            await w.sql("UPDATE portal_bookings SET state='confirmed' WHERE tenant=? AND ref=?",row.id,d["ref"]).run()
+            await w.sql("UPDATE portal_bookings SET state='confirmed' WHERE tenant=? AND ref=? AND attempt IS NULL",row.id,d["ref"]).run()
         else:
-            await w.sql("DELETE FROM portal_bookings WHERE tenant=? AND ref=? AND state='pending'",row.id,d["ref"]).run()
+            await w.sql("DELETE FROM portal_bookings WHERE tenant=? AND ref=? AND state='pending' AND attempt IS NULL",row.id,d["ref"]).run()
     else:
         return reply({},400)
     return reply({})

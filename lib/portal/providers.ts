@@ -48,7 +48,7 @@ export async function sync(a: Account) {
       additionalProperties: false,
     },
     max_retry: 0,
-    timeout_ms: 15000,
+    timeout_ms: name === "book" ? 45000 : 20000,
     speak_after_execution: true,
   });
   const llmBody = {
@@ -68,7 +68,7 @@ export async function sync(a: Account) {
       p.style +
       " manner, one short question at a time. Only answer from the business facts. Never give safety or medical advice. For an emergency direct the caller to local emergency services. Do not claim transfers, follow-ups or other actions you cannot perform. " +
       (p.booking
-        ? "Use availability before offering any times. State the local time zone. Repeat the exact time and get explicit caller agreement before booking with the returned numeric slot. Only announce success after confirmed true. Never invent availability."
+        ? "Use availability before offering any times. State the local time zone. Repeat the exact time and get explicit caller agreement before booking with the returned numeric slot. Only announce success after confirmed true. If status is unavailable, check availability again and ask for a new choice. If status is retry, recheck availability and ask for confirmation before retrying. If status is review or a tool times out, do not book a different time or promise an appointment. Ask the caller to contact the team for verification. Never invent availability."
         : "Do not offer appointments. ") +
       " Business facts: " +
       JSON.stringify({
