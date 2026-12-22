@@ -7,7 +7,7 @@ import {
 } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { bridgeKey, workerResponse } from "@/lib/sara-worker";
-import { empty, type PortalView, type Voice, type Profile } from "./profile";
+import { agentSnapshot, empty, type PortalView, type Voice, type Profile } from "./profile";
 export const origin = "https://www.smartaiaoltions.com";
 export const cookie = "__Host-sara";
 export class Problem extends Error {
@@ -121,7 +121,7 @@ export function publicView(a: Account): PortalView {
     agent: !!c.agent,
     phone: c.phone || "",
     upcoming: a.upcoming,
-    synced: !!c.profile && JSON.stringify(c.profile) === c.synced,
+    synced: !!c.profile && agentSnapshot(c.profile) === c.synced,
     voices: c.voices || [],
     numbers: Object.keys(c.trunks || {}),
   };

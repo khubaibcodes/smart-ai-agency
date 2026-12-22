@@ -1,4 +1,19 @@
 import { z } from "zod";
+export const accents = {
+  Any: "en-US",
+  Australian: "en-AU",
+  "New Zealand": "en-NZ",
+  British: "en-GB",
+  American: "en-US",
+  Canadian: "en-CA",
+} as const;
+export const businessPhone = z
+  .string()
+  .trim()
+  .max(32)
+  .regex(/^([+][0-9 ()-]+)?$/)
+  .transform((value) => value.replace(/[ ()-]/g, ""))
+  .pipe(z.string().regex(/^([+][1-9][0-9]{6,14})?$/));
 export const profileSchema = z
   .object({
     business: z.string().trim().min(2).max(110),
@@ -27,9 +42,20 @@ export const profileSchema = z
     end: z.number().int().min(1).max(24),
     duration: z.union([z.literal(30), z.literal(60)]),
     booking: z.boolean(),
+    businessPhone: businessPhone.optional(),
+    accent: z.enum(Object.keys(accents) as (keyof typeof accents)[]).optional(),
+    plan: z.enum(["Starter", "Growth", "Pro", "Undecided"]).optional(),
   })
   .refine((p) => p.start < p.end);
 export type Profile = z.infer<typeof profileSchema>;
+// Preferences don't affect an existing agent until a different voice is selected.
+export function agentSnapshot(profile: Profile) {
+  const copy = { ...profile };
+  delete copy.businessPhone;
+  delete copy.plan;
+  delete copy.accent;
+  return JSON.stringify(copy);
+}
 export const empty: Profile = {
   business: "",
   agent: "Sara",

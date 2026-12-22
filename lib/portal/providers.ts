@@ -1,3 +1,4 @@
+import { agentSnapshot } from "./profile";
 import Retell from "retell-sdk";
 import { type Account, Problem, external, origin, mac } from "./server";
 import { z } from "zod";
@@ -121,7 +122,7 @@ export async function sync(a: Account) {
     ? await api.agent.update(c.agent, body)
     : await api.agent.create(body);
   c.agent = agent.agent_id;
-  c.synced = JSON.stringify(p);
+  c.synced = agentSnapshot(p);
 }
 export const twilioFields = z.object({
   sid: z.string().regex(/^AC[0-9a-fA-F]{32}$/),

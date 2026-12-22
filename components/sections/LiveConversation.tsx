@@ -13,6 +13,7 @@ type Props = {
   profile: Pick<BusinessProfile, "name" | "description" | "services" | "hours">;
   agentName?: string;
   voice?: ReceptionistVoice;
+  locale?: string;
   speed?: number;
   greeting?: string;
   suggestion?: string;
@@ -21,6 +22,7 @@ export default function LiveConversation({
   profile,
   agentName = "Sara",
   voice = "female",
+  locale,
   speed = 1,
   greeting,
   suggestion,
@@ -52,16 +54,21 @@ export default function LiveConversation({
     if (muted.current || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const line = new SpeechSynthesisUtterance(text);
-    line.lang = "en-US";
+    line.lang = locale || "en-US";
     line.rate = speed;
     const preferred =
       voice === "female"
         ? /female|zira|samantha|jenny|susan|karen/i
         : /\bmale|david|mark|guy|daniel|fred/i;
+    const english = window.speechSynthesis
+      .getVoices()
+      .filter((v) => v.lang.startsWith("en"));
+    const local = english.filter((v) => v.lang.replace("_", "-") === locale);
     line.voice =
-      window.speechSynthesis
-        .getVoices()
-        .find((v) => v.lang.startsWith("en") && preferred.test(v.name)) || null;
+      local.find((v) => preferred.test(v.name)) ||
+      local[0] ||
+      english.find((v) => preferred.test(v.name)) ||
+      null;
     window.speechSynthesis.speak(line);
   }
   async function ask(text: string) {
@@ -118,7 +125,7 @@ export default function LiveConversation({
     try {
       const session = new Speech();
       mic.current = session;
-      session.lang = "en-US";
+      session.lang = locale || "en-US";
       session.onresult = (e) => void ask(e.results[0][0].transcript.trim());
       session.onend = () => listen(false);
       session.onerror = () =>

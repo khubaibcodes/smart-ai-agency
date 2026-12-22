@@ -7,6 +7,7 @@ import {
   Building2,
   Mic,
   CalendarDays,
+  Layers,
   Phone,
   Users,
   LogOut,
@@ -17,17 +18,21 @@ import {
   History,
 } from "lucide-react";
 import {
+  accents,
+  businessPhone,
   empty,
   profileSchema,
   type PortalView,
   type Profile,
 } from "@/lib/portal/profile";
+import { Agents, Packages, AccentPicker } from "./Onboarding";
 import LiveConversation from "@/components/sections/LiveConversation";
 
 const sections = [
   "Overview",
   "Business",
   "Voice studio",
+  "Packages",
   "Calendar",
   "Connections",
   "Call history",
@@ -37,6 +42,7 @@ const icons = [
   LayoutDashboard,
   Building2,
   Mic,
+  Layers,
   CalendarDays,
   Phone,
   History,
@@ -131,6 +137,11 @@ export default function Portal() {
     [p, draft] = useState<Profile>(empty),
     [calls, history] = useState<Call[] | null>(null),
     [slots, available] = useState<number[]>([]);
+  useEffect(() => {
+    document
+      .querySelector(".sp-frame nav [aria-current]")
+      ?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [page]);
   function move(i: number) {
     available([]);
     go(i);
@@ -154,7 +165,7 @@ export default function Portal() {
           draft(a.profile);
           const status = new URLSearchParams(location.search).get("calendar");
           if (status) {
-            go(3);
+            go(4);
             say(
               status === "connected"
                 ? "Google Calendar connected."
@@ -368,40 +379,64 @@ export default function Portal() {
       1,
     ],
     [
-      "Receptionist voice",
-      a.voices.find((v) => v.id === a.profile.voice)?.name ||
-        "Choose a voice and try the greeting",
-      !!a.profile.voice,
+      "Business phone",
+      a.profile.businessPhone
+        ? a.profile.businessPhone + " · Unverified"
+        : "Optional · Add a contact number",
+      !!a.profile.businessPhone,
+      1,
+    ],
+    [
+      "Receptionist",
+      a.profile.accent
+        ? [
+            a.profile.agent,
+            a.profile.gender,
+            a.profile.style,
+            a.profile.accent === "Any" ? "Any accent" : a.profile.accent,
+          ].join(" · ")
+        : "Choose a name, voice and accent",
+      !!a.profile.accent,
       2,
     ],
     [
-      "Google Calendar",
-      a.calendar ? "Connected" : "Set hours and connect a calendar",
-      a.calendar,
+      "Package",
+      a.profile.plan || "Choose a monthly budget or decide later",
+      !!a.profile.plan,
       3,
     ],
-    [
-      "Retell agent",
-      a.synced ? "Profile synced" : "Connect your voice provider and sync",
-      a.synced,
-      4,
-    ],
-    [
-      "Twilio number",
-      a.phone || a.numbers[0] || "Verify a dedicated incoming line",
-      !!a.numbers.length,
-      4,
-    ],
   ];
-  const count = checklist.filter((t) => t[2]).length;
+  const requiredSteps = checklist.filter(
+    ([label]) => label !== "Business phone",
+  );
+  const nextStep = requiredSteps.find((step) => !step[2]);
+  const count = requiredSteps.filter((t) => t[2]).length;
   function save(next?: number) {
+    if (!businessPhone.safeParse(p.businessPhone || "").success) {
+      move(1);
+      say(
+        "Enter a phone number with + and the country code, or leave it blank.",
+      );
+      return;
+    }
+    if (!p.business.trim() || !p.industry.trim() || !p.services.trim()) {
+      move(1);
+      say(
+        "Enter your business name, industry and services first. Your other choices are kept here until you save.",
+      );
+      return;
+    }
     if (!profileSchema.safeParse(p).success) {
       say(
         "Check your business name, industry, services, receptionist name and hours. Select at least one open day.",
       );
       return;
     }
-    void run("profile", { profile: p }, next);
+    void run(
+      "profile",
+      { profile: page === 2 ? { ...p, accent: p.accent || "Any" } : p },
+      next,
+    );
   }
   function action(op: string, data: object = {}) {
     if (dirty) {
@@ -412,7 +447,11 @@ export default function Portal() {
   }
   const saveButton = (next?: number) => (
     <button className="sp-primary" disabled={busy} onClick={() => save(next)}>
-      {next ? "Save and continue" : "Save changes"}
+      {next === 0
+        ? "Save and finish"
+        : next
+          ? "Save and continue"
+          : "Save changes"}
       <ArrowRight size={16} />
     </button>
   );
@@ -421,7 +460,7 @@ export default function Portal() {
       <aside>
         {logo()}
         <nav aria-label="Workspace">
-          {sections.slice(0, a.owner ? 7 : 6).map((s, i) => {
+          {sections.slice(0, a.owner ? 8 : 7).map((s, i) => {
             const Icon = icons[i];
             return (
               <button
@@ -476,9 +515,13 @@ export default function Portal() {
                   </p>
                   <button
                     className="sp-light"
-                    onClick={() => move(a.profile.business ? 2 : 1)}
+                    onClick={() => move(nextStep?.[3] ?? 2)}
                   >
-                    {a.profile.business ? "Test receptionist" : "Start setup"}{" "}
+                    {!a.profile.business
+                      ? "Start setup"
+                      : nextStep
+                        ? "Continue setup"
+                        : "Test receptionist"}{" "}
                     <ArrowRight size={16} />
                   </button>
                 </div>
@@ -486,7 +529,7 @@ export default function Portal() {
               </div>
               <div className="sp-stats">
                 {[
-                  ["Setup", count + " / " + checklist.length],
+                  ["Setup", count + " / " + requiredSteps.length],
                   ["Upcoming bookings", a.upcoming],
                   ["Duration", p.duration + " min"],
                 ].map(([label, value]) => (
@@ -498,10 +541,14 @@ export default function Portal() {
               </div>
               <section className="sp-card">
                 <h2>Setup checklist</h2>
+                <p>
+                  Three steps to save your preferences. A phone number is
+                  optional.
+                </p>
                 <progress
                   aria-label="Setup progress"
                   value={count}
-                  max={checklist.length}
+                  max={requiredSteps.length}
                 />
                 {checklist.map(([label, note, done, index]) => (
                   <button
@@ -524,6 +571,22 @@ export default function Portal() {
                     <ArrowRight size={17} />
                   </button>
                 ))}
+              </section>
+              <section className="sp-card sp-stack">
+                <h2>Calendar and phone setup</h2>
+                <p>
+                  {a.calendar ? "Calendar connected" : "Calendar optional"} ·{" "}
+                  {a.synced ? "Agent synced" : "Agent setup pending"} ·{" "}
+                  {a.phone ? "Phone linked" : "No phone linked"}
+                </p>
+                <div className="sp-row">
+                  <button className="sp-soft" onClick={() => move(4)}>
+                    Calendar settings
+                  </button>
+                  <button className="sp-link" onClick={() => move(5)}>
+                    Connections
+                  </button>
+                </div>
               </section>
             </>
           )}
@@ -565,6 +628,22 @@ export default function Portal() {
                 </label>
               </div>
               <label>
+                Business phone · optional
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="+64 21 123 4567"
+                  maxLength={32}
+                  value={p.businessPhone ?? ""}
+                  aria-describedby="phone-note"
+                  onChange={(e) => edit({ businessPhone: e.target.value })}
+                />
+              </label>
+              <p id="phone-note">
+                Include the country code. This saves an unverified contact
+                number only. No texts, calls or routing changes.
+              </p>
+              <label>
                 Services
                 <textarea
                   rows={5}
@@ -592,6 +671,7 @@ export default function Portal() {
           )}
           {page === 2 && (
             <>
+              <Agents p={p} edit={edit} />
               <section className="sp-card sp-stack">
                 <h2>Make the voice your own</h2>
                 <div className="sp-grid">
@@ -635,32 +715,12 @@ export default function Portal() {
                     </button>
                   ))}
                 </div>
-                {a.retell ? (
-                  <label>
-                    Retell voice
-                    <select
-                      value={p.voice}
-                      onChange={(e) => edit({ voice: e.target.value })}
-                    >
-                      <option value="">Choose a voice</option>
-                      {a.voices
-                        .filter((v) => v.gender === p.gender)
-                        .map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {v.name} · {v.accent}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                ) : (
-                  <p>
-                    Save your preference, then{" "}
-                    <button className="sp-link" onClick={() => move(4)}>
-                      connect Retell
-                    </button>{" "}
-                    for phone voices and accents.
-                  </p>
-                )}
+                <AccentPicker
+                  p={p}
+                  edit={edit}
+                  voices={a.voices}
+                  connected={a.retell}
+                />
                 {voice?.url && (
                   <audio controls preload="none" src={voice.url} />
                 )}
@@ -676,7 +736,7 @@ export default function Portal() {
                   />
                 </label>
                 <label>
-                  After introducing itself, Sara says
+                  After the introduction, {p.agent || "your receptionist"} says
                   <input
                     value={p.greeting}
                     maxLength={350}
@@ -711,6 +771,11 @@ export default function Portal() {
                     ],
                   }}
                   agentName={p.agent || "Sara"}
+                  locale={
+                    p.accent && p.accent !== "Any"
+                      ? accents[p.accent]
+                      : undefined
+                  }
                   voice={p.gender}
                   speed={p.speed}
                   greeting={greeting}
@@ -720,6 +785,29 @@ export default function Portal() {
           )}
 
           {page === 3 && (
+            <>
+              <Packages p={p} edit={edit} />
+              <section className="sp-card sp-stack">
+                <h2>Review your setup</h2>
+                <p>
+                  {p.business || "Business details pending"} ·{" "}
+                  {p.businessPhone || "No business phone"}
+                </p>
+                <p>
+                  {p.agent} · {p.gender} · {p.style} ·{" "}
+                  {p.accent && p.accent !== "Any" ? p.accent : "Any accent"}
+                </p>
+                <p>Package preference · {p.plan || "Choose an option above"}</p>
+                <div className="sp-row">
+                  <button className="sp-link" onClick={() => move(2)}>
+                    Back to voice studio
+                  </button>
+                  {p.plan && saveButton(0)}
+                </div>
+              </section>
+            </>
+          )}
+          {page === 4 && (
             <>
               <section className="sp-card sp-stack">
                 <h2>Appointment hours</h2>
@@ -840,7 +928,7 @@ export default function Portal() {
               </section>
             </>
           )}
-          {page === 4 && (
+          {page === 5 && (
             <>
               <section className="sp-card sp-stack">
                 <h2>Retell AI</h2>
@@ -959,7 +1047,7 @@ export default function Portal() {
               </section>
             </>
           )}
-          {page === 5 && (
+          {page === 6 && (
             <section className="sp-card sp-stack">
               <h2>Recent calls</h2>
               <p>
@@ -971,7 +1059,7 @@ export default function Portal() {
                   Refresh calls
                 </button>
               ) : (
-                <button className="sp-soft" onClick={() => move(4)}>
+                <button className="sp-soft" onClick={() => move(5)}>
                   Connect a phone agent
                 </button>
               )}
@@ -987,7 +1075,7 @@ export default function Portal() {
               ))}
             </section>
           )}
-          {page === 6 && a.owner && (
+          {page === 7 && a.owner && (
             <section className="sp-card sp-stack">
               <h2>Manage client access</h2>
               <p>

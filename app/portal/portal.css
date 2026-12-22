@@ -622,3 +622,102 @@
     padding: 7px 10px;
   }
 }
+.sp-options {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sp-option {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  text-align: left;
+  gap: 7px;
+  padding: 18px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff, #f1f6ff);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 5px 12px #163a8409,
+    inset 0 1px white;
+  min-width: 0;
+}
+.sp-option:hover {
+  border-color: #7098fa;
+}
+.sp-option svg {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+}
+.sp-option span {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sp-option b {
+  font-size: clamp(23px, 2vw, 32px);
+  letter-spacing: -0.04em;
+}
+.sara-office .sp-option[aria-pressed="true"] {
+  background:
+    radial-gradient(ellipse at 0 0, #3974fa, transparent 75%),
+    linear-gradient(135deg, #154de5, #152f94);
+  box-shadow:
+    0 8px 18px #174de331,
+    inset 0 1px #ffffff60;
+  border-color: transparent;
+}
+.sp-avatar {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  font-weight: 800;
+  color: #112c7c;
+  background: radial-gradient(circle at 34% 18%, white, #c5d9ff 55%, #7796eb);
+  box-shadow:
+    inset 0 1px 3px white,
+    0 4px 8px #08257520;
+}
+.sp-person:nth-child(even) .sp-avatar {
+  background: radial-gradient(circle at 34% 18%, white, #b5f2ef 55%, #60bed3);
+}
+@media (max-width: 680px), (min-width: 821px) and (max-width: 960px) {
+  .sp-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .sp-option {
+    padding: 13px;
+    gap: 4px;
+  }
+  .sp-option svg {
+    right: 9px;
+    top: 11px;
+  }
+  .sp-plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-plans .sp-option {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .sp-plans svg {
+    display: none;
+  }
+  .sp-plans .sp-option span:last-child {
+    grid-column: 1/-1;
+  }
+  .sp-plans .sp-option[aria-pressed="true"] strong:first-child:after {
+    content: " ✓";
+  }
+  .sp-frame nav button {
+    flex: none;
+    white-space: nowrap;
+  }
+  .sara-office .sp-frame :is(input, textarea, select) {
+    font-size: 16px;
+  }
+}
