@@ -62,6 +62,7 @@ export type PortalView = {
   clients?: { email: string; enabled: boolean }[];
   profile: Profile;
   googleReady: boolean;
+  webTestReady: boolean;
   calendar: boolean;
   retell: boolean;
   agent: boolean;

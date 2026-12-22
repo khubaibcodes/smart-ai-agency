@@ -17,6 +17,7 @@ import {
 import { callback, calendar, scope } from "@/lib/portal/calendar";
 import { profileSchema } from "@/lib/portal/profile";
 import { client, sync, verifyLine, voices } from "@/lib/portal/providers";
+import { webTestRequest } from "@/lib/portal/web-test";
 const email = z.string().trim().toLowerCase().email().max(254);
 const opts = {
   secure: true,
@@ -105,6 +106,31 @@ export async function POST(req: NextRequest) {
       c.voices = rows;
     } else if (op === "sync") {
       await sync(a);
+    } else if (op === "web_test") {
+      if (!publicView(a).webTestReady || data.acceptCharges !== true)
+        throw new Problem("Web voice testing requires enablement and consent.", 403);
+      if (!c.agent || !c.llm || !c.profile || !c.retell || !publicView(a).synced)
+        throw new Problem("Save your settings and sync the agent before testing.");
+      // Rate-limit on the authenticated tenant before using the provider.
+      await db("web_test", { session: s, revision: a.revision });
+      const api = client(c.retell);
+      const llm = await api.llm.retrieve(c.llm);
+      if (
+        llm.starting_state || llm.mcps?.length ||
+        ("states" in llm && Array.isArray(llm.states) && llm.states.length)
+      )
+        throw new Problem("Use the Sara-managed single-prompt agent for safe voice tests.");
+      const call = await api.call.createWebCall(
+        webTestRequest(c.agent, c.llm, llm.version, c.profile),
+      );
+      // Return only connection details. The Retell API key stays server-side.
+      return json({
+        callId: call.call_id,
+        accessToken: call.access_token,
+        transport: call.transport,
+        iceServers: call.ice_servers,
+        expiresAt: call.expires_at,
+      });
     } else if (op === "calls") {
       if (!c.agent) return json({ calls: [] });
       const rows = await client(c.retell).call.list({
