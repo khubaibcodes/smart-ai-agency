@@ -26,6 +26,7 @@ import {
   type Profile,
 } from "@/lib/portal/profile";
 import { Agents, Packages, AccentPicker } from "./Onboarding";
+import BrowserVoice from "./BrowserVoice";
 import LiveConversation from "@/components/sections/LiveConversation";
 
 const sections = [
@@ -746,6 +747,10 @@ export default function Portal() {
                 </label>
                 {saveButton(3)}
               </section>
+              {process.env.NEXT_PUBLIC_SARA_VOICE_TEST === "yes" &&
+                a.synced && !a.phone && !dirty && !busy && (
+                  <BrowserVoice key={a.revision} revision={a.revision} />
+                )}
               <section className="sp-card">
                 <h2>Practice conversation</h2>
                 <p>{greeting}</p>

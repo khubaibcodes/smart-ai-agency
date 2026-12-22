@@ -35,6 +35,20 @@ async def handle(w,d,sender,reply):
         row=await w.sql("SELECT * FROM portal_accounts WHERE session=? AND enabled=1 AND until_ts>?",d["session"],now).first()
     if not row:
         return reply({},401)
+    if op=="reserve_voice":
+        # One atomic claim across instances. Recheck the enabled session and
+        # revision in the insert itself. No fallback if D1 is unavailable.
+        start,end=d["start"],d["end"]
+        if not (start <= now < end and 0 < end-start <= 600):
+            return reply({},403)
+        change=await w.sql("""INSERT OR IGNORE INTO portal_voice_attempts
+            (utc_day,approval,tenant,created)
+            SELECT ?,?,id,? FROM portal_accounts
+            WHERE session=? AND until_ts>? AND enabled=1 AND id=? AND revision=?""",
+            now//86400,d["approval"],now,d["session"],now,d["tenant"],d["revision"]).run()
+        if change.meta.changes != 1:
+            return reply({},429)
+        return reply({"reserved":True})
     if op=="logout":
         await w.sql("UPDATE portal_accounts SET session=NULL WHERE id=?",row.id).run()
     elif op=="access":
