@@ -44,6 +44,14 @@ async def handle(w,d,sender,reply):
         await w.sql("""INSERT INTO portal_accounts(id,email,enabled) VALUES(?,?,?)
             ON CONFLICT(email) DO UPDATE SET enabled=excluded.enabled,session=NULL,otp=NULL""",
             secrets.token_hex(16),d["email"],int(d["enabled"])).run()
+    elif op=="web_test":
+        if d.get("revision")!=row.revision:
+            return reply({},409)
+        # The tenant is derived from the verified session, never a browser field.
+        if not await w.allow("portal-web-test:"+row.id+":"+str(now//3600),3):
+            return reply({},429)
+        if not await w.allow("portal-web-test-day:"+row.id+":"+str(now//86400),10):
+            return reply({},429)
     elif op=="save":
         change=await w.sql("UPDATE portal_accounts SET config=?,revision=revision+1 WHERE id=? AND revision=? AND enabled=1",
             d["config"],row.id,d["revision"]).run()

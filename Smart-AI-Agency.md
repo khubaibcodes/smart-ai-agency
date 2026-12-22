@@ -287,3 +287,8 @@ Phase 1 introduces short-lived checking reservations, overlapping appointment
 protection, idempotent event reconciliation, and staff visibility into unresolved
 calendar writes. See [the deployment and testing guide](cloud/sara/BOOKING_RELIABILITY.md).
 The D1 migration and isolated provider tests are required before a production rollout.
+
+## Sara Studio real voice test
+
+Phase 2 adds opt-in, time-limited Retell conversations inside the private Voice
+studio. See [the isolated provider test guide](cloud/sara/RETELL_WEB_TEST.md).

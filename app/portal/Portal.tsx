@@ -23,6 +23,7 @@ import {
   type Profile,
 } from "@/lib/portal/profile";
 import LiveConversation from "@/components/sections/LiveConversation";
+import RetellVoiceTest from "./RetellVoiceTest";
 
 const sections = [
   "Overview",
@@ -691,6 +692,14 @@ export default function Portal() {
                 </label>
                 {saveButton(3)}
               </section>
+              <RetellVoiceTest
+                enabled={a.webTestReady}
+                ready={
+                  a.retell && a.agent && a.synced &&
+                  JSON.stringify(p) === JSON.stringify(a.profile)
+                }
+                revision={a.revision}
+              />
               <section className="sp-card">
                 <h2>Practice conversation</h2>
                 <p>{greeting}</p>

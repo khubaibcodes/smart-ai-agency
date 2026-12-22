@@ -8,7 +8,10 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 import { bridgeKey, workerResponse } from "@/lib/sara-worker";
 import { empty, type PortalView, type Voice, type Profile } from "./profile";
-export const origin = "https://www.smartaiaoltions.com";
+// Set a separate origin for an isolated staging portal; production remains unchanged.
+export const origin = new URL(
+  process.env.SARA_PORTAL_ORIGIN || "https://www.smartaiaoltions.com",
+).origin;
 export const cookie = "__Host-sara";
 export class Problem extends Error {
   constructor(
@@ -116,6 +119,7 @@ export function publicView(a: Account): PortalView {
     googleReady: !!(
       process.env.SARA_GOOGLE_ID && process.env.SARA_GOOGLE_SECRET
     ),
+    webTestReady: process.env.SARA_ALLOW_WEB_TEST === "yes",
     calendar: !!c.refresh,
     retell: !!c.retell,
     agent: !!c.agent,
