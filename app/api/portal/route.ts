@@ -18,6 +18,7 @@ import { callback, calendar, scope } from "@/lib/portal/calendar";
 import { profileSchema } from "@/lib/portal/profile";
 import { client, sync, verifyLine, voices } from "@/lib/portal/providers";
 import { webTestRequest } from "@/lib/portal/web-test";
+import { integrationHealth } from "@/lib/portal/health";
 const email = z.string().trim().toLowerCase().email().max(254);
 const opts = {
   secure: true,
@@ -131,6 +132,9 @@ export async function POST(req: NextRequest) {
         iceServers: call.ice_servers,
         expiresAt: call.expires_at,
       });
+    } else if (op === "health") {
+      await db("health", { session: s, revision: a.revision });
+      return json({ checks: await integrationHealth(a) });
     } else if (op === "calls") {
       if (!c.agent) return json({ calls: [] });
       const rows = await client(c.retell).call.list({

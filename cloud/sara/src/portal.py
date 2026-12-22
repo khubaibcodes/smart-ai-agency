@@ -44,6 +44,11 @@ async def handle(w,d,sender,reply):
         await w.sql("""INSERT INTO portal_accounts(id,email,enabled) VALUES(?,?,?)
             ON CONFLICT(email) DO UPDATE SET enabled=excluded.enabled,session=NULL,otp=NULL""",
             secrets.token_hex(16),d["email"],int(d["enabled"])).run()
+    elif op=="health":
+        if d.get("revision")!=row.revision:
+            return reply({},409)
+        if not await w.allow("portal-health:"+row.id+":"+str(now//3600),20):
+            return reply({},429)
     elif op=="web_test":
         if d.get("revision")!=row.revision:
             return reply({},409)

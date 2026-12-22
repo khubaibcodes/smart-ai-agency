@@ -1,0 +1,335 @@
+/** Real Next handlers, Retell SDK request shaping, crypto and SQLite worker.
+ * Only the network is simulated. Any unexpected destination fails closed.
+ */
+import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { NextRequest } from "next/server.js";
+
+const root = new URL("../", import.meta.url);
+const hooks = registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier === "server-only")
+      return { url: "data:text/javascript,export{}", shortCircuit: true };
+    if (specifier === "next/server") return next("next/server.js", context);
+    if (
+      context.parentURL?.startsWith(root.href) &&
+      !context.parentURL.includes("/node_modules/")
+    ) {
+      let path = specifier.startsWith("@/")
+        ? new URL(specifier.slice(2), root)
+        : specifier.startsWith(".")
+          ? new URL(specifier, context.parentURL)
+          : null;
+      if (path && existsSync(fileURLToPath(path) + ".ts"))
+        return next(path.href + ".ts", context);
+    }
+    return next(specifier, context);
+  },
+});
+process.env.SARA_WORKER_URL = "https://test-isolated.workers.dev";
+process.env.SARA_WORKER_KEY = "local-test-only";
+process.env.SARA_PORTAL_ORIGIN = "https://sara.test.invalid";
+process.env.SARA_GOOGLE_ID = "fake-google-id";
+process.env.SARA_GOOGLE_SECRET = "fake-google-secret";
+process.env.SARA_ALLOW_PHONE = "no";
+const { POST: portal } = await import("../app/api/portal/route.ts");
+const { POST: tool } = await import("../app/api/portal/tools/route.ts");
+const { seal, mac, origin } = await import("../lib/portal/server.ts");
+const { candidates } = await import("../lib/portal/calendar.ts");
+hooks.deregister();
+
+test("end-to-end isolated inbound booking and integration checks", async (t) => {
+  const folder = mkdtempSync(tmpdir() + "/sara-integration-"),
+    path = folder + "/store.sqlite";
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const bridge = (input) => {
+    const r = spawnSync("python", ["tests/sara-worker-fixture.py", path], {
+      input: JSON.stringify(input),
+      encoding: "utf8",
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const id = "a".repeat(32),
+    other = "b".repeat(32),
+    session = "local-session";
+  const phone = "+15550100001",
+    sid = "AC" + "a".repeat(32),
+    trunk = "TK" + "b".repeat(32);
+  const profile = {
+    business: "Test Clinic",
+    agent: "Sara",
+    industry: "Dental",
+    services: "Checkups",
+    greeting: "",
+    instructions: "",
+    style: "Friendly",
+    gender: "female",
+    speed: 1,
+    voice: "voice-test",
+    zone: "Pacific/Auckland",
+    days: [1, 2, 3, 4, 5],
+    start: 9,
+    end: 17,
+    duration: 30,
+    booking: true,
+  };
+  const config = {
+    profile,
+    synced: JSON.stringify(profile),
+    agent: "agent-test",
+    llm: "llm-test",
+    retell: "fake-retell-key",
+    refresh: "fake-calendar-token",
+    phone,
+    trunks: { [phone]: "test.pstn.twilio.com" },
+  };
+  bridge({
+    action: "seed",
+    accounts: [
+      {
+        id,
+        email: "fixture@example.invalid",
+        config: seal(id, config),
+        session: mac("session:" + session),
+      },
+      {
+        id: other,
+        email: "other@example.invalid",
+        config: seal(other, { ...config, agent: "other-agent" }),
+        session: mac("session:other"),
+      },
+    ],
+  });
+  const events = new Map();
+  let writes = 0,
+    lostResponse = false,
+    providerCall = {
+      call_id: "call-good",
+      call_type: "phone_call",
+      direction: "inbound",
+      call_status: "ongoing",
+      agent_id: config.agent,
+      to_number: phone,
+      from_number: "+15550100002",
+    };
+  t.mock.method(globalThis, "fetch", async (input, init = {}) => {
+    const request = new Request(input, init),
+      url = new URL(request.url);
+    const body = request.method !== "GET" ? await request.text() : "";
+    if (url.hostname === "test-isolated.workers.dev") {
+      assert.equal(
+        request.headers.get("authorization"),
+        "Bearer local-test-only",
+      );
+      const result = bridge(JSON.parse(body));
+      return Response.json(result.body, { status: result.status });
+    }
+    if (url.hostname === "api.retellai.com") {
+      assert.equal(
+        request.headers.get("authorization"),
+        "Bearer fake-retell-key",
+      );
+      if (url.pathname.startsWith("/v2/get-call/"))
+        return Response.json({
+          ...providerCall,
+          call_id: url.pathname.split("/").at(-1),
+        });
+      if (url.pathname.startsWith("/get-agent/"))
+        return Response.json({
+          agent_id: config.agent,
+          response_engine: { type: "retell-llm", llm_id: config.llm },
+          voice_id: profile.voice,
+        });
+      if (url.pathname.startsWith("/get-retell-llm/"))
+        return Response.json({ llm_id: config.llm });
+      if (url.pathname.startsWith("/get-phone-number/"))
+        return Response.json({
+          phone_number: phone,
+          inbound_agents: [{ agent_id: config.agent, weight: 1 }],
+        });
+      assert.fail("Unexpected Retell request " + url.pathname);
+    }
+    if (url.hostname === "api.twilio.com") {
+      assert.equal(url.searchParams.get("PhoneNumber"), phone);
+      return Response.json({
+        incoming_phone_numbers: [
+          {
+            phone_number: phone,
+            capabilities: { voice: true },
+            trunk_sid: trunk,
+          },
+        ],
+      });
+    }
+    if (url.hostname === "trunking.twilio.com")
+      return Response.json(
+        url.pathname.endsWith("/OriginationUrls")
+          ? {
+              origination_urls: [
+                { enabled: true, sip_url: "sip:sip.retellai.com" },
+              ],
+            }
+          : { domain_name: "test.pstn.twilio.com" },
+      );
+    if (url.hostname === "oauth2.googleapis.com")
+      return Response.json({ access_token: "fake-access" });
+    if (url.hostname === "www.googleapis.com") {
+      assert.equal(request.headers.get("authorization"), "Bearer fake-access");
+      if (url.pathname.endsWith("/freeBusy"))
+        return Response.json({
+          calendars: {
+            primary: {
+              busy: [...events.values()].map((e) => ({
+                start: e.start.dateTime,
+                end: e.end.dateTime,
+              })),
+            },
+          },
+        });
+      if (request.method === "POST" && url.pathname.endsWith("/events")) {
+        writes++;
+        const event = {
+          ...JSON.parse(body),
+          status: "confirmed",
+          etag: '"fixture"',
+        };
+        events.set(event.id, event);
+        if (lostResponse) throw Error("lost provider response");
+        return Response.json(event);
+      }
+      const found = events.get(url.pathname.split("/").at(-1));
+      return found ? Response.json(found) : Response.json({}, { status: 404 });
+    }
+    assert.fail("Unexpected network call: " + url.hostname);
+  });
+  const post = async (
+    op,
+    fields = {},
+    token = session,
+    requestOrigin = origin,
+  ) => {
+    const r = await portal(
+      new NextRequest(origin + "/api/portal", {
+        method: "POST",
+        headers: {
+          origin: requestOrigin,
+          "content-type": "application/json",
+          cookie: "__Host-sara=" + token,
+        },
+        body: JSON.stringify({ op, revision: 0, ...fields }),
+      }),
+    );
+    return { status: r.status, data: await r.json() };
+  };
+  const invoke = async (
+    name,
+    args = {},
+    call = providerCall,
+    key = mac("tools:" + id),
+    tenant = id,
+  ) => {
+    const r = await tool(
+      new Request(origin + "/api/portal/tools", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-sara-tenant": tenant,
+          "x-sara-key": key,
+        },
+        body: JSON.stringify({ name, args, call }),
+      }),
+    );
+    return { status: r.status, data: await r.json() };
+  };
+  assert.equal(
+    (await post("health", {}, session, "https://evil.invalid")).status,
+    403,
+  );
+  assert.equal((await post("health", {}, "wrong")).status, 401);
+  const health = await post("health");
+  assert.equal(health.status, 200);
+  assert.equal(health.data.checks.filter((c) => c.status === "pass").length, 3);
+  assert.equal(writes, 0);
+  const verify = await post("twilio", {
+    sid,
+    token: "c".repeat(32),
+    number: phone,
+  });
+  assert.equal(verify.status, 200);
+  assert.deepEqual(verify.data.numbers, [phone]);
+  assert.equal(
+    (
+      await post("activate", {
+        sid,
+        token: "c".repeat(32),
+        number: phone,
+        revision: 1,
+        acceptCharges: true,
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (await invoke("availability", {}, providerCall, "0".repeat(64))).status,
+    403,
+  );
+  assert.equal(
+    (await invoke("availability", {}, providerCall, mac("tools:" + id), other))
+      .status,
+    403,
+  );
+  assert.equal(
+    (
+      await invoke(
+        "availability",
+        {},
+        { ...providerCall, direction: "outbound" },
+      )
+    ).status,
+    403,
+  );
+  providerCall = { ...providerCall, call_status: "ended" };
+  assert.equal((await invoke("availability")).status, 403);
+  providerCall = { ...providerCall, call_status: "ongoing" };
+  const availability = await invoke("availability");
+  assert.equal(availability.status, 200);
+  assert.ok(availability.data.slots.length);
+  const slot = availability.data.slots[0].slot;
+  const args = {
+    slot,
+    name: "Test Caller",
+    phone: "+15550100002",
+    confirmed: true,
+  };
+  assert.equal(
+    (await invoke("book", { ...args, confirmed: false })).data.confirmed,
+    false,
+  );
+  assert.equal(writes, 0);
+  lostResponse = true;
+  const booked = await invoke("book", args);
+  assert.deepEqual(booked.data, { confirmed: true, slot });
+  assert.deepEqual((await invoke("book", args)).data, {
+    confirmed: true,
+    slot,
+  });
+  assert.equal(writes, 1);
+  assert.equal(
+    bridge({ action: "snapshot" }).body.bookings[0].state,
+    "confirmed",
+  );
+  assert.ok(
+    !(await invoke("availability")).data.slots.some((x) => x.slot === slot),
+  );
+  const second = { ...providerCall, call_id: "call-rival" };
+  assert.equal((await invoke("book", args, second)).data.status, "unavailable");
+  assert.equal(writes, 1);
+  assert.equal((await post("availability", { revision: 1 })).status, 200);
+  assert.ok(candidates(profile).includes(slot));
+});

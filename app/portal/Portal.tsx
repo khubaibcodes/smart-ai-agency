@@ -24,6 +24,7 @@ import {
 } from "@/lib/portal/profile";
 import LiveConversation from "@/components/sections/LiveConversation";
 import RetellVoiceTest from "./RetellVoiceTest";
+import type { HealthItem } from "@/lib/portal/health";
 
 const sections = [
   "Overview",
@@ -122,6 +123,7 @@ function form(e: FormEvent<HTMLFormElement>) {
   return Object.fromEntries(new FormData(e.currentTarget));
 }
 export default function Portal() {
+  const [health, setHealth] = useState<HealthItem[]>([]);
   const [account, set] = useState<PortalView | null>(null),
     [loading, load] = useState(true),
     [busy, lock] = useState(false),
@@ -227,6 +229,10 @@ export default function Portal() {
       }
       if (op === "google") {
         window.location.assign(result.url);
+        return;
+      }
+      if (op === "health") {
+        setHealth(result.checks);
         return;
       }
       if (op === "calls") {
@@ -856,6 +862,18 @@ export default function Portal() {
           )}
           {page === 4 && (
             <>
+              <section className="sp-card sp-stack">
+                <h2>Integration checks</h2>
+                <p>Verify the configured agent, inbound assignment and availability without placing a call or creating an appointment.</p>
+                <button className="sp-primary" onClick={() => action("health")}>Run read-only checks</button>
+                {health.map((item) => (
+                  <div key={item.provider} className="sp-card">
+                    <strong>{item.provider} · {item.status === "pass" ? "Passed" : item.status === "missing" ? "Setup required" : "Check connection"}</strong>
+                    <p>{item.detail}</p>
+                  </div>
+                ))}
+                <p>Twilio number and SIP route must also pass the number verification below. A real test call is still required.</p>
+              </section>
               <section className="sp-card sp-stack">
                 <h2>Retell AI</h2>
                 <p className="sp-provider">
