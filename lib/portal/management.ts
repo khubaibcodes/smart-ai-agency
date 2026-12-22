@@ -1,3 +1,4 @@
+import { allowedStagingValue, isStaging } from "../sara-deployment";
 import { randomBytes } from "node:crypto";
 import { tokens, candidates } from "./calendar";
 import { isFree, matchesEvent, type Reservation } from "./booking";
@@ -64,6 +65,9 @@ export async function manageBooking(a: Account, session: string, ref: string, ac
     const event = await external(url, { headers });
     if (!matchesEvent(row, event) || typeof event.etag !== "string" || !event.etag)
       throw new Problem("Calendar event was changed outside Sara. Review it directly.");
+    if (isStaging() && Array.isArray(event.attendees) &&
+        event.attendees.some((person: { email?: string }) => !allowedStagingValue(person.email || "", "EMAIL")))
+      throw new Problem("This test event contains an unapproved attendee.", 403);
     notify = Array.isArray(event.attendees) && event.attendees.length > 0;
     etag = event.etag;
     if (target !== null && end !== null) {

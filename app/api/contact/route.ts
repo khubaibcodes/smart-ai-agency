@@ -1,3 +1,4 @@
+import { isStaging } from "@/lib/sara-deployment";
 import { callWorker } from "@/lib/sara-worker";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
@@ -54,6 +55,7 @@ function getSupabaseAdmin() {
 }
 
 export async function POST(request: Request) {
+  if (isStaging()) return NextResponse.json({error:"Contact submissions are disabled in staging."},{status:503});
   try {
     if (!request.headers.get("content-type")?.startsWith("application/json") || request.headers.get("sec-fetch-site")==="cross-site")
       return NextResponse.json({error:"Invalid submission."},{status:403});

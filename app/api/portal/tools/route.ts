@@ -1,3 +1,4 @@
+import { allowedStagingValue } from "@/lib/sara-deployment";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { account, json, mac } from "@/lib/portal/server";
@@ -44,6 +45,7 @@ export async function POST(req: Request) {
         phone: z.string().regex(/^[+0-9 ()-]{7,25}$/),
       })
       .parse(args);
+    if (!allowedStagingValue(fields.phone, "CALLER")) return json({}, 403);
     return json(await calendar(a, p, { ...fields, ref: call.call_id }));
   } catch {
     return json({

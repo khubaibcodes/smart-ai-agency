@@ -1,8 +1,10 @@
 import Retell from "retell-sdk";
+import { allowedRetellKey, allowedStagingValue, isStaging, allowProvider } from "../sara-deployment";
 import { type Account, Problem, external, origin, mac } from "./server";
 import { z } from "zod";
 export function client(key?: string) {
   if (!key) throw new Problem("Connect Retell first.");
+  if (!allowedRetellKey(key)) throw new Problem("Use the approved staging Retell credential.", 403);
   return new Retell({ apiKey: key, maxRetries: 0, timeout: 10000 });
 }
 export async function voices(key: string) {
@@ -135,6 +137,7 @@ export async function verifyLine(data: unknown) {
       "Check the account SID, token and international phone number.",
     );
   const { sid, token, number } = parsed.data;
+  if (!allowedStagingValue(number, "PHONE")) throw new Problem("Only the dedicated staging line is allowed.", 403);
   const options = {
     headers: {
       Authorization:
@@ -176,8 +179,10 @@ export async function verifyLine(data: unknown) {
 /** Verify an active Retell telephone call before any appointment tool action. */
 export async function verifiedInboundCall(a: Account, callId: string) {
   if (!a.c.retell || !a.c.agent || !a.c.phone || !/^[a-zA-Z0-9_-]{1,150}$/.test(callId)) return false;
+  if (isStaging() && (!allowProvider("PHONE") || !allowedStagingValue(a.c.phone, "PHONE"))) return false;
   const call = await client(a.c.retell).call.retrieve(callId);
   return call.call_type === "phone_call" && call.call_id === callId &&
     call.call_status === "ongoing" && call.direction === "inbound" &&
-    call.agent_id === a.c.agent && call.to_number === a.c.phone;
+    call.agent_id === a.c.agent && call.to_number === a.c.phone &&
+    allowedStagingValue(call.from_number || "", "CALLER");
 }

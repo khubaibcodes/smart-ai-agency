@@ -39,9 +39,10 @@ async def sender(env):
     profile = await fetch("https://openidconnect.googleapis.com/v1/userinfo",
                           headers={"Authorization": "Bearer " + token})
     info = json.loads(await profile.text())
-    if info.get("email") != ADDRESS or info.get("email_verified") is not True:
+    expected = getattr(env,"SARA_STAGING_SENDER",None) if getattr(env,"SARA_STAGING_ID",None) else ADDRESS
+    if not expected or info.get("email") != expected or info.get("email_verified") is not True:
         raise RuntimeError("wrong sender")
-    provider = Sender(None, SimpleNamespace(), identity=MailIdentity(ADDRESS, "Smart AI Solutions"))
+    provider = Sender(None, SimpleNamespace(), identity=MailIdentity(expected, "Smart AI Solutions"))
     provider._access_token = token
     return provider
 
@@ -190,12 +191,45 @@ class Default(WorkerEntrypoint):
         if sent.ok:
             await self.sql("UPDATE sends SET state='sent' WHERE id=? AND stage=?",ident,stage).run()
 
+    async def staging_database_ready(self, stage):
+        """A preview must prove a matching binding before touching any tenant row."""
+        try:
+            row=await self.sql("SELECT identity FROM sara_staging_identity WHERE singleton=1").first()
+            if not row or not hmac.compare_digest(row.identity,stage):
+                return False
+            # Read-only schema probes; a missing migration/version fails closed.
+            await self.sql("SELECT revision,session FROM portal_accounts LIMIT 0").all()
+            await self.sql("SELECT attempt,end_slot,calendar_key FROM portal_bookings LIMIT 0").all()
+            await self.sql("SELECT attempt,new_slot,state FROM portal_booking_changes LIMIT 0").all()
+            await self.sql("SELECT attempt,channel,state FROM portal_booking_notifications LIMIT 0").all()
+            return True
+        except Exception:
+            return False
+
     async def fetch(self, request, env=None, ctx=None):
         if request.method != "POST" or not hmac.compare_digest(
                 request.headers.get("Authorization") or "", "Bearer "+self.env.SARA_BRIDGE_KEY):
             return answer(401)
-        data = json.loads(await request.text())
+        stage = getattr(self.env,"SARA_STAGING_ID",None)
+        requested_stage = request.headers.get("X-Sara-Staging-ID")
+        if stage or requested_stage:
+            if not isinstance(stage,str) or not requested_stage or not re.fullmatch(r"[a-f0-9]{32}",stage) or not hmac.compare_digest(stage,requested_stage):
+                return answer(403)
+            if not await self.staging_database_ready(stage):
+                return answer(503)
+        raw=await request.text()
+        if len(raw)>64000: return answer(413)
+        try:
+            data=json.loads(raw)
+        except (ValueError,TypeError):
+            return answer(400)
+        if not isinstance(data,dict): return answer(400)
         action = data.get("action")
+        if stage:
+            if action=="stage_check":
+                return result_json({"ready":True,"version":"sara-staging-v1"})
+            # No marketing mail, inquiries, AI chat, or public meeting actions.
+            if action!="portal": return answer(403)
         if action=="portal":
             return await portal.handle(self,data,sender,result_json)
         if action in ("slots","reserve","meetingStatus","confirmMeeting","cancelMeeting"):
@@ -254,6 +288,7 @@ class Default(WorkerEntrypoint):
         return answer()
 
     async def scheduled(self, controller, env=None, ctx=None):
+        if getattr(self.env,"SARA_STAGING_ID",None): return
         now = int(time.time())
         await self.sql("DELETE FROM portal_bookings WHERE slot<?",now-604800).run()
         await self.sql("DELETE FROM meetings WHERE slot<? OR (confirmed IS NULL AND created<?)",now-604800,now-86400).run()

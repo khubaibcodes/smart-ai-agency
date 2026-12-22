@@ -5,6 +5,15 @@ CHECK_LEASE=90
 
 async def handle(w,d,sender,reply):
     op=d["op"]
+    stage=getattr(getattr(w,"env",None),"SARA_STAGING_ID",None)
+    owner=getattr(w.env,"SARA_STAGING_OWNER",None) if stage else OWNER
+    allowed={str(owner)}
+    if stage:
+        allowed.update(str(getattr(w.env,"SARA_STAGING_STAFF","") or "").split(","))
+        allowed.discard("")
+        if not owner: return reply({},503)
+        if op in ("request","verify","access") and d.get("email") not in allowed:
+            return reply({},401)
     now=int(time.time())
     if op=="request":
         if not await w.allow("portal-ip:"+d["bucket"],12):
@@ -34,12 +43,12 @@ async def handle(w,d,sender,reply):
         if not d.get("session"):
             return reply({},401)
         row=await w.sql("SELECT * FROM portal_accounts WHERE session=? AND enabled=1 AND until_ts>?",d["session"],now).first()
-    if not row:
+    if not row or (stage and row.email not in allowed):
         return reply({},401)
     if op=="logout":
         await w.sql("UPDATE portal_accounts SET session=NULL WHERE id=?",row.id).run()
     elif op=="access":
-        if row.email!=OWNER or d["email"]==OWNER:
+        if row.email!=owner or d["email"]==owner:
             return reply({},403)
         await w.sql("""INSERT INTO portal_accounts(id,email,enabled) VALUES(?,?,?)
             ON CONFLICT(email) DO UPDATE SET enabled=excluded.enabled,session=NULL,otp=NULL""",
@@ -63,13 +72,13 @@ async def handle(w,d,sender,reply):
         if not change.meta.changes:
             return reply({},409)
     elif op in ("read","tool"):
-        data=dict(id=row.id,config=row.config,revision=row.revision,email=row.email,owner=row.email==OWNER)
+        data=dict(id=row.id,config=row.config,revision=row.revision,email=row.email,owner=row.email==owner)
         if op=="read":
             stats=await w.sql("SELECT count(*) AS n FROM portal_bookings WHERE tenant=? AND state='confirmed' AND slot>=?",row.id,now).first()
             data["upcoming"]=stats.n
-            if row.email==OWNER:
-                clients=await w.sql("SELECT email,enabled FROM portal_accounts WHERE email<>? ORDER BY email LIMIT 200",OWNER).all()
-                data["clients"]=[dict(email=c.email,enabled=bool(c.enabled)) for c in clients.results]
+            if row.email==owner:
+                clients=await w.sql("SELECT email,enabled FROM portal_accounts WHERE email<>? ORDER BY email LIMIT 200",owner).all()
+                data["clients"]=[dict(email=c.email,enabled=bool(c.enabled)) for c in clients.results if not stage or c.email in allowed]
         return reply(data)
     elif op=="booking_lookup":
         b=await w.sql("""SELECT slot,COALESCE(end_slot,slot+3600) AS end_slot,ref,state,attempt,calendar_key

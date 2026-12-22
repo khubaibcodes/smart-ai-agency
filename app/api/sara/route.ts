@@ -1,3 +1,4 @@
+import { isStaging } from "@/lib/sara-deployment";
 import {bridgeKey,worker,callWorker} from "@/lib/sara-worker";
 import { enqueue } from "@/lib/sara-delivery";
 export const maxDuration = 120;
@@ -66,6 +67,7 @@ async function cloud(data: object) {
 }
 const limits = new Map<string, number>();
 export async function POST(req: Request) {
+  if (isStaging()) return answer(503); // Never fall through to the production Blob queue.
   if (
     !req.headers.get("content-type")?.startsWith("application/json") ||
     req.headers.get("sec-fetch-site") === "cross-site" ||

@@ -57,6 +57,7 @@ export type Voice = {
 };
 export type PortalView = {
   email: string;
+  staging: boolean;
   owner: boolean;
   revision: number;
   clients?: { email: string; enabled: boolean }[];
