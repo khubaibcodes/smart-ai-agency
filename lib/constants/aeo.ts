@@ -7,44 +7,20 @@ import type { FaqItem } from "@/lib/types";
 
 export const HOME_FAQ_ITEMS: FaqItem[] = [
   {
-    question: "What is an AI voice receptionist?",
-    answer:
-      "An AI voice receptionist is software that answers your business phone in a natural voice, handles common questions, and books appointments into your live calendar — including after hours, when a human front desk is closed.",
+    question: "Can I keep my business number?",
+    answer: "We’ll check whether your provider supports forwarding busy or unanswered calls. You choose when Sara should pick up.",
   },
   {
-    question: "Can AI book appointments?",
-    answer:
-      "Yes. Sara checks real availability, books the slot while the caller is on the line, and sends an SMS confirmation so the customer leaves with a confirmed time — not a voicemail promise.",
+    question: "Can Sara book appointments?",
+    answer: "With a connected calendar, Sara can check available times and confirm a booking. You can also start with messages only.",
   },
   {
-    question: "How does an AI voice agent work?",
-    answer:
-      "The caller dials your number as usual. Sara greets them, understands what they need, negotiates a time against your calendar, books it, and texts the confirmation. Urgent or complex calls can hand off to a person with the transcript attached.",
+    question: "Can I use Sara in my country?",
+    answer: "We work remotely with businesses worldwide. Tell us your country, time zone and preferred language so we can check local numbers, voice options and messaging support.",
   },
   {
-    question: "How do I never miss a booking call?",
-    answer:
-      "Put an after-hours AI answering service on your existing line. Sara answers on the first rings nights and weekends, books the job, and texts confirmation — so callers don’t hang up or call a competitor.",
-  },
-  {
-    question: "What is an AI receptionist for small business?",
-    answer:
-      "It is a phone receptionist small teams can afford overnight. Smart AI Solutions’ AI receptionist answers when you are with a customer or closed, books the appointment, and texts confirmation.",
-  },
-  {
-    question: "What is an after hours AI receptionist?",
-    answer:
-      "An after hours AI receptionist picks up nights, weekends, and holidays. Sara books a real calendar slot and sends the details by SMS, so the call does not wait until morning.",
-  },
-  {
-    question: "What is an AI answering service for small business?",
-    answer:
-      "An AI answering service for small business takes the call, captures the job, and either books it or hands it to a person with the transcript. It is built for clinics, salons, gyms, HVAC, and plumbing.",
-  },
-  {
-    question: "What is AI appointment booking?",
-    answer:
-      "AI appointment booking means the caller gets a confirmed time on the call. Sara checks live availability, writes the appointment, and texts confirmation before they hang up.",
+    question: "What happens in the demo?",
+    answer: "Use fictional details to try a typical call. The demo won’t book a real appointment or change your phone service.",
   },
 ];
 
@@ -456,8 +432,8 @@ export const PRICING_PAGE: SeoLandingContent = {
   description:
     "AI receptionist and AI voice agent packages from Smart AI Solutions start under USD $1,000. Book a free discovery call for a fixed quote.",
   badge: "Pricing",
-  h1: "AI receptionist pricing, kept simple",
-  lead: "Starter builds stay under USD $1,000. Monthly cost follows call minutes. No surprise invoices.",
+  h1: "AI receptionist pricing",
+  lead: "Start with a free 30-minute call. We’ll agree on call handling, booking rules and ongoing costs before you commit.",
   answerFirst:
     "Smart AI Solutions prices an AI receptionist under USD $1,000 to start, then a monthly fee based on call volume. You get a fixed quote after a free discovery call.",
   sections: [

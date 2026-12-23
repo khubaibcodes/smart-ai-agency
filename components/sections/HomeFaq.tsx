@@ -14,12 +14,12 @@ import {
  */
 export default function HomeFaq() {
   return (
-    <section id="faq" className="scroll-mt-[var(--navbar-h)] bg-brand-bg-2 py-16 md:py-24">
+    <section id="faq" className="scroll-mt-[var(--navbar-h)] bg-brand-bg-2 py-10 md:py-14">
       <FaqSchema items={HOME_FAQ_ITEMS} />
       <div className="container-site max-w-3xl">
         <p className="text-center mono-label">FAQ</p>
         <h2 className="mx-auto mt-3 max-w-xl text-center text-2xl font-bold tracking-[-0.03em] md:text-3xl">
-          What people ask about AI voice receptionists
+          Before your first call
         </h2>
         <p className="mx-auto mt-3 max-w-lg text-center text-sm text-muted-foreground">
           Find more answers on our{" "}

@@ -14,7 +14,7 @@ import {
 export const metadata = createPageMetadata({
   title: DEFAULT_TITLE,
   description:
-    "Smart AI Solutions builds an AI receptionist and AI voice agent that answers calls, books appointments, and texts confirmation — for small businesses worldwide.",
+    "Hear Sara answer a sample call, try a greeting for your business and explore calendar booking for your team.",
   path: "/",
 });
 
@@ -25,17 +25,23 @@ export default function HomePage() {
       <ServiceSchema
         id="ai-voice-receptionist"
         name="AI Voice Receptionist (Sara)"
-        description="AI voice receptionist that answers after hours, books appointments live into your calendar, and sends SMS confirmations for clinics, salons, gyms, and trades."
+        description="AI receptionist for service businesses worldwide, with options for message taking and calendar booking."
         path="/"
       />
       <HomeShortHero />
 
       <TrySara />
-      <CreateYourReceptionist />
+      <details className="sara-extra">
+        <summary>Personalise a demo using your website</summary>
+        <CreateYourReceptionist />
+      </details>
       <BusinessExamples />
       <HomeFaq />
+      <details className="sara-extra">
+        <summary>Browse industries and services</summary>
+        <SeoHubLinks title="Explore Sara by industry" />
+      </details>
       <HomeClose />
-      <SeoHubLinks title="AI receptionist for your business" />
     </>
   );
 }

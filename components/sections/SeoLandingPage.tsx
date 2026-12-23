@@ -1,5 +1,4 @@
 import { BUDGET_OPTIONS } from "@/lib/constants";
-import MonthlyEstimate from "./MonthlyEstimate";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import type { SeoLandingContent } from "@/lib/constants/aeo";
@@ -57,7 +56,7 @@ export default function SeoLandingPage({
         art={art[content.path]}
         action={
           pricing
-            ? ["#budgets", "Compare setup costs"]
+            ? ["#budgets", "See setup budgets"]
             : ["/contact#book", "Book a free call"]
         }
         badge={<SectionBadge>{content.badge}</SectionBadge>}
@@ -67,10 +66,9 @@ export default function SeoLandingPage({
 
       {pricing && (
         <section className="container-site studio-pricing" id="budgets">
-          <h2>Choose a one-time setup budget (USD)</h2>
+          <h2>One-time setup in USD</h2>
           <p>
-            Pick a range to start your enquiry. We’ll confirm the scope and
-            quote monthly call minutes separately.
+            Choose a budget for your quote. We’ll check number availability in your country and price monthly calls and messages separately.
           </p>
           <div className="studio-options">
             {BUDGET_OPTIONS.filter((option) => option.value !== "unsure").map(
@@ -94,83 +92,83 @@ export default function SeoLandingPage({
           </Link>
         </section>
       )}
-      {pricing && <MonthlyEstimate />}
       {showStory ? <HomeStoryGallery /> : null}
 
-      <section className="studio-details py-12 md:py-16">
-        <div className="container-site max-w-3xl">
-          <p className="rounded-2xl border border-brand-primary/20 bg-brand-primary/[0.06] px-5 py-4 text-base leading-relaxed text-[var(--brand-text)] md:text-lg">
-            <span className="mono-label mb-2 block text-brand-primary">
-              At a glance
-            </span>
-            {content.answerFirst}
-          </p>
+      {!pricing && (
+        <section className="studio-details py-12 md:py-16">
+          <div className="container-site max-w-3xl">
+            <p className="rounded-2xl border border-brand-primary/20 bg-brand-primary/[0.06] px-5 py-4 text-base leading-relaxed text-[var(--brand-text)] md:text-lg">
+              <span className="mono-label mb-2 block text-brand-primary">
+                At a glance
+              </span>
+              {content.answerFirst}
+            </p>
 
-          <div className="mt-10 space-y-8">
-            {content.sections.map((section) => (
-              <div key={section.heading}>
-                <h2 className="text-xl font-bold tracking-tight md:text-2xl">
-                  {section.heading}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
-                  {section.body}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {content.bullets?.length ? (
-            <ul className="mt-10 grid gap-3 sm:grid-cols-2">
-              {content.bullets.map((item) => (
-                <li
-                  key={item}
-                  className="panel flex items-start gap-3 bg-card px-4 py-3 text-sm"
-                >
-                  <Check
-                    className="mt-0.5 size-4 shrink-0 text-brand-primary"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
+            <div className="mt-10 space-y-8">
+              {content.sections.map((section) => (
+                <div key={section.heading}>
+                  <h2 className="text-xl font-bold tracking-tight md:text-2xl">
+                    {section.heading}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
+                    {section.body}
+                  </p>
+                </div>
               ))}
-            </ul>
-          ) : null}
+            </div>
 
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="rounded-full">
-              <Link href="/contact#book">
-                Book a Free Call
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="rounded-full"
-            >
-              <Link href="/#talk-to-sara">Hear a sample call</Link>
-            </Button>
-          </div>
-
-          <nav className="mt-14" aria-label="Related pages">
-            <p className="mono-label">Related</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {content.related.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex min-h-11 items-center rounded-full bg-brand-primary px-4 text-sm font-semibold text-white shadow-sm shadow-brand-primary/20 transition-colors hover:bg-brand-primary-dark"
+            {content.bullets?.length ? (
+              <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+                {content.bullets.map((item) => (
+                  <li
+                    key={item}
+                    className="panel flex items-start gap-3 bg-card px-4 py-3 text-sm"
                   >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-      </section>
+                    <Check
+                      className="mt-0.5 size-4 shrink-0 text-brand-primary"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
 
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg" className="rounded-full">
+                <Link href="/contact#book">
+                  Book a Free Call
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="rounded-full"
+              >
+                <Link href="/#talk-to-sara">Hear a sample call</Link>
+              </Button>
+            </div>
+
+            <nav className="mt-14" aria-label="Related pages">
+              <p className="mono-label">Related</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {content.related.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex min-h-11 items-center rounded-full bg-brand-primary px-4 text-sm font-semibold text-white shadow-sm shadow-brand-primary/20 transition-colors hover:bg-brand-primary-dark"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        </section>
+      )}
       {content.faqs?.length ? (
         <FaqSection items={content.faqs} schema subtitle="Straight answers." />
       ) : null}

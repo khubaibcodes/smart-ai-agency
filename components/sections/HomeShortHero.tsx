@@ -422,8 +422,8 @@ export default function HomeShortHero() {
               ))}
             </h1>
             <p>
-              When you can’t pick up, Sara answers questions, checks your
-              calendar and texts a booking confirmation.
+              Sara answers calls when you’re busy, takes messages and checks
+              your calendar for available times.
             </p>
             <div className="sara-actions">
               <button onClick={toggleFromHero} aria-controls="talk-to-sara">
@@ -431,7 +431,7 @@ export default function HomeShortHero() {
                 {label}
               </button>
               <a href="#try-sara">
-                Try Sara live <ArrowUpRight size={18} />
+                Try a free demo <ArrowUpRight size={18} />
               </a>
             </div>
             {error && (
@@ -480,42 +480,7 @@ export default function HomeShortHero() {
           setTouching={setTouching}
         />
       </div>
-      <section id="while-you-work" className="container-site sara-steps">
-        <h2>What happens while you work?</h2>
-        <div>
-          {[
-            ["phone", "Sara picks up"],
-            ["calendar", "She finds a time"],
-            ["sms", "The customer gets a text"],
-          ].map(([src, title]) => (
-            <article key={src}>
-              <Image
-                width={170}
-                height={170}
-                src={"/sara/" + src + ".webp"}
-                unoptimized
-                alt=""
-              />
-              <h3>{title}</h3>
-              {/* Reserve the tallest copy so switching demos never moves the player below. */}
-              <div className="step-copy">
-                {SARA_BUSINESS_DEMOS.map((sample) => {
-                  const [job, when, note] = sample.confirmation.lines;
-                  return (
-                    <p key={sample.id} aria-hidden={sample.id !== demo.id}>
-                      {src === "phone"
-                        ? sample.turns[0].text
-                        : src === "calendar"
-                          ? job + " · " + when
-                          : note}
-                    </p>
-                  );
-                })}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <div id="while-you-work" />
       <section
         ref={sampleSection}
         id="talk-to-sara"

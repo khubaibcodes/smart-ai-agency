@@ -420,7 +420,7 @@ export const HOME_SHORT = {
     { label: "Any booking business", line: "AI receptionist that fits" },
   ],
   close: {
-    question: "What would you stop missing tomorrow?",
+    question: "How would Sara handle your calls?",
     cta: { label: "Book a Free Call", href: "/contact#book" },
   },
 } as const;

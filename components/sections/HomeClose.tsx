@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 export default function HomeClose() {
   return (
-    <section id="contact" className="scroll-mt-[var(--navbar-h)] py-16 sm:py-20 md:py-28">
+    <section id="contact" className="scroll-mt-[var(--navbar-h)] py-10 md:py-14">
       <div className="container-site">
         <div className="panel depth-card relative mx-auto max-w-3xl overflow-hidden bg-card px-5 py-10 text-center sm:px-10 sm:py-12 md:py-14">
           <div
@@ -14,7 +14,7 @@ export default function HomeClose() {
             aria-hidden="true"
           />
           <p className="relative mono-label">Next step</p>
-          <h2 className="relative mx-auto mt-4 max-w-xl text-2xl font-bold tracking-[-0.03em] sm:text-3xl md:text-[2.5rem]">
+          <h2 className="relative mx-auto mt-4 max-w-xl text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl md:text-[2.5rem]">
             {HOME_SHORT.close.question}
           </h2>
           <p className="relative mx-auto mt-3 max-w-md text-sm text-muted-foreground">

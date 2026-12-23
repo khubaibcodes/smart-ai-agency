@@ -143,8 +143,7 @@ export default function TrySara({ landing }: { landing?: string }) {
               <AudioLines size={16} /> Live AI demo
             </span>
             <h2 id="try-title">
-              Try Sara for <br />
-              Your Business
+              Try Sara for your business
             </h2>
             <p>
               {page
@@ -197,10 +196,9 @@ export default function TrySara({ landing }: { landing?: string }) {
               </div>
             ) : (
               <form onSubmit={submit}>
-                <h3>Get your free demo & report</h3>
+                <h3>Get a free call summary</h3>
                 <p>
-                  Hear your greeting, get a sample callback note and choose one
-                  improvement to test this week.
+                  See how Sara would greet a caller and what your team would receive.
                 </p>
                 <label>
                   Business name

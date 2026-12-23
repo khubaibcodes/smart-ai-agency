@@ -11,7 +11,7 @@ export default async function Resources(){
  <div className="container-site">
  <p className="mono-label">Sara · Field guides</p>
  <h1 className="mt-5 max-w-3xl text-4xl font-bold md:text-6xl">What to ask when a customer calls</h1>
- <p className="mt-5 mb-10 max-w-2xl text-lg leading-relaxed text-slate-600">Pick your industry for a callback checklist, a sample conversation and a calculator for missed enquiries. Built for teams in Australia, New Zealand and other English-speaking markets.</p>
+ <p className="mt-5 mb-10 max-w-2xl text-lg leading-relaxed text-slate-600">Pick your industry for a callback checklist, a sample conversation and a calculator for missed enquiries. Choose your currency and use your own booking values.</p>
  <div className="grid gap-6 md:grid-cols-2">{guides.map(g=>{
  const p=pages.find(v=>v.slug===g.industry)!;
  return <article key={g.slug} className="rounded-3xl border border-blue-100 bg-white p-7 shadow-[0_5px_0_#dce8fb,0_18px_40px_-22px_#18357544]">

@@ -35,19 +35,19 @@ export function CallPlayer({page:p}:{page:(typeof pages)[number]}){
 
 export function MissedCalls({initial,industry}:{initial:number;industry:string}){
  const changed=useRef(false);
- const [calls,setCalls]=useState("12"), [rate,setRate]=useState(25),[value,setValue]=useState(String(initial)),[currency,setCurrency]=useState("AUD");
+ const [calls,setCalls]=useState("12"), [rate,setRate]=useState(25),[value,setValue]=useState(String(initial)),[currency,setCurrency]=useState("USD");
  const bookings=Number(calls)*rate/100;
- const money=new Intl.NumberFormat("en-AU",{style:"currency",currency,maximumFractionDigits:0});
+ const money=new Intl.NumberFormat("en-US",{style:"currency",currency,maximumFractionDigits:0});
  function numberInput(label:string,v:string,update:(s:string)=>void){
   return <label>{label}<input type="number" inputMode="numeric" min="0" max="1000000" value={v} onChange={e=>{const x=e.currentTarget.value;update(x===""?"":String(Math.max(0,Math.min(1000000,Math.trunc(Number(x))))))}}/></label>
  }
  return <section className="industry-calc" id="missed-calls"><div className="container-site industry-grid">
  <div><small>Missed call calculator</small><h2>What could those calls be worth?</h2>
- <p>Try your own numbers. The starting values are examples.</p>
+ <p>Try your own numbers. Starting values are examples. Changing currency only changes the label.</p>
  <div className="calc-fields" onChange={()=>{if(!changed.current){changed.current=true;measure(industry,"calculator")}}}>
  {numberInput("Missed calls per month",calls,setCalls)}
  {numberInput("Average booking value",value,setValue)}
- <label>Currency<select value={currency} onChange={e=>setCurrency(e.target.value)}>{["AUD","NZD","USD","GBP","CAD"].map(c=><option key={c}>{c}</option>)}</select></label>
+ <label>Currency<select value={currency} onChange={e=>setCurrency(e.target.value)}>{["USD","EUR","GBP","CAD","AUD","NZD","AED","SGD","INR","PKR","ZAR"].map(c=><option key={c}>{c}</option>)}</select></label>
  <label>Share likely to book · {rate}%<input type="range" min="0" max="100" value={rate} onChange={e=>setRate(+e.target.value)}/></label>
  </div></div>
  <div className="calc-total"><small>Potential revenue per month · {currency}</small>

@@ -8,13 +8,13 @@ import { AGENCY, FOOTER_COMPANY_LINKS, FOOTER_SERVICE_LINKS } from "@/lib/consta
 export default function Footer() {
   return (
     <footer className="bg-[#E7F0FA]">
-      <div className="container-site grid gap-10 py-12 sm:grid-cols-2 sm:py-14 lg:grid-cols-4">
-        <div className="text-center sm:text-left">
+      <div className="container-site grid grid-cols-2 gap-x-4 gap-y-8 py-10 sm:gap-8 lg:grid-cols-4">
+        <div className="col-span-2 text-center sm:text-left lg:col-span-1">
         <div className="flex justify-center sm:justify-start">
           <BrandLogo size="sm" />
         </div>
           <p className="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground sm:mx-0">
-            Intelligent AI solutions for forward-thinking international businesses.
+            AI receptionists and booking tools for service businesses worldwide.
           </p>
           <div className="mt-5 flex justify-center gap-2.5 sm:justify-start">
             <a
@@ -96,9 +96,9 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div className="text-center sm:text-left">
+        <div className="col-span-2 text-center sm:text-left lg:col-span-1">
           <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider">Contact</h4>
-          <ContactDetails variant="list" />
+          <ContactDetails variant="list" className="[overflow-wrap:anywhere]" />
         </div>
       </div>
 
