@@ -9,7 +9,9 @@ export function client(key?: string) {
 export async function voices(key: string) {
   const rows = await client(key).voice.list();
   return rows
-    .filter((v) => ["platform", "openai", "cartesia"].includes(v.provider))
+    // Sara uses a cascading model. OpenAI live voices require speech-to-speech.
+    .filter((v) => ["platform", "elevenlabs", "cartesia"].includes(v.provider)
+      && !/^openai-/i.test(v.voice_id))
     .slice(0, 120)
     .map((v) => ({
       id: v.voice_id,
@@ -32,6 +34,8 @@ export async function sync(a: Account, save: () => Promise<void>) {
     );
   if (!p) throw new Problem("Save your business profile first.");
   const api = client(c.retell);
+  if (/^openai-/i.test(p.voice))
+    throw new Problem("This voice requires a different Retell model. Reload voices and save a compatible voice first.");
   if (!c.voices?.some((v) => v.id === p.voice && v.gender === p.gender))
     throw new Problem("Select a Retell voice and save your profile.");
   if (p.booking && !c.refresh)

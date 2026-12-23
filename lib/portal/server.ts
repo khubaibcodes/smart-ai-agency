@@ -123,7 +123,7 @@ export function publicView(a: Account): PortalView {
     phone: c.phone || "",
     upcoming: a.upcoming,
     synced: !!c.profile && agentSnapshot(c.profile) === c.synced,
-    voices: c.voices || [],
+    voices: (c.voices || []).filter((v) => !/^openai-/i.test(v.id)),
     numbers: Object.keys(c.trunks || {}),
   };
 }

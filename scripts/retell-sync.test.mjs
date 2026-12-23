@@ -72,6 +72,27 @@ function setup() {
   return { api, run, requests, read: () => stored };
 }
 
+test("cascading model excludes live-only voices and blocks cached Quartz before writes", async () => {
+  const profile = load("profile", { zod: { z } });
+  const rows = [
+    { voice_id: "openai-Quartz", provider: "openai", gender: "female" },
+    { voice_id: "demo-compatible", provider: "elevenlabs", gender: "female" },
+  ];
+  class Mock {
+    voice = { list: async () => rows };
+  }
+  const { voices, sync } = load("providers", {
+    "retell-sdk": Mock, "./profile": profile, "./server": { Problem: Error }, zod: { z },
+  });
+  const choices = await voices("mock");
+  assert.equal(choices.length, 1);
+  assert.equal(choices[0].id, "demo-compatible");
+  const c = { retell: "mock", profile: { voice: "openai-Quartz", gender: "female" },
+    voices: [{ id: "openai-Quartz", gender: "female" }] };
+  await assert.rejects(sync({ c }, assert.fail), /Reload voices/);
+  assert.equal(c.pendingCreation, undefined);
+});
+
 test("definite rejection preserves the model for a manual retry and hides provider details", async () => {
   const { api, run, requests, read } = setup();
   const create = api.agent.create;
