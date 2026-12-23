@@ -104,7 +104,8 @@ export async function POST(req: NextRequest) {
       c.retell = key;
       c.voices = rows;
     } else if (op === "sync") {
-      await sync(a);
+      await sync(a, () => save(a, s));
+      return json(publicView(a));
     } else if (op === "calls") {
       if (!c.agent) return json({ calls: [] });
       const rows = await client(c.retell).call.list({

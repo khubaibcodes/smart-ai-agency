@@ -21,9 +21,15 @@ export async function voices(key: string) {
         : "",
     }));
 }
-export async function sync(a: Account) {
+export async function sync(a: Account, save: () => Promise<void>) {
   const c = a.c,
     p = c.profile;
+  if (c.pendingCreation)
+    throw new Problem(
+      "A previous Retell " + c.pendingCreation +
+        " request is unresolved. Check the workspace before creating another.",
+      409,
+    );
   if (!p) throw new Problem("Save your business profile first.");
   const api = client(c.retell);
   if (!c.voices?.some((v) => v.id === p.voice && v.gender === p.gender))
@@ -53,6 +59,7 @@ export async function sync(a: Account) {
     speak_after_execution: true,
   });
   const llmBody = {
+    start_speaker: "agent" as const,
     model_config: {
       type: "cascading" as const,
       primary: { model: "gpt-5-mini" as const },
@@ -106,23 +113,77 @@ export async function sync(a: Account) {
         : []),
     ],
   };
-  const llm = c.llm
-    ? await api.llm.update(c.llm, llmBody)
-    : await api.llm.create(llmBody);
-  c.llm = llm.llm_id;
+  async function checkpoint(stage: string) {
+    try {
+      await save();
+    } catch (error) {
+      if (error instanceof Problem && [401, 409].includes(error.status))
+        throw error;
+      throw new Problem("Could not save " + stage + ". Refresh and check the workspace before retrying.", 502);
+    }
+  }
+
+  // Reserve creates with the portal's revision check. A lost response must
+  // never turn a manual retry into another billable resource.
+  async function provision(
+    kind: "model" | "agent",
+    existing: string | undefined,
+    request: () => Promise<string>,
+  ) {
+    if (!existing) {
+      c.pendingCreation = kind;
+      await checkpoint("the " + kind + " reservation");
+    }
+    let id: string;
+    try {
+      id = await request();
+      if (typeof id !== "string" || !id.trim() || (existing && id !== existing))
+        throw new Error("Unexpected resource ID");
+    } catch (error) {
+      // Never forward SDK messages, request bodies or headers to the browser.
+      const status = (error as { status?: unknown } | null)?.status;
+      const code = typeof status === "number" && Number.isInteger(status) &&
+        status >= 400 && status <= 599 ? status : 0;
+      const operation = kind + (existing ? " update" : " creation");
+      if ([400, 401, 403, 404, 422, 429].includes(code)) {
+        if (!existing) {
+          delete c.pendingCreation;
+          await checkpoint("the rejected " + kind + " request");
+        }
+        const hint = code === 401 || code === 403 ? "Check Retell access."
+          : code === 429 ? "Wait before retrying."
+          : kind === "model" ? "Check the model settings." : "Check the voice and response model.";
+        throw new Problem("Retell rejected " + operation + " (" + code + "). " + hint + " Refresh Sara Studio.", 502);
+      }
+      throw new Problem("Retell " + operation + " could not be confirmed" +
+        (code ? " (" + code + ")" : "") + ". Check the workspace before retrying.", 502);
+    }
+    delete c.pendingCreation;
+    return id;
+  }
+  c.llm = await provision("model", c.llm, async () => {
+    const model = c.llm
+      ? await api.llm.update(c.llm, llmBody)
+      : await api.llm.create(llmBody);
+    return model.llm_id;
+  });
+  // The agent reservation also persists the model ID before agent creation.
   const body = {
     agent_name: p.business + " · " + p.agent,
-    response_engine: { type: "retell-llm" as const, llm_id: llm.llm_id },
+    response_engine: { type: "retell-llm" as const, llm_id: c.llm },
     voice_id: p.voice,
     voice_speed: p.speed,
     max_call_duration_ms: 300000,
     data_storage_setting: "basic_attributes_only" as const,
   };
-  const agent = c.agent
-    ? await api.agent.update(c.agent, body)
-    : await api.agent.create(body);
-  c.agent = agent.agent_id;
+  c.agent = await provision("agent", c.agent, async () => {
+    const agent = c.agent
+      ? await api.agent.update(c.agent, body)
+      : await api.agent.create(body);
+    return agent.agent_id;
+  });
   c.synced = agentSnapshot(p);
+  await checkpoint("the synced agent");
 }
 export const twilioFields = z.object({
   sid: z.string().regex(/^AC[0-9a-fA-F]{32}$/),

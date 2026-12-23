@@ -75,6 +75,7 @@ type Config = {
   retell?: string;
   voices?: Voice[];
   llm?: string;
+  pendingCreation?: "model" | "agent";
   agent?: string;
   synced?: string;
   refresh?: string;
