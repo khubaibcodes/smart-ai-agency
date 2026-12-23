@@ -15,11 +15,22 @@ type Dependencies = {
   ) => Promise<
     {
       approval?: string;
+      prepared?: boolean;
+      callStarted?: boolean;
+      maxDurationMs?: number;
       expiresAt?: number;
     } & Partial<Gateway>
   >;
   microphone: () => Promise<MediaStream>;
 };
+export function validApproval(data: Awaited<ReturnType<Dependencies["post"]>>) {
+  return data?.prepared === true &&
+    data.callStarted === false &&
+    data.maxDurationMs === 60000 &&
+    typeof data.approval === "string" &&
+    /^[a-zA-Z0-9_-]{1,64}$/.test(data.approval)
+    ? data.approval : undefined;
+}
 export const browser: Dependencies = {
   async load() {
     if (
@@ -50,12 +61,15 @@ export const browser: Dependencies = {
 // details, retry a failed issuance or initiate a second call on reconnect.
 export function beginTest(
   revision: number,
+  expectedApproval: string,
   status: (message: string, done: boolean, resume?: () => void) => void,
   deps = browser,
+  onIssuing?: () => void,
 ) {
   const abort = new AbortController();
   let client: VoiceClient | undefined;
   let ended = false;
+  let issuing = false;
   const finish = (message = "Test stopped.") => {
     if (ended) return;
     ended = true;
@@ -70,19 +84,23 @@ export function beginTest(
     status(message, true);
   };
   let timer = setTimeout(() => finish("Setup timed out."), 45000);
-  const fail = () =>
-    finish(
-      "Test unavailable. Check microphone permission and ask the agency to review access.",
-    );
+  const fail = () => finish(issuing
+    ? "Retell could not confirm the voice session. This attempt may have been used."
+    : "Could not confirm test access. No voice session was requested.");
   async function run() {
     const Client = await deps.load();
-    if (ended || !Client) return fail();
-    const { approval } = await deps.post(
+    if (ended) return;
+    if (!Client) return finish("This browser cannot start a Retell voice test.");
+    const approval = validApproval(await deps.post(
       { op: "prepare", revision },
       abort.signal,
-    );
-    if (ended || !approval) return fail();
-    const stream = await deps.microphone();
+    ));
+    if (ended) return;
+    if (!approval) return finish("The test window is closed. Request a new window for this workspace.");
+    if (approval !== expectedApproval)
+      return finish("Test approval changed. Refresh the workspace before continuing.");
+    const stream = await deps.microphone().catch(() => null);
+    if (!stream) return finish("Microphone access is unavailable. Check your browser permissions.");
     stream.getTracks().forEach((track) => track.stop());
     if (ended) return;
     client = new Client();
@@ -111,6 +129,9 @@ export function beginTest(
         resume,
       );
     });
+    if (ended) return;
+    issuing = true;
+    onIssuing?.();
     const grant = await deps.post(
       { op: "issue", revision, approval, consent: true },
       abort.signal,
@@ -118,11 +139,11 @@ export function beginTest(
     if (ended) return;
     const { accessToken, callId, iceServers, transport, expiresAt } = grant;
     if (
-      !accessToken ||
-      !callId ||
+      typeof accessToken !== "string" || !accessToken.trim() ||
+      typeof callId !== "string" || !callId.trim() ||
       transport !== "gateway" ||
-      !iceServers ||
-      !expiresAt ||
+      !Array.isArray(iceServers) ||
+      typeof expiresAt !== "number" || !Number.isSafeInteger(expiresAt) ||
       expiresAt <= Date.now() ||
       expiresAt > Date.now() + 120000
     )

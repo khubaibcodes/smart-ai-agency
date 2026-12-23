@@ -449,8 +449,35 @@ test("ambiguous reservations, upstream errors and invalid grants never retry", a
   }
 });
 
+const browserApproval = {
+  prepared: true, callStarted: false, maxDurationMs: 60000, approval: "trial",
+};
+
+test("changed, expired or unsafe approval stops before microphone and issuance", async () => {
+  const f = fixture();
+  for (const patch of [
+    { approval: "replacement" }, { approval: undefined }, { prepared: false },
+    { maxDurationMs: 61000 }, { callStarted: true }, { approval: " " },
+  ]) {
+    const steps = [];
+    const stop = f.begin(7, "trial", (_, done) => {
+      if (done) steps.push("done");
+    }, {
+      load: async () => class {},
+      post: async ({ op }) => {
+        steps.push(op);
+        return { ...browserApproval, ...patch };
+      },
+      microphone: async () => { steps.push("mic"); throw Error(); },
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(steps, ["prepare", "done"]);
+    stop();
+  }
+});
+
 test("browser requires SDK, microphone, valid session and cleans up once", async () => {
-  for (const mode of ["absent", "denied", "expired", "ok", "cancel"]) {
+  for (const mode of ["absent", "denied", "expired", "malformed", "lost", "ok", "cancel"]) {
     const f = fixture();
     const events = [],
       handlers = {};
@@ -458,6 +485,7 @@ test("browser requires SDK, microphone, valid session and cleans up once", async
     const until = () => new Promise((resolve) => setImmediate(resolve));
     const stop = f.begin(
       7,
+      "trial",
       (_, done) => {
         if (done) events.push("done");
       },
@@ -491,7 +519,8 @@ test("browser requires SDK, microphone, valid session and cleans up once", async
         },
         async post({ op }) {
           events.push(op);
-          if (op === "prepare") return { approval: "trial" };
+          if (op === "prepare") return browserApproval;
+          if (mode === "lost") throw Error("simulated disconnect");
           if (mode === "cancel")
             await new Promise((resolve) => {
               release = resolve;
@@ -501,10 +530,11 @@ test("browser requires SDK, microphone, valid session and cleans up once", async
             callId: "sample",
             iceServers: [],
             transport: "gateway",
-            expiresAt: mode === "expired" ? 1 : f.grant.expires_at,
+            expiresAt: mode === "expired" ? 1 : mode === "malformed" ? "invalid" : f.grant.expires_at,
           };
         },
       },
+      () => events.push("issuing"),
     );
     await until();
     if (mode === "ok") handlers.call_ended();
@@ -518,6 +548,8 @@ test("browser requires SDK, microphone, valid session and cleans up once", async
       !["absent", "denied"].includes(mode),
     );
     assert.equal(events.includes("released"), events.includes("issue"));
+    assert.equal(events.filter(x => x === "issuing").length, events.includes("issue") ? 1 : 0);
+    if (events.includes("issue")) assert.ok(events.indexOf("issuing") < events.indexOf("issue"));
     assert.equal(
       events.filter((x) => x === "stop").length,
       events.includes("issue") ? 1 : 0,
@@ -562,6 +594,7 @@ test("installed Retell adapter joins a simulated gateway, resumes audio and clos
   let resume;
   const stop = f.begin(
     7,
+    "trial",
     (_, done, play) => {
       if (play) resume = play;
       if (done) calls.push("finished");

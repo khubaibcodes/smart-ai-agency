@@ -672,6 +672,41 @@ export default function Portal() {
           )}
           {page === 2 && (
             <>
+              <BrowserVoice
+                key={a.email + ":" + a.revision}
+                account={a}
+                dirty={dirty || busy}
+                connections={() => move(5)}
+              >
+                <p>{greeting}</p>
+                <LiveConversation
+                  key={JSON.stringify(p)}
+                  profile={{
+                    name: p.business || "Example business",
+                    description:
+                      p.style + " · " + p.industry + " " + p.instructions,
+                    services: p.services.split("\n"),
+                    hours: [
+                      p.days.map((i) => days[i]).join(", ") +
+                        " " +
+                        hours(p.start) +
+                        " to " +
+                        hours(p.end) +
+                        " " +
+                        p.zone,
+                    ],
+                  }}
+                  agentName={p.agent || "Sara"}
+                  locale={
+                    p.accent && p.accent !== "Any"
+                      ? accents[p.accent]
+                      : undefined
+                  }
+                  voice={p.gender}
+                  speed={p.speed}
+                  greeting={greeting}
+                />
+              </BrowserVoice>
               <Agents p={p} edit={edit} />
               <section className="sp-card sp-stack">
                 <h2>Make the voice your own</h2>
@@ -722,8 +757,14 @@ export default function Portal() {
                   voices={a.voices}
                   connected={a.retell}
                 />
-                {voice?.url && (
-                  <audio controls preload="none" src={voice.url} />
+                {voice && (
+                  <div>
+                    <p>Retell voice sample · {voice.name}</p>
+                    {voice.url ? (
+                      <audio key={voice.url} aria-label={"Recorded sample of " + voice.name}
+                        controls preload="none" src={voice.url} />
+                    ) : <p>No recording available for this voice.</p>}
+                  </div>
                 )}
                 <label>
                   Speaking speed · {p.speed.toFixed(2)}×
@@ -746,45 +787,6 @@ export default function Portal() {
                   />
                 </label>
                 {saveButton(3)}
-              </section>
-              {process.env.NEXT_PUBLIC_SARA_VOICE_TEST === "yes" &&
-                a.synced && !a.phone && !dirty && !busy && (
-                  <BrowserVoice key={a.revision} revision={a.revision} />
-                )}
-              <section className="sp-card">
-                <h2>Practice conversation</h2>
-                <p>{greeting}</p>
-                <p>
-                  This preview uses your browser’s available voices and
-                  Cloudflare AI. Phone voices may sound different.
-                </p>
-                <LiveConversation
-                  key={JSON.stringify(p)}
-                  profile={{
-                    name: p.business || "Example business",
-                    description:
-                      p.style + " · " + p.industry + " " + p.instructions,
-                    services: p.services.split("\n"),
-                    hours: [
-                      p.days.map((i) => days[i]).join(", ") +
-                        " " +
-                        hours(p.start) +
-                        " to " +
-                        hours(p.end) +
-                        " " +
-                        p.zone,
-                    ],
-                  }}
-                  agentName={p.agent || "Sara"}
-                  locale={
-                    p.accent && p.accent !== "Any"
-                      ? accents[p.accent]
-                      : undefined
-                  }
-                  voice={p.gender}
-                  speed={p.speed}
-                  greeting={greeting}
-                />
               </section>
             </>
           )}
