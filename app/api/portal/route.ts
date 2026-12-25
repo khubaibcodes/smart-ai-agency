@@ -141,7 +141,7 @@ export async function POST(req: NextRequest) {
       });
     } else if (op === "availability") {
       if (!c.profile) throw new Problem("Save a profile first.");
-      return json(await calendar(a, c.profile));
+      return json(await calendar(a, c.profile, undefined, true));
     } else if (op === "disconnect") {
       delete c.refresh;
     } else if (op === "twilio" || op === "activate") {
