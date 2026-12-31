@@ -7,6 +7,9 @@
 
 export const ASSETS = {
   favicon: "/favicon.svg",
-  appleIcon: "/apple-icon.svg",
+  /** For Safari and older browsers, which look for this file. */
+  faviconIco: "/favicon.ico",
+  /** iPhones ignore SVG here, so this one is a PNG. */
+  appleIcon: "/apple-icon.png",
   shareCard: "/images/share-card.jpg",
 } as const;

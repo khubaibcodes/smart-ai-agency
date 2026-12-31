@@ -71,9 +71,11 @@ export const rootMetadata: Metadata = {
   creator: siteName,
   robots: { index: true, follow: true },
   icons: {
-    icon: [{ url: ASSETS.favicon, type: "image/svg+xml" }],
-    shortcut: [ASSETS.favicon],
-    apple: [{ url: ASSETS.appleIcon, type: "image/svg+xml" }],
+    icon: [
+      { url: ASSETS.faviconIco, sizes: "32x32" },
+      { url: ASSETS.favicon, type: "image/svg+xml" },
+    ],
+    apple: [{ url: ASSETS.appleIcon, sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",
