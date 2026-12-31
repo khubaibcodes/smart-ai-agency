@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site-url";
 import { fetchPublicPage } from "./public-fetch";
 import type { BusinessProfile } from "./types";
 
@@ -68,7 +69,7 @@ export async function scrapeBusinessSite(rawUrl: string): Promise<BusinessProfil
   const url = normalizeUrl(rawUrl);
   const html = await fetchPublicPage(url, {
     "User-Agent":
-      "SmartAISolutionsBot/1.0 (+https://smartaisolutions.com; demo receptionist builder)",
+      `SmartAISolutionsBot/1.0 (+${SITE_URL}; demo receptionist builder)`,
     Accept: "text/html,application/xhtml+xml",
   });
 

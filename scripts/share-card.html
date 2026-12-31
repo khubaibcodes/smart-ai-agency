@@ -1,0 +1,165 @@
+<!doctype html>
+<!--
+  Source of public/images/share-card.jpg, the picture shown when a link to the
+  site is shared. To change it, edit this file, open it in a 1200x630 browser
+  window and save a screenshot as a JPEG. Keep it under 300 KB: WhatsApp may
+  leave out larger pictures.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Share card</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Manrope:wght@700;800&display=block"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #fffdf8;
+        color: #122038;
+        font-family: Inter, sans-serif;
+      }
+      .photo {
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 610px;
+        /* Cropped to leave out the message card printed on this photo. */
+        background: url("../public/images/story-plumber.jpg") -112px 0 / auto 700px;
+      }
+      .photo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #fffdf8 0, #fffdf800 26%);
+      }
+      .copy {
+        position: absolute;
+        inset: 54px auto 54px 64px;
+        display: flex;
+        flex-direction: column;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font: 800 34px Manrope, sans-serif;
+        letter-spacing: -0.02em;
+      }
+      .brand i {
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        background: #dbe7ff;
+        color: #184ccb;
+      }
+      .brand b {
+        color: #184ccb;
+      }
+      h1 {
+        margin-top: auto;
+        font: 800 75px/1.06 Manrope, sans-serif;
+        letter-spacing: -0.045em;
+      }
+      h1 em {
+        color: #184ccb;
+        font-style: normal;
+      }
+      p {
+        margin: 22px 0 auto;
+        color: #44536c;
+        font-size: 27px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+      .tag {
+        align-self: flex-start;
+        padding: 14px 24px;
+        border-radius: 16px;
+        background: #184ccb;
+        color: #fff;
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .note {
+        position: absolute;
+        right: 40px;
+        bottom: 40px;
+        padding: 22px 30px 24px;
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 16px 44px #12203840;
+      }
+      .note small {
+        color: #184ccb;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+      }
+      .note strong {
+        display: block;
+        margin: 6px 0 8px;
+        font: 800 29px Manrope, sans-serif;
+        letter-spacing: -0.02em;
+      }
+      .note span {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #15744a;
+        font-size: 22px;
+        font-weight: 600;
+      }
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="photo"></div>
+    <div class="copy">
+      <div class="brand">
+        <i>
+          <svg width="36" height="36" viewBox="0 0 24 24">
+            <path d="M12 18V5" />
+            <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" />
+            <path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5" />
+            <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77" />
+            <path d="M18 18a4 4 0 0 0 2-7.464" />
+            <path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517" />
+            <path d="M6 18a4 4 0 0 1-2-7.464" />
+            <path d="M6.003 5.125a4 4 0 0 0-2.526 5.77" />
+          </svg>
+        </i>
+        <div>Smart <b>AI</b> Solutions</div>
+      </div>
+      <h1>Keep working.<br /><em>Sara answers<br />the phone.</em></h1>
+      <p>She takes messages and checks<br />your calendar when you’re busy.</p>
+      <div class="tag">24/7 AI receptionist</div>
+    </div>
+    <div class="note">
+      <small>EXAMPLE CALL</small>
+      <strong>Leaking kitchen tap</strong>
+      <span>
+        <svg width="24" height="24" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <path d="m8 12 3 3 5-6" />
+        </svg>
+        Message taken
+      </span>
+    </div>
+  </body>
+</html>

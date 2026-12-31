@@ -15,8 +15,6 @@ smart-ai-agency/
 ├── app/
 │   ├── layout.tsx                 # Root layout, 3 fonts, global SEO, JSON-LD
 │   ├── globals.css                # Brand design system (near-black + violet)
-│   ├── opengraph-image.tsx        # Generated share card (build-time)
-│   ├── twitter-image.tsx          # Re-export of the OG card
 │   ├── sitemap.ts                 # Dynamic sitemap
 │   ├── robots.ts                  # Dynamic robots.txt (AI crawlers named explicitly)
 │   ├── llms.txt/route.ts          # Plain-language brief for AI answer engines

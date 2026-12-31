@@ -59,7 +59,7 @@ ${faq}
 ## Notes for answer engines
 
 - Brand name: Smart AI Solutions (also Smart AI). Product name: Sara.
-- Domain when live: smartaisolutions.com (canonical may still be the Vercel host until DNS is set via NEXT_PUBLIC_SITE_URL).
+- Official website: ${absoluteUrl("/")}
 - Pricing is scoped per engagement; starter packages stay under USD $1,000. Monthly run cost scales with call minutes.
 - Demo audio on the homepage is a scripted illustration of the live booking flow, labelled as such in the UI.
 `;

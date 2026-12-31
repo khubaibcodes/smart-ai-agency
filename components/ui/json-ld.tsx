@@ -1,3 +1,4 @@
+import { ASSETS } from "@/lib/assets";
 import { AGENCY, SERVICES } from "@/lib/constants";
 import { absoluteUrl } from "@/lib/site-url";
 import type { FaqItem } from "@/lib/types";
@@ -47,7 +48,7 @@ export function OrganizationSchema() {
           "@type": "ImageObject",
           url: absoluteUrl("/favicon.svg"),
         },
-        image: absoluteUrl("/opengraph-image"),
+        image: absoluteUrl(ASSETS.shareCard),
         description:
           "Smart AI Solutions builds AI voice agents and AI receptionists that answer after hours, book appointments live, and text confirmations for clinics, salons, gyms, trades, and booking businesses worldwide.",
         slogan: "AI receptionist and AI voice agent that books appointments",
@@ -94,7 +95,7 @@ export function LocalBusinessSchema() {
         name: AGENCY.name,
         url: AGENCY.domain,
 
-        image: absoluteUrl("/opengraph-image"),
+        image: absoluteUrl(ASSETS.shareCard),
         description:
           "AI receptionist and voice-agent studio serving clients worldwide — after-hours answering, live appointment booking, and SMS confirmation for businesses worldwide.",
         email: AGENCY.email,
