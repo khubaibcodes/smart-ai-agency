@@ -356,6 +356,61 @@ DEMOS = {
             },
         ],
     },
+    "plumbing": {
+        "label": "Plumbing",
+        "context": "Plumbing · plumber on a job",
+        "idleHint": "A leaking tap while the plumber is on a job — hear Sara book the visit.",
+        "confirmation": {
+            "title": "Booking confirmed",
+            "lines": [
+                "Ben Carter — Leaking kitchen tap",
+                "Tomorrow at 2:30 PM",
+                "Suburb and problem noted",
+            ],
+        },
+        "turns": [
+            {
+                "speaker": "caller",
+                "text": "Hi — my kitchen tap won't stop dripping. Can someone come and look at it tomorrow?",
+                "speak": "Hi — my kitchen tap won't stop dripping. Can someone come and look at it tomorrow?",
+            },
+            {
+                "speaker": "agent",
+                "text": "Thanks for calling. Sorry about the drip. Which suburb are you in, and does it still leak when the tap is off?",
+                "speak": "Thanks for calling. Sorry about the drip. Which suburb are you in, and does it still leak when the tap is off?",
+            },
+            {
+                "speaker": "caller",
+                "text": "I'm in Richmond. And yeah, it drips even when it's off.",
+                "speak": "I'm in Richmond. And yeah, it drips even when it's off.",
+            },
+            {
+                "speaker": "agent",
+                "text": "Got it. The plumber is free tomorrow at 2:30 in the afternoon. Shall I book that for you?",
+                "speak": "Got it. The plumber is free tomorrow at two thirty in the afternoon. Shall I book that for you?",
+            },
+            {
+                "speaker": "caller",
+                "text": "Yes please. Ben Carter.",
+                "speak": "Yes please. Ben Carter.",
+            },
+            {
+                "speaker": "agent",
+                "text": "Booked, Ben. That's tomorrow at 2:30 for a leaking kitchen tap. Please clear the space under the sink if you can. The plumber will call when they're on the way.",
+                "speak": "Booked, Ben. That's tomorrow at two thirty for a leaking kitchen tap. Please clear the space under the sink if you can. The plumber will call when they're on the way.",
+            },
+            {
+                "speaker": "caller",
+                "text": "Brilliant, thanks.",
+                "speak": "Brilliant, thanks.",
+            },
+            {
+                "speaker": "agent",
+                "text": "You're welcome. See you tomorrow.",
+                "speak": "You're welcome. See you tomorrow.",
+            },
+        ],
+    },
 }
 
 

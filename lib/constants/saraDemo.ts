@@ -34,7 +34,7 @@ export const SARA_DEMO_META = {
   },
 } as const;
 
-/** Multi-business dual-voice booking negotiations (Dental → Salon). */
+/** Multi-business dual-voice booking negotiations (Dental → Plumbing). */
 export const SARA_BUSINESS_DEMOS: SaraBusinessDemo[] = [
   {
     id: "dental",
@@ -375,6 +375,63 @@ export const SARA_BUSINESS_DEMOS: SaraBusinessDemo[] = [
         "Sam Torres — Haircut + style",
         "Tomorrow at 2:00 PM",
         "Stylist reserved · SMS sent",
+      ],
+    },
+  },
+  {
+    id: "plumbing",
+    label: "Plumbing",
+    context: "Plumbing · plumber on a job",
+    idleHint: "A leaking tap while the plumber is on a job — hear Sara book the visit.",
+    audioSrc: "/sara-plumbing-demo.mp3",
+    turns: [
+      {
+        speaker: "caller",
+        text: "Hi — my kitchen tap won't stop dripping. Can someone come and look at it tomorrow?",
+        at: 0,
+      },
+      {
+        speaker: "agent",
+        text: "Thanks for calling. Sorry about the drip. Which suburb are you in, and does it still leak when the tap is off?",
+        at: 5.24,
+      },
+      {
+        speaker: "caller",
+        text: "I'm in Richmond. And yeah, it drips even when it's off.",
+        at: 12.51,
+      },
+      {
+        speaker: "agent",
+        text: "Got it. The plumber is free tomorrow at 2:30 in the afternoon. Shall I book that for you?",
+        at: 16.84,
+      },
+      {
+        speaker: "caller",
+        text: "Yes please. Ben Carter.",
+        at: 23.42,
+      },
+      {
+        speaker: "agent",
+        text: "Booked, Ben. That's tomorrow at 2:30 for a leaking kitchen tap. Please clear the space under the sink if you can. The plumber will call when they're on the way.",
+        at: 26.61,
+      },
+      {
+        speaker: "caller",
+        text: "Brilliant, thanks.",
+        at: 36.74,
+      },
+      {
+        speaker: "agent",
+        text: "You're welcome. See you tomorrow.",
+        at: 38.91,
+      },
+    ],
+    confirmation: {
+      title: "Booking confirmed",
+      lines: [
+        "Ben Carter — Leaking kitchen tap",
+        "Tomorrow at 2:30 PM",
+        "Suburb and problem noted",
       ],
     },
   },
