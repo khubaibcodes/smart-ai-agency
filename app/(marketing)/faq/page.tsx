@@ -7,7 +7,7 @@ import SectionBadge from "@/components/ui/section-badge";
 import { BreadcrumbSchema } from "@/components/ui/json-ld";
 
 export const metadata = createPageMetadata({
-  title: "AI Voice Receptionist FAQ | How AI Voice Agents Book Appointments",
+  title: "AI Receptionist FAQ: Cost, Booking and Setup",
   description:
     "Smart AI Solutions answers how an AI receptionist and AI voice agent book appointments, what after-hours coverage costs, and when it fits a small business.",
   path: "/faq",

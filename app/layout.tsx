@@ -1,5 +1,5 @@
 import "./globals.css";
-import { LocalBusinessSchema, OrganizationSchema, WebSiteSchema } from "@/components/ui/json-ld";
+import { OrganizationSchema, WebSiteSchema } from "@/components/ui/json-ld";
 import { rootMetadata } from "@/lib/seo";
 
 /**
@@ -25,7 +25,6 @@ export default function RootLayout({
         <link rel="stylesheet" href={FONT_STYLESHEET} />
         <OrganizationSchema />
         <WebSiteSchema />
-        <LocalBusinessSchema />
       </head>
       <body className="min-h-screen bg-brand-bg font-sans antialiased">
         <a

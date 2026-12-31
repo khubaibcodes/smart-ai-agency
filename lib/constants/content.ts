@@ -66,6 +66,8 @@ export const SOLUTION_CATALOG = SERVICES.map((service) => ({
 export const SEO_HUB_LINKS = [
   { label: "AI Voice Agents", href: "/services/voice-ai-agents" },
   { label: "AI Voice Receptionist", href: "/services/ai-receptionist" },
+  { label: "AI Receptionist NZ", href: "/ai-receptionist-nz" },
+  { label: "AI Receptionist Cost", href: "/ai-receptionist-cost" },
   { label: "WhatsApp AI Agents", href: "/services/whatsapp-ai-agents" },
   { label: "Dental", href: "/industries/dental" },
   { label: "Home services", href: "/industries/home-services" },

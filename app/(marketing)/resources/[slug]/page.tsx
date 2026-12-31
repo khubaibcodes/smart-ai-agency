@@ -3,7 +3,8 @@ import Link from "next/link";
 import {library,originals} from "@/lib/guides";
 import pages from "@/lib/industries.json";
 import ShareDemo from "@/components/sections/ShareDemo";
-import {createPageMetadata} from "@/lib/seo";
+import {createPageMetadata,summarize} from "@/lib/seo";
+import {ArticleSchema,BreadcrumbSchema} from "@/components/ui/json-ld";
 export const revalidate=300;
 export function generateStaticParams(){return originals.map(({slug})=>({slug}))}
 type Props={params:Promise<{slug:string}>};
@@ -13,12 +14,15 @@ async function find({params}:Props){
 }
 export async function generateMetadata(props:Props){
  const g=await find(props);
- return createPageMetadata({title:g.title,description:g.article.slice(0,155),path:"/resources/"+g.slug});
+ return createPageMetadata({title:g.title,description:summarize(g.article),path:"/resources/"+g.slug});
 }
 export default async function Guide(props:Props){
  const g=await find(props),p=pages.find(v=>v.slug===g.industry)!;
  const demo="/ai-receptionist-for-"+p.slug+"?utm_source=guide";
+ const path="/resources/"+g.slug;
  return <article className="mx-auto max-w-3xl px-6 pt-32 pb-20">
+ <BreadcrumbSchema trail={[{name:"Guides",path:"/resources"},{name:g.title,path}]}/>
+ <ArticleSchema title={g.title} description={summarize(g.article)} path={path} published={g.published?new Date(g.published*1000).toISOString():undefined}/>
  <Link href="/resources" className="font-semibold text-blue-700">← All guides</Link>
  <p className="mono-label mt-9">{p.label} · {g.market}</p>
  <h1 className="mt-4 mb-7 text-4xl font-bold md:text-5xl">{g.title}</h1>

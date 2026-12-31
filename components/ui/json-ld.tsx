@@ -1,5 +1,5 @@
 import { ASSETS } from "@/lib/assets";
-import { AGENCY, SERVICES } from "@/lib/constants";
+import { AGENCY, SERVICES, TEAM_MEMBERS } from "@/lib/constants";
 import { absoluteUrl } from "@/lib/site-url";
 import type { FaqItem } from "@/lib/types";
 
@@ -7,8 +7,7 @@ import type { FaqItem } from "@/lib/types";
  * Structured data for the site.
  *
  * Everything is emitted as one linked graph rather than a pile of loose
- * objects: `@id`s let Organization, LocalBusiness and each Service reference
- * one another, which is what lets a search or answer engine treat them as
+ * objects: `@id`s let Organization, Sara and each Service reference one another, which is what lets a search or answer engine treat them as
  * facts about a single business instead of three unrelated blobs.
  *
  * The agency sells GEO/AEO work, so the markup here is also a sample of it.
@@ -33,6 +32,8 @@ function JsonLd({ schema }: { schema: object }) {
   );
 }
 
+const FOUNDER = TEAM_MEMBERS[0];
+
 const SAME_AS = [AGENCY.linkedin.url, AGENCY.instagram.url, AGENCY.github.url];
 
 export function OrganizationSchema() {
@@ -50,10 +51,25 @@ export function OrganizationSchema() {
         },
         image: absoluteUrl(ASSETS.shareCard),
         description:
-          "Smart AI Solutions builds AI voice agents and AI receptionists that answer after hours, book appointments live, and text confirmations for clinics, salons, gyms, trades, and booking businesses worldwide.",
-        slogan: "AI receptionist and AI voice agent that books appointments",
-        alternateName: ["Smart AI", "Sara"],
+          "Smart AI Solutions sets up Sara, an AI receptionist that answers calls, takes messages and books appointments for trades, clinics, salons and other small businesses.",
+        alternateName: "Smart AI",
         sameAs: SAME_AS,
+        founder: {
+          "@type": "Person",
+          "@id": `${AGENCY.domain}/about#founder`,
+          name: FOUNDER.name,
+          jobTitle: "Founder",
+          url: absoluteUrl("/about"),
+          sameAs: [AGENCY.linkedin.url, AGENCY.github.url],
+        },
+        knowsAbout: [
+          "AI receptionists",
+          "AI voice agents",
+          "AI phone answering",
+          "Appointment booking",
+          "WhatsApp AI agents",
+          "Workflow automation",
+        ],
         email: AGENCY.email,
         telephone: AGENCY.phoneTel,
         contactPoint: {
@@ -80,57 +96,6 @@ export function WebSiteSchema() {
         url: AGENCY.domain,
         publisher: { "@id": ORG_ID },
         inLanguage: "en",
-      }}
-    />
-  );
-}
-
-export function LocalBusinessSchema() {
-  return (
-    <JsonLd
-      schema={{
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "@id": ORG_ID,
-        name: AGENCY.name,
-        url: AGENCY.domain,
-
-        image: absoluteUrl(ASSETS.shareCard),
-        description:
-          "AI receptionist and voice-agent studio serving clients worldwide — after-hours answering, live appointment booking, and SMS confirmation for businesses worldwide.",
-        email: AGENCY.email,
-        telephone: AGENCY.phoneTel,
-        areaServed: "Worldwide",
-        knowsAbout: [
-          "AI voice agents",
-          "AI receptionist",
-          "AI answering service",
-          "After hours appointment booking",
-          "AI appointment booking",
-          "WhatsApp AI agent",
-          "Conversational AI",
-          "Workflow automation",
-        ],
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name: "AI automation services",
-          itemListElement: SERVICES.map((service) => {
-            const seoPath =
-              service.id === "voice"
-                ? "/services/voice-ai-agents"
-                : service.id === "whatsapp"
-                  ? "/services/whatsapp-ai-agents"
-                  : `/services#${service.id}`;
-            return {
-              "@type": "Offer",
-              itemOffered: {
-                "@type": "Service",
-                name: service.title,
-                url: absoluteUrl(seoPath),
-              },
-            };
-          }),
-        },
       }}
     />
   );
@@ -264,15 +229,18 @@ export function SoftwareApplicationSchema() {
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web",
         description:
-          "Sara is an AI voice agent and AI receptionist from Smart AI Solutions. She answers business phone calls after hours, books appointments into a live calendar, and sends SMS confirmations for clinics, salons, gyms, and trades.",
+          "Sara is an AI receptionist from Smart AI Solutions. She answers business calls, takes messages, and can book appointments when a calendar is connected.",
         url: absoluteUrl("/#talk-to-sara"),
         provider: { "@id": ORG_ID },
         offers: {
           "@type": "Offer",
-          priceCurrency: "USD",
-          availability: "https://schema.org/InStock",
           url: absoluteUrl("/pricing"),
-          description: "Starter packages under $1,000 — fixed quote after discovery call.",
+          priceSpecification: {
+            "@type": "PriceSpecification",
+            priceCurrency: "USD",
+            maxPrice: 1000,
+            description: "One-time setup. Monthly cost is quoted after a free call.",
+          },
         },
         featureList: [
           "After-hours AI call answering",
@@ -285,5 +253,36 @@ export function SoftwareApplicationSchema() {
   );
 }
 
-/** Kept as a named export for the root layout's existing import. */
-export const ProfessionalServiceSchema = LocalBusinessSchema;
+/** A guide or article written by the company. Dates only where we know them. */
+export function ArticleSchema({
+  title,
+  description,
+  path,
+  published,
+  updated,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  published?: string;
+  updated?: string;
+}) {
+  return (
+    <JsonLd
+      schema={{
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: title,
+        description,
+        url: absoluteUrl(path),
+        mainEntityOfPage: absoluteUrl(path),
+        image: absoluteUrl(ASSETS.shareCard),
+        datePublished: published,
+        dateModified: updated ?? published,
+        author: { "@id": ORG_ID },
+        publisher: { "@id": ORG_ID },
+        inLanguage: "en",
+      }}
+    />
+  );
+}

@@ -108,7 +108,17 @@ export const rootMetadata: Metadata = {
  * title makes that impossible in either direction.
  */
 function composeTitle(title: string): string {
-  return title.includes(siteName) ? title : `${title} | ${siteName}`;
+  if (title.includes(siteName)) return title;
+  const full = `${title} | ${siteName}`;
+  // Google cuts titles at about 60 characters and shows the site name itself.
+  return full.length <= 60 ? full : title;
+}
+
+/** Shortens text to a whole word, for use as a search description. */
+export function summarize(text: string, max = 155): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  return clean.slice(0, clean.lastIndexOf(" ", max - 1)).replace(/[,;:.]$/, "") + "…";
 }
 
 export function createPageMetadata({
@@ -127,6 +137,8 @@ export function createPageMetadata({
     description,
     alternates: { canonical: url },
     openGraph: {
+      type: "website",
+      siteName,
       title: fullTitle,
       description,
       url,
@@ -155,6 +167,8 @@ export const SITEMAP_ROUTES = [
   { path: "/industries/salons-gyms", priority: 0.85, changeFrequency: "monthly" as const },
   { path: "/how-it-works", priority: 0.9, changeFrequency: "monthly" as const },
   { path: "/pricing", priority: 0.9, changeFrequency: "monthly" as const },
+  { path: "/ai-receptionist-nz", priority: 0.95, changeFrequency: "monthly" as const, updated: "2026-12-31" },
+  { path: "/ai-receptionist-cost", priority: 0.95, changeFrequency: "monthly" as const, updated: "2026-12-31" },
   { path: "/faq", priority: 0.9, changeFrequency: "monthly" as const },
   { path: "/about", priority: 0.8, changeFrequency: "monthly" as const },
   { path: "/contact", priority: 0.9, changeFrequency: "weekly" as const },
