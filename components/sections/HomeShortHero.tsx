@@ -7,6 +7,7 @@ import {
   Car,
   Sparkles,
   CheckCircle2,
+  Droplets,
   Dumbbell,
   HeartPulse,
   Pause,
@@ -18,6 +19,13 @@ import { SARA_BUSINESS_DEMOS } from "@/lib/constants/saraDemo";
 import "./sara.css";
 
 const industries = [
+  {
+    id: "plumbing",
+    name: "Plumbing",
+    icon: Droplets,
+    lead: "Stay on the tools.",
+    result: "Sara books the next job.",
+  },
   {
     id: "salon",
     name: "Hair salon",
