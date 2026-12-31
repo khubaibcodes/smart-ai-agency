@@ -1,3 +1,4 @@
+import { fetchPublicPage } from "./public-fetch";
 import type { BusinessProfile } from "./types";
 
 function decodeHtml(value: string): string {
@@ -65,28 +66,11 @@ function hostnameLabel(url: string): string {
 /** Lightweight HTML scrape — no paid APIs, no heavy parsers. */
 export async function scrapeBusinessSite(rawUrl: string): Promise<BusinessProfile> {
   const url = normalizeUrl(rawUrl);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
-
-  let html = "";
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent":
-          "SmartAISolutionsBot/1.0 (+https://smartaisolutions.com; demo receptionist builder)",
-        Accept: "text/html,application/xhtml+xml",
-      },
-      redirect: "follow",
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      throw new Error(`Couldn’t fetch that site (${res.status}).`);
-    }
-    html = await res.text();
-  } finally {
-    clearTimeout(timer);
-  }
+  const html = await fetchPublicPage(url, {
+    "User-Agent":
+      "SmartAISolutionsBot/1.0 (+https://smartaisolutions.com; demo receptionist builder)",
+    Accept: "text/html,application/xhtml+xml",
+  });
 
   // Drop scripts/styles noise before scanning.
   const cleaned = html

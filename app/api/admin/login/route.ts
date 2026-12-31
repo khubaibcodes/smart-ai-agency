@@ -5,6 +5,7 @@ import {
   signAdminSession,
   verifyAdminPassword,
 } from "@/lib/admin/auth";
+import { clearTries, takeTry, visitorKey } from "@/lib/admin/login-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -26,9 +27,24 @@ export async function POST(req: NextRequest) {
     body = {};
   }
 
+  const visitor = visitorKey(req.headers);
+  const wait = takeTry(visitor);
+  if (wait) {
+    const minutes = Math.ceil(wait / 60);
+    return NextResponse.json(
+      {
+        error: "too_many_tries",
+        message: `Too many tries. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
+      },
+      { status: 429, headers: { "Retry-After": String(wait) } },
+    );
+  }
+
   if (!verifyAdminPassword(String(body.password || ""))) {
     return NextResponse.json({ error: "invalid", message: "Wrong password." }, { status: 401 });
   }
+
+  clearTries(visitor);
 
   const token = await signAdminSession();
   const res = NextResponse.json({ ok: true });
