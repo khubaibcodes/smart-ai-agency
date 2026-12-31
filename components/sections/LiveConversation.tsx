@@ -7,6 +7,7 @@ import type {
 } from "@/lib/receptionist/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { pickVoice, withVoices } from "@/lib/sara-voice";
 
 type Turn = { role: "user" | "agent"; text: string };
 type Props = {
@@ -35,6 +36,7 @@ export default function LiveConversation({
   const request = useRef<AbortController | null>(null);
   const log = useRef<HTMLDivElement>(null);
   const muted = useRef(false);
+  const reading = useRef<SpeechSynthesisUtterance | null>(null);
   const [silent, mute] = useState(false);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -47,6 +49,7 @@ export default function LiveConversation({
       mic.current.stop();
       mic.current = null;
     }
+    reading.current = null;
     window.speechSynthesis?.cancel();
   }
   useEffect(() => () => stop(), []);
@@ -56,24 +59,23 @@ export default function LiveConversation({
     const line = new SpeechSynthesisUtterance(text);
     line.lang = locale || "en-US";
     line.rate = speed;
-    const preferred =
-      voice === "female"
-        ? /female|zira|samantha|jenny|susan|karen/i
-        : /\bmale|david|mark|guy|daniel|fred/i;
-    const english = window.speechSynthesis
-      .getVoices()
-      .filter((v) => v.lang.startsWith("en"));
-    const local = english.filter((v) => v.lang.replace("_", "-") === locale);
-    line.voice =
-      local.find((v) => preferred.test(v.name)) ||
-      local[0] ||
-      english.find((v) => preferred.test(v.name)) ||
-      null;
-    window.speechSynthesis.speak(line);
+    reading.current = line;
+    withVoices((voices) => {
+      // Muted, stopped or replaced while the voices were loading.
+      if (reading.current !== line) return;
+      line.voice = pickVoice(voices, voice, line.lang);
+      if (voices.length && !line.voice)
+        warn(`This device has no ${voice} voice for ${agentName}. Read the reply above.`);
+      else window.speechSynthesis.speak(line);
+    });
+  }
+  function hush() {
+    reading.current = null;
+    window.speechSynthesis?.cancel();
   }
   async function ask(text: string) {
     if (!text || busy) return;
-    window.speechSynthesis?.cancel();
+    hush();
     const controller = new AbortController();
     request.current = controller;
     wait(true);
@@ -120,7 +122,7 @@ export default function LiveConversation({
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Speech)
       return warn("Voice input is unavailable here. Type your question below.");
-    window.speechSynthesis?.cancel();
+    hush();
     warn("");
     try {
       const session = new Speech();
@@ -175,7 +177,7 @@ export default function LiveConversation({
           onClick={() => {
             muted.current = !silent;
             mute(!silent);
-            window.speechSynthesis?.cancel();
+            hush();
           }}
         >
           {silent ? "Unmute" : "Mute"}

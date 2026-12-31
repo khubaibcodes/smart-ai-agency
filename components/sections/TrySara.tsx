@@ -14,6 +14,7 @@ import {
   requestCopy,
   scenes,
 } from "@/lib/sara-demo";
+import { pickVoice, withVoices } from "@/lib/sara-voice";
 import "./try-sara.css";
 
 export default function TrySara({ landing }: { landing?: string }) {
@@ -68,10 +69,6 @@ export default function TrySara({ landing }: { landing?: string }) {
     document.querySelector<HTMLAudioElement>("#sample-call audio")?.pause();
     const line = new SpeechSynthesisUtterance(sample);
     line.lang = "en-AU";
-    const voices = window.speechSynthesis
-      .getVoices()
-      .filter((v) => v.localService && v.lang.startsWith("en"));
-    line.voice = voices.find((v) => v.lang === "en-AU") || voices[0] || null;
     voice.current = line;
     line.onend = () => {
       if (voice.current === line) {
@@ -79,15 +76,32 @@ export default function TrySara({ landing }: { landing?: string }) {
         setReading(false);
       }
     };
-    line.onerror = () => {
+    line.onerror = (event) => {
       if (voice.current === line) {
         voice.current = null;
         setReading(false);
-        setVoiceError(true);
+        // Playing the sample call cancels the greeting. That isn't a fault.
+        setVoiceError(!["canceled", "interrupted"].includes(event.error));
       }
     };
     setReading(true);
-    window.speechSynthesis.speak(line);
+    withVoices((voices) => {
+      // Stopped while the voices were loading.
+      if (voice.current !== line) return;
+      // Voices on the device only: the business name stays with the visitor.
+      line.voice = pickVoice(
+        voices.filter((v) => v.localService),
+        "female",
+        line.lang,
+      );
+      if (voices.length && !line.voice) {
+        voice.current = null;
+        setReading(false);
+        setVoiceError(true);
+        return;
+      }
+      window.speechSynthesis.speak(line);
+    });
   }
   const [status, setStatus] = useState("");
   const [sent, setSent] = useState(false);
@@ -224,7 +238,7 @@ export default function TrySara({ landing }: { landing?: string }) {
                     </button>
                     <p>
                       {voiceError
-                        ? "Voice unavailable on this device. Read your greeting above or play the sample call."
+                        ? "This device has no voice for Sara. Read your greeting above or play the sample call."
                         : "Preview uses your device’s voice. The recorded sample uses Sara’s voice."}
                     </p>
                   </div>
