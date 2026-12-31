@@ -6,6 +6,7 @@
 .industry-kicker,.industry-links,.industry-links a,.industry-float span,.industry-player button,.industry-wave,.industry-result span,.calc-total a{display:flex;align-items:center;gap:10px}
 .industry-hero h1{font-size:clamp(46px,5.25vw,82px);font-weight:700;line-height:1.14;letter-spacing:-.02em;margin:20px 0}
 .industry-hero h1 span{color:var(--tone);display:block}
+.industry-hero h1 .industry-kicker{line-height:1.4;margin-bottom:20px}
 .industry-lede,.industry-result p,.industry-calc p{font-size:clamp(16px,1.35vw,20px);line-height:1.58;color:#465978;max-width:50ch}
 .industry-links{margin-top:30px;flex-wrap:wrap;gap:12px 22px}
 .industry-links a,.calc-total a{font-weight:700;min-height:46px;font-size:15px}

@@ -76,7 +76,16 @@ export type SeoLandingContent = {
   h1: string;
   lead: string;
   answerFirst: string;
-  sections: { heading: string; body: string }[];
+  sections: {
+    heading: string;
+    body: string;
+    table?: { head: string[]; rows: string[][] };
+    /** Where the facts come from, shown under the section. */
+    source?: string;
+    link?: { label: string; href: string };
+  }[];
+  /** The date the facts were last checked, shown on the page (YYYY-MM-DD). */
+  checked?: string;
   bullets?: string[];
   faqs?: FaqItem[];
   related: { label: string; href: string }[];
@@ -139,11 +148,11 @@ export const VOICE_AI_PAGE: SeoLandingContent = {
 
 export const AI_RECEPTIONIST_PAGE: SeoLandingContent = {
   path: "/services/ai-receptionist",
-  title: "AI Voice Receptionist | 24/7 AI Voice Agent That Books Appointments",
+  title: "AI Receptionist for Small Business",
   description:
-    "AI voice receptionist that answers every call, books appointments in real time, and sends SMS confirmations. Perfect for dental, HVAC, salons, and home service businesses.",
+    "An AI receptionist for small businesses that answers calls you can’t take, books appointments and texts the caller. Built for trades, clinics and salons.",
   badge: "AI Voice Receptionist",
-  h1: "AI receptionist that books appointments",
+  h1: "AI receptionist for small businesses",
   lead: "Smart AI Solutions’ AI receptionist answers when you cannot, books the time, and texts confirmation.",
   answerFirst:
     "An AI receptionist from Smart AI Solutions answers your business phone like a front desk. It greets the caller, books the appointment in real time, and confirms by SMS — including after hours, when a small team is with a customer or the office is closed.",
@@ -185,6 +194,8 @@ export const AI_RECEPTIONIST_PAGE: SeoLandingContent = {
     },
   ],
   related: [
+    { label: "What it costs", href: "/ai-receptionist-cost" },
+    { label: "AI receptionist NZ", href: "/ai-receptionist-nz" },
     { label: "AI voice agents", href: "/services/voice-ai-agents" },
     { label: "Dental", href: "/industries/dental" },
     { label: "Home services", href: "/industries/home-services" },
@@ -194,7 +205,7 @@ export const AI_RECEPTIONIST_PAGE: SeoLandingContent = {
 
 export const DENTAL_PAGE: SeoLandingContent = {
   path: "/industries/dental",
-  title: "AI Voice Receptionist for Dental Practices | Never Miss a Booking",
+  title: "AI Receptionist for Dental Practices",
   description:
     "AI voice agent for dental offices. Answers after-hours calls, books cleanings and appointments live, and texts confirmation so you never lose a patient.",
   badge: "Dental & clinics",
@@ -236,14 +247,15 @@ export const DENTAL_PAGE: SeoLandingContent = {
   ],
   related: [
     { label: "AI voice receptionist", href: "/services/ai-receptionist" },
-    { label: "Talk to Sara (Dental demo)", href: "/#talk-to-sara" },
+    { label: "Sara for dentists", href: "/ai-receptionist-for-dentists" },
+    { label: "Sara for physiotherapists", href: "/ai-receptionist-for-physiotherapists" },
     { label: "Pricing", href: "/pricing" },
   ],
 };
 
 export const SALONS_GYMS_PAGE: SeoLandingContent = {
   path: "/industries/salons-gyms",
-  title: "AI Voice Receptionist for Salons & Gyms | Book Appointments 24/7",
+  title: "AI Receptionist for Salons and Gyms",
   description:
     "AI voice agent for salons and gyms. Answers the phone, books memberships and appointments live, and sends confirmation texts automatically.",
   badge: "Salons & gyms",
@@ -284,8 +296,8 @@ export const SALONS_GYMS_PAGE: SeoLandingContent = {
     "Hear the Gym and Salon demos on the homepage",
   ],
   related: [
+    { label: "Sara for salons", href: "/ai-receptionist-for-salons" },
     { label: "AI voice agents", href: "/services/voice-ai-agents" },
-    { label: "Talk to Sara", href: "/#talk-to-sara" },
     { label: "How it works", href: "/how-it-works" },
   ],
 };
@@ -293,14 +305,14 @@ export const SALONS_GYMS_PAGE: SeoLandingContent = {
 /** Primary home-services URL (HVAC, plumbing, detailing). */
 export const HOME_SERVICES_PAGE: SeoLandingContent = {
   path: "/industries/home-services",
-  title: "AI Voice Receptionist for HVAC & Plumbing | Book Jobs After Hours",
+  title: "AI Receptionist for Tradies and Home Services",
   description:
-    "AI answering service for HVAC and plumbing companies. Answers every call, books jobs into your calendar, and confirms by SMS — even nights and weekends.",
+    "An AI receptionist for tradies. Sara answers while you’re on the tools, takes the suburb and job details, and can book visits into your calendar.",
   badge: "Home services",
-  h1: "AI voice receptionist for HVAC & plumbing",
+  h1: "AI receptionist for tradies and home services",
   lead: "You’re on a job. The phone rings. Sara answers, captures the work, books the visit, and texts confirmation.",
   answerFirst:
-    "An AI answering service for HVAC and plumbing, from Smart AI Solutions, answers while you are on-site, books the job, and texts confirmation so after-hours calls do not go to a competitor.",
+    "An AI receptionist for tradies answers the calls you can’t take on site. Sara, from Smart AI Solutions, asks for the suburb and the job, sends you the details, and can book a visit when your calendar is connected.",
   sections: [
     {
       heading: "HVAC after-hours booking",
@@ -334,9 +346,12 @@ export const HOME_SERVICES_PAGE: SeoLandingContent = {
     "Built by Smart AI Solutions (NZ, worldwide)",
   ],
   related: [
-    { label: "AI voice receptionist", href: "/services/ai-receptionist" },
-    { label: "Talk to Sara", href: "/#talk-to-sara" },
-    { label: "Pricing", href: "/pricing" },
+    { label: "Plumbers", href: "/ai-receptionist-for-plumbers" },
+    { label: "Electricians", href: "/ai-receptionist-for-electricians" },
+    { label: "HVAC", href: "/ai-receptionist-for-hvac" },
+    { label: "Cleaners", href: "/ai-receptionist-for-cleaners" },
+    { label: "Mechanics", href: "/ai-receptionist-for-mechanics" },
+    { label: "What it costs", href: "/ai-receptionist-cost" },
   ],
 };
 
@@ -458,6 +473,157 @@ export const PRICING_PAGE: SeoLandingContent = {
   ],
   related: [
     { label: "Contact", href: "/contact" },
+    { label: "How it works", href: "/how-it-works" },
+    { label: "FAQ", href: "/faq" },
+  ],
+};
+
+export const NZ_PAGE: SeoLandingContent = {
+  path: "/ai-receptionist-nz",
+  title: "AI Receptionist NZ for Small Businesses",
+  description:
+    "Sara is an AI receptionist for New Zealand trades, clinics and salons. She answers calls you miss, takes the details and can book into your calendar.",
+  badge: "AI receptionist NZ",
+  h1: "AI receptionist for New Zealand businesses",
+  lead: "Sara answers when you can’t, asks the questions you choose and sends you the details.",
+  answerFirst:
+    "Smart AI Solutions sets up Sara, an AI receptionist for small businesses in New Zealand. You divert the calls you can’t answer. Sara speaks with the caller, asks your questions and sends you a note. If you connect a calendar, she can book a time too.",
+  checked: "2026-12-31",
+  sections: [
+    {
+      heading: "How it works with your NZ number",
+      body: "You keep your number and divert calls to Sara when you’re busy or don’t answer. Spark and One NZ both publish guides for diverting calls you don’t answer. We check your own provider and plan before setup.",
+      source: "Spark and One NZ help pages.",
+    },
+    {
+      heading: "Questions that fit your work",
+      body: "A plumber needs the suburb and the problem. A garage needs the make, the model and whether it’s a WOF or a repair. We write Sara’s questions around your jobs, your service area and your hours in New Zealand time.",
+      link: { label: "See Sara for tradies", href: "/industries/home-services" },
+    },
+    {
+      heading: "What it costs",
+      body: "Setup is a one-time price under USD $1,000. The monthly price depends on your calls. You get a fixed quote after a free 30-minute call, before you commit to anything.",
+      link: { label: "Compare NZ prices", href: "/ai-receptionist-cost" },
+    },
+    {
+      heading: "Who sets it up",
+      body: "Smart AI Solutions is a small remote team in New Zealand and Pakistan. You talk to the people who build your setup, by phone, email or WhatsApp.",
+      link: { label: "Meet the team", href: "/about" },
+    },
+    {
+      heading: "When you don’t need one",
+      body: "If you rarely miss a call, a clear voicemail or a missed-call text may be enough. Tell us how many calls you miss in a normal week and we’ll say if Sara makes sense.",
+    },
+  ],
+  faqs: [
+    {
+      question: "Can I keep my New Zealand phone number?",
+      answer:
+        "Usually, yes. Customers keep calling the same number, and you divert the calls you can’t answer. We check that your provider and plan support this before setup.",
+    },
+    {
+      question: "Does Sara have a New Zealand accent?",
+      answer:
+        "Voice choices change, so we play you the ones available before you pick. If a Kiwi accent matters to you, tell us on the first call.",
+    },
+    {
+      question: "Should I tell callers that Sara is an AI?",
+      answer:
+        "We recommend it. Sara can say she’s an AI assistant in her greeting. Your privacy statement should also explain how you handle call details.",
+    },
+    {
+      question: "Which New Zealand businesses is Sara for?",
+      answer:
+        "Businesses that miss calls while they work: plumbers, electricians, heat pump installers, mechanics, cleaners, salons, dentists and physiotherapists.",
+    },
+  ],
+  related: [
+    { label: "Plumbers", href: "/ai-receptionist-for-plumbers" },
+    { label: "Electricians", href: "/ai-receptionist-for-electricians" },
+    { label: "Mechanics", href: "/ai-receptionist-for-mechanics" },
+    { label: "Physiotherapists", href: "/ai-receptionist-for-physiotherapists" },
+    { label: "How it works", href: "/how-it-works" },
+  ],
+};
+
+/**
+ * Every price here was read on the provider's own website on the `checked`
+ * date. Read them again before changing that date.
+ */
+export const COST_PAGE: SeoLandingContent = {
+  path: "/ai-receptionist-cost",
+  title: "AI Receptionist Cost in NZ: What You’ll Pay",
+  description:
+    "AI receptionist prices in NZ run from about NZ$80 to NZ$730 a month. See what changes the price, how to work out your minutes, and what Sara costs to set up.",
+  badge: "Cost guide",
+  h1: "How much does an AI receptionist cost in NZ?",
+  lead: "Real published prices, what changes them, and how to work out if it pays for itself.",
+  answerFirst:
+    "Seven New Zealand providers we checked publish prices from NZ$79.99 to about NZ$730 a month. Setup runs from free to about NZ$1,500. Smart AI Solutions charges a one-time setup price under USD $1,000, then a monthly price based on your calls.",
+  checked: "2026-12-31",
+  sections: [
+    {
+      heading: "Published AI receptionist prices in NZ",
+      body: "These are the plans that show both a price and a number of call minutes. Some prices include GST and some don’t, so ask before you compare.",
+      table: {
+        head: ["Plan size", "Price a month", "Call minutes included"],
+        rows: [
+          ["Small", "NZ$79.99 to NZ$199", "100 to 200"],
+          ["Medium", "NZ$179.99 to NZ$249", "250 to 450"],
+          ["Large", "NZ$349.99 to about NZ$730", "600 to 1,000"],
+        ],
+      },
+      source:
+        "Aroha AI, TradieCall, Talkify and Traffik websites. Traffik charges NZ$169 a week, which we changed to a monthly figure. AutomateAI, ServiceGecko and Bizzy Boss also publish prices of NZ$147 to NZ$249 a month, plus GST or usage. Prices change, so check with the provider.",
+    },
+    {
+      heading: "What changes the price",
+      body: "Minutes matter most. Three of the four providers above charge 10 to 35 cents for each extra minute. Booking into a calendar takes more setup than taking messages. Texts, extra phone numbers and more than one location can add to the bill.",
+    },
+    {
+      heading: "How to work out your minutes",
+      body: "Multiply the calls you miss each week by the minutes each call takes, then by 4.3. Twenty calls a week at two minutes each is about 172 minutes a month.",
+    },
+    {
+      heading: "When it pays for itself",
+      body: "Divide the monthly price by what you keep from one job. If a plan costs NZ$200 and you keep NZ$100 from a job after costs, two extra jobs a month cover it. Some callers would have rung back anyway, so only count the jobs you would have lost.",
+      link: { label: "Try the missed-call calculator", href: "/ai-receptionist-for-plumbers#missed-calls" },
+    },
+    {
+      heading: "What Sara costs",
+      body: "Setup is a one-time price under USD $1,000. The monthly price depends on your calls and messages. You get a fixed quote after a free 30-minute call.",
+      link: { label: "See setup budgets", href: "/pricing" },
+    },
+    {
+      heading: "AI receptionist or human answering service?",
+      body: "A person is better for long, sensitive or unusual calls. An AI receptionist suits short calls that follow a pattern, such as bookings and quote requests, at any hour. Some businesses use both.",
+    },
+  ],
+  faqs: [
+    {
+      question: "How much does an AI receptionist cost per month in NZ?",
+      answer:
+        "Published plans we checked on 31 December 2026 ran from NZ$79.99 to about NZ$730 a month. The lower prices include about 100 to 200 call minutes.",
+    },
+    {
+      question: "Is an AI receptionist worth it for a small business?",
+      answer:
+        "It can be, if you often miss calls and each job is worth a lot more than the call. If you miss one or two calls a month, it probably isn’t.",
+    },
+    {
+      question: "What should I ask before I sign up?",
+      answer:
+        "Ask about the setup fee, included minutes, the price of extra minutes and texts, GST, the shortest contract, and who owns the phone number if you leave.",
+    },
+    {
+      question: "Is there a cheaper option?",
+      answer:
+        "Yes. A clear voicemail costs little, and some providers sell a text that goes out after a missed call. Neither one speaks with the caller.",
+    },
+  ],
+  related: [
+    { label: "AI receptionist NZ", href: "/ai-receptionist-nz" },
+    { label: "Sara for tradies", href: "/industries/home-services" },
     { label: "How it works", href: "/how-it-works" },
     { label: "FAQ", href: "/faq" },
   ],

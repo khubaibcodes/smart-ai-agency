@@ -30,6 +30,8 @@ export default function SeoLandingPage({
     "/services/whatsapp-ai-agents": "chat",
     "/services/ai-receptionist": "phone",
     "/how-it-works": "calendar",
+    "/ai-receptionist-nz": "phone",
+    "/ai-receptionist-cost": "coins",
   };
   return (
     <>
@@ -90,6 +92,11 @@ export default function SeoLandingPage({
           <Link href="/contact?budget=unsure#enquiry">
             Unsure which range fits? Talk to us →
           </Link>
+          <p>
+            <Link href="/ai-receptionist-cost">
+              Compare AI receptionist prices in New Zealand →
+            </Link>
+          </p>
         </section>
       )}
       {showStory ? <HomeStoryGallery /> : null}
@@ -103,6 +110,19 @@ export default function SeoLandingPage({
               </span>
               {content.answerFirst}
             </p>
+            {content.checked ? (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Facts checked on{" "}
+                <time dateTime={content.checked}>
+                  {new Date(content.checked + "T00:00:00Z").toLocaleDateString("en-NZ", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                    timeZone: "UTC",
+                  })}
+                </time>
+              </p>
+            ) : null}
 
             <div className="mt-10 space-y-8">
               {content.sections.map((section) => (
@@ -113,6 +133,48 @@ export default function SeoLandingPage({
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
                     {section.body}
                   </p>
+                  {section.table ? (
+                    <div className="mt-4 overflow-x-auto rounded-2xl border border-border">
+                      <table className="w-full text-left text-sm md:text-base">
+                        <thead className="bg-brand-primary/[0.06]">
+                          <tr>
+                            {section.table.head.map((cell) => (
+                              <th key={cell} scope="col" className="px-4 py-3 font-semibold">
+                                {cell}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {section.table.rows.map(([first, ...rest]) => (
+                            <tr key={first} className="border-t border-border">
+                              <th scope="row" className="px-4 py-3 font-semibold">
+                                {first}
+                              </th>
+                              {rest.map((cell) => (
+                                <td key={cell} className="px-4 py-3">
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : null}
+                  {section.source ? (
+                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                      Source: {section.source}
+                    </p>
+                  ) : null}
+                  {section.link ? (
+                    <Link
+                      href={section.link.href}
+                      className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand-primary underline-offset-4 hover:underline"
+                    >
+                      {section.link.label} →
+                    </Link>
+                  ) : null}
                 </div>
               ))}
             </div>

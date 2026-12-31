@@ -1,4 +1,6 @@
 import { AGENCY, AEO_FAQ_ITEMS, SERVICES } from "@/lib/constants";
+import industries from "@/lib/industries.json";
+import { TRADE_SEARCH } from "@/lib/constants/tradeFaqs";
 import { absoluteUrl } from "@/lib/site-url";
 
 /**
@@ -16,9 +18,13 @@ function buildDocument(): string {
     "\n\n",
   );
 
+  const trades = industries
+    .map(({ slug, description }) => `- [AI receptionist for ${TRADE_SEARCH[slug].name}](${absoluteUrl(`/ai-receptionist-for-${slug}`)}): ${description}`)
+    .join("\n");
+
   return `# ${AGENCY.name}
 
-> ${AGENCY.name} builds AI voice agents and AI receptionists that answer the phone after hours, book appointments into a live calendar, and text SMS confirmations. Based in ${AGENCY.location.full}; ${AGENCY.availability.toLowerCase()}.
+> ${AGENCY.name} sets up Sara, an AI receptionist that answers calls, takes messages and books appointments for small businesses. ${AGENCY.location.full}. ${AGENCY.availability}.
 
 Sara is the flagship AI voice agent: she answers on the first rings nights and weekends, books against real availability, and confirms by SMS for clinics, salons, gyms, trades, and other booking businesses. Hear a live demo on the homepage (Talk to Sara).
 
@@ -36,6 +42,10 @@ Sara is the flagship AI voice agent: she answers on the first rings nights and w
 
 ${services}
 
+## AI receptionist by trade
+
+${trades}
+
 ## Key pages
 
 - [Home](${absoluteUrl("/")}): Never miss another booking — Talk to Sara demo
@@ -44,10 +54,12 @@ ${services}
 - [WhatsApp AI Agents](${absoluteUrl("/services/whatsapp-ai-agents")}): messaging and booking on WhatsApp
 - [How it works](${absoluteUrl("/how-it-works")}): answer → book → confirm
 - [Pricing](${absoluteUrl("/pricing")}): packages under USD $1,000 to start
-- [FAQ](${absoluteUrl("/faq")}): AEO answers for search and ChatGPT
+- [AI receptionist NZ](${absoluteUrl("/ai-receptionist-nz")}): how Sara works for New Zealand businesses
+- [AI receptionist cost](${absoluteUrl("/ai-receptionist-cost")}): published NZ prices and how to work out your own
+- [FAQ](${absoluteUrl("/faq")}): cost, booking and setup questions
 - [Dental](${absoluteUrl("/industries/dental")}): AI phone agent for dental practices
 - [Salons & gyms](${absoluteUrl("/industries/salons-gyms")}): salon and gym booking AI
-- [Home services](${absoluteUrl("/industries/home-services")}): HVAC, plumbing, detailing, carpet
+- [Tradies and home services](${absoluteUrl("/industries/home-services")}): plumbing, electrical, HVAC, cleaning
 - [Services catalogue](${absoluteUrl("/services")}): full catalogue
 - [About](${absoluteUrl("/about")}): who builds the work
 - [Contact](${absoluteUrl("/contact")}): discovery call and enquiry form

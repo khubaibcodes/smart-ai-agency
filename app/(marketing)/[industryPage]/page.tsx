@@ -2,7 +2,10 @@ import { notFound } from "next/navigation";
 import ShareDemo from "@/components/sections/ShareDemo";
 import Link from "next/link";
 import { ArrowDownRight, Calculator, PhoneIncoming, Check } from "lucide-react";
-import { createPageMetadata } from "@/lib/seo";
+import { createPageMetadata, summarize } from "@/lib/seo";
+import { TRADE_SEARCH } from "@/lib/constants/tradeFaqs";
+import FaqSection from "@/components/sections/FaqSection";
+import { BreadcrumbSchema, ServiceSchema } from "@/components/ui/json-ld";
 import pages from "@/lib/industries.json";
 import TrySara from "@/components/sections/TrySara";
 import { CallPlayer, MissedCalls } from "@/components/sections/IndustryTools";
@@ -19,15 +22,17 @@ async function findPage(params:Props["params"]){
 }
 export async function generateMetadata({params}:Props){
   const p=await findPage(params);
-  return createPageMetadata({title:"AI Receptionist for "+(p.slug==="hvac"?"HVAC":p.slug[0].toUpperCase()+p.slug.slice(1)),description:p.description+" Hear a sample call and estimate missed revenue.",path:"/ai-receptionist-for-"+p.slug});
+  return createPageMetadata({title:"AI Receptionist for "+(p.slug==="hvac"?"HVAC":p.slug[0].toUpperCase()+p.slug.slice(1)),description:summarize("AI receptionist for "+TRADE_SEARCH[p.slug].name+". "+p.description),path:"/ai-receptionist-for-"+p.slug});
 }
 export default async function Industry({params}:Props){
  const p=await findPage(params);
+ const {name,faqs}=TRADE_SEARCH[p.slug],path="/ai-receptionist-for-"+p.slug;
  return <article className="industry-page" style={{"--tone":p.color} as React.CSSProperties}>
+ <BreadcrumbSchema trail={[{name:"AI receptionist",path:"/services/ai-receptionist"},{name:p.label,path}]}/>
+ <ServiceSchema id="service" name={"AI receptionist for "+name} description={p.description} path={path}/>
  <section className="industry-hero"><div className="container-site industry-grid">
  <div>
- <p className="industry-kicker"><PhoneIncoming size={17}/>AI receptionist · {p.label}</p>
- <h1>{p.title} <span>{p.em}</span></h1>
+ <h1><b className="industry-kicker"><PhoneIncoming size={17}/>AI receptionist for {name}</b>{" "}{p.title} <span>{p.em}</span></h1>
  <p className="industry-lede">{p.description}</p>
  <div className="industry-links"><a className="industry-cta" href="#try-sara">Try my business name <ArrowDownRight size={18}/></a><a href="#missed-calls"><Calculator size={18}/> Calculate missed revenue</a></div>
  </div>
@@ -39,7 +44,8 @@ export default async function Industry({params}:Props){
  </section>
  <MissedCalls industry={p.slug} key={p.slug} initial={p.value}/>
  <TrySara key={"try-"+p.slug} landing={p.slug}/>
- <div className="container-site pt-9"><Link className="font-bold text-blue-800" href={"/resources/"+p.slug+"-callback-guide"}>Read the {p.label.toLowerCase()} callback guide →</Link><ShareDemo industry={p.slug}/></div>
+ <FaqSection items={faqs} title={"Questions from "+name} subtitle="Short answers before you call."/>
+ <div className="container-site pt-9"><p className="flex flex-wrap gap-x-7 gap-y-3"><Link className="font-bold text-blue-800" href={"/resources/"+p.slug+"-callback-guide"}>Read the {p.label.toLowerCase()} callback guide →</Link><Link className="font-bold text-blue-800" href="/ai-receptionist-cost">See what an AI receptionist costs →</Link></p><ShareDemo industry={p.slug}/></div>
  <nav className="container-site industry-more" aria-label="More industries"><h2>Explore other industries</h2>
  {pages.filter(v=>v.slug!==p.slug).map(v=><Link href={"/ai-receptionist-for-"+v.slug} key={v.slug}>{v.label}</Link>)}
  </nav></article>

@@ -72,6 +72,8 @@ export const FOOTER_COMPANY_LINKS = [
   { label: "Talk to Sara", href: "/#talk-to-sara" },
   { label: "How it works", href: "/how-it-works" },
   { label: "Pricing", href: "/pricing" },
+  { label: "AI receptionist NZ", href: "/ai-receptionist-nz" },
+  { label: "AI receptionist cost", href: "/ai-receptionist-cost" },
   { label: "FAQ", href: "/faq" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },

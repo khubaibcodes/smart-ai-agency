@@ -42,6 +42,11 @@ function AccordionTrigger({
   );
 }
 
+/**
+ * `forceMount` keeps closed answers in the page and hides them with CSS.
+ * Without it they are left out of the HTML, so search engines and AI crawlers
+ * see the questions with no answers.
+ */
 function AccordionContent({
   className,
   children,
@@ -49,7 +54,8 @@ function AccordionContent({
 }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
   return (
     <AccordionPrimitive.Content
-      className="overflow-hidden text-sm"
+      forceMount
+      className="overflow-hidden text-sm data-[state=closed]:hidden"
       {...props}
     >
       <div className={cn("px-5 pb-4 text-muted-foreground leading-relaxed", className)}>

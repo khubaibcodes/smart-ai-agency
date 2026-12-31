@@ -14,7 +14,7 @@ import {
 export const metadata = createPageMetadata({
   title: DEFAULT_TITLE,
   description:
-    "Hear Sara answer a sample call, try a greeting for your business and explore calendar booking for your team.",
+    "Sara is an AI receptionist for small businesses. She answers calls while you work, takes messages and can book into your calendar. Hear a sample call.",
   path: "/",
 });
 
