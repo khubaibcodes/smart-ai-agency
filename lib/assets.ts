@@ -1,13 +1,12 @@
 /**
  * Centralized static asset paths.
  *
- * Note there is no OG image entry: the share card is generated at build time
- * by `app/opengraph-image.tsx` and injected via Next's file convention. The
- * previous `/og-image.png` constant pointed at a file that was never added, so
- * every share rendered without an image.
+ * `shareCard` is the picture shown when a link to the site is shared. It is a
+ * screenshot of `scripts/share-card.html`: edit that file to change it.
  */
 
 export const ASSETS = {
   favicon: "/favicon.svg",
   appleIcon: "/apple-icon.svg",
+  shareCard: "/images/share-card.jpg",
 } as const;
