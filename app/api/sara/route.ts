@@ -1,4 +1,4 @@
-import {bridgeKey,worker,callWorker} from "@/lib/sara-worker";
+import {bridgeKey,worker,callWorker,previewBlocked} from "@/lib/sara-worker";
 import { enqueue } from "@/lib/sara-delivery";
 export const maxDuration = 120;
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -66,6 +66,7 @@ async function cloud(data: object) {
 }
 const limits = new Map<string, number>();
 export async function POST(req: Request) {
+  if (previewBlocked) return answer(503);
   if (
     !req.headers.get("content-type")?.startsWith("application/json") ||
     req.headers.get("sec-fetch-site") === "cross-site" ||

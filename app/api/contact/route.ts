@@ -1,4 +1,4 @@
-import { callWorker } from "@/lib/sara-worker";
+import { callWorker, previewBlocked } from "@/lib/sara-worker";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse, after } from "next/server";
@@ -54,6 +54,8 @@ function getSupabaseAdmin() {
 }
 
 export async function POST(request: Request) {
+  if (previewBlocked)
+    return NextResponse.json({ error: "Enquiries are disabled in this preview." }, { status: 503 });
   try {
     if (!request.headers.get("content-type")?.startsWith("application/json") || request.headers.get("sec-fetch-site")==="cross-site")
       return NextResponse.json({error:"Invalid submission."},{status:403});

@@ -9,11 +9,7 @@ const agents = [
   ["Noah", "male", "Relaxed"],
   ["Daniel", "male", "Friendly"],
 ] as const;
-const packages = [
-  ["Starter", 149, 200, "For occasional missed calls"],
-  ["Growth", 299, 500, "For a regular stream of enquiries"],
-  ["Pro", 499, 1000, "For busier reception teams"],
-] as const;
+import { packages } from "@/lib/portal/subscriptions";
 type Props = { p: Profile; edit: (changes: Partial<Profile>) => void };
 
 export function Agents({ p, edit }: Props) {

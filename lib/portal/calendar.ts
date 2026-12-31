@@ -1,3 +1,12 @@
+import { randomBytes } from "node:crypto";
+import {
+  bookAppointment,
+  isFree,
+  matchesEvent,
+  type Booking,
+  type Reservation,
+  type WriteResult,
+} from "./booking";
 import { external, origin, Problem, db, mac, type Account } from "./server";
 import type { Profile } from "./profile";
 export const callback = origin + "/api/portal/google";
@@ -54,6 +63,7 @@ export async function calendar(
   a: Account,
   p: Profile,
   book?: { slot: number; name: string; phone: string; ref: string },
+  reviewPending = false,
 ) {
   if (!a.c.refresh) throw new Problem("Connect Google first.");
   const { access_token } = await tokens({
@@ -64,63 +74,175 @@ export async function calendar(
     Authorization: "Bearer " + access_token,
     "Content-Type": "application/json",
   };
-  const times = candidates(p);
-  if (!times.length) return { slots: [] };
-  if (book && !times.includes(book.slot))
-    throw new Problem("Time outside availability.");
-  const ref = book && mac(a.id + ":" + book.ref);
-  if (book) await db("hold", { id: a.id, slot: book.slot, ref });
-  const data = await external(base + "/freeBusy", {
-    headers,
-    method: "POST",
-    body: JSON.stringify({
-      timeMin: iso(times[0]),
-      timeMax: iso(times[times.length - 1] + p.duration * 60),
-      items: [{ id: "primary" }],
-    }),
-  });
-  const cal = data.calendars?.primary;
-  if (cal?.errors?.length || !Array.isArray(cal?.busy))
-    throw new Problem("Availability unavailable.");
-  const slots = times.filter(
-    (s) =>
-      !cal.busy.some(
-        (b: { start: string; end: string }) =>
-          Date.parse(b.start) < (s + p.duration * 60) * 1000 &&
-          Date.parse(b.end) > s * 1000,
-      ),
-  );
-  if (!book)
-    return {
-      zone: p.zone,
-      slots: slots
-        .slice(0, 24)
-        .map((slot) => ({
-          slot,
-          time: new Date(slot * 1000).toLocaleString("en-NZ", {
-            timeZone: p.zone,
-            dateStyle: "full",
-            timeStyle: "short",
-          }),
-        })),
+  const times = candidates(p),
+    duration = p.duration * 60;
+  const eventUrl = base + "/calendars/primary/events";
+  const reserved = async (start: number, end: number) => {
+    const data = await db("booking_reserved", { id: a.id, start, end });
+    if (!Array.isArray(data.reserved))
+      throw new Problem("Availability unavailable.");
+    return data.reserved as Reservation[];
+  };
+  const busy = async (start: number, end: number) => {
+    const data = await external(base + "/freeBusy", {
+      headers,
+      method: "POST",
+      body: JSON.stringify({
+        timeMin: iso(start),
+        timeMax: iso(end),
+        items: [{ id: "primary" }],
+      }),
+    });
+    const cal = data.calendars?.primary;
+    if (cal?.errors?.length || !Array.isArray(cal?.busy))
+      throw new Problem("Availability unavailable.");
+    const blocks = cal.busy.map((b: { start: string; end: string }) => ({
+      start: Date.parse(b.start) / 1000,
+      end: Date.parse(b.end) / 1000,
+    }));
+    if (
+      blocks.some(
+        (b: { start: number; end: number }) =>
+          !Number.isFinite(b.start) ||
+          !Number.isFinite(b.end) ||
+          b.end <= b.start,
+      )
+    )
+      throw new Problem("Availability unavailable.");
+    return blocks as { start: number; end: number }[];
+  };
+
+  const calendarKey = mac("calendar:" + a.id + ":" + a.c.refresh);
+  const retrieve = async (ref: string) =>
+    external(eventUrl + "/" + encodeURIComponent(ref), { headers });
+  const confirm = async (r: Reservation) => {
+    await db("booking_confirm", { id: a.id, ref: r.ref, attempt: r.attempt });
+  };
+
+  if (book) {
+    const ref = mac(a.id + ":" + book.ref);
+    const request: Booking = {
+      ...book,
+      ref,
+      end: book.slot + duration,
+      attempt: randomBytes(16).toString("hex"),
+      calendarKey,
     };
-  if (!slots.includes(book.slot)) {
-    await db("finish", { id: a.id, ref, ok: false });
-    throw new Problem("Time unavailable.");
+    const lookup = async (ref: string): Promise<Reservation | null> =>
+      (await db("booking_lookup", { id: a.id, ref })).booking;
+    return bookAppointment(request, {
+      lookup,
+      free: async () =>
+        times.includes(book.slot) &&
+        isFree(book.slot, request.end, await busy(book.slot, request.end)),
+      reserve: async (b) => {
+        try {
+          // Only opaque identifiers and timing metadata cross the storage bridge.
+          await db("booking_reserve", {
+            id: a.id,
+            ref: b.ref,
+            slot: b.slot,
+            end: b.end,
+            attempt: b.attempt,
+            calendarKey: b.calendarKey,
+          });
+          return true;
+        } catch (e) {
+          if (e instanceof Problem && e.status === 409) return false;
+          throw e;
+        }
+      },
+      begin: async (b) => {
+        await db("booking_begin", { id: a.id, ref: b.ref, attempt: b.attempt });
+      },
+      release: async (b) => {
+        await db("booking_release", {
+          id: a.id,
+          ref: b.ref,
+          attempt: b.attempt,
+        });
+      },
+      confirm,
+      insert: async (b): Promise<WriteResult> => {
+        // Retain the HTTP status so definitive rejections can be distinguished
+        // from an ambiguous timeout, duplicate ID or upstream failure.
+        const response = await fetch(eventUrl, {
+          method: "POST",
+          headers,
+          cache: "no-store",
+          redirect: "error",
+          signal: AbortSignal.timeout(9000),
+          body: JSON.stringify({
+            id: b.ref,
+            summary: "Appointment · " + b.name,
+            description: "Callback " + b.phone,
+            visibility: "private",
+            start: { dateTime: iso(b.slot) },
+            end: { dateTime: iso(b.end) },
+          }),
+        });
+        if (response.ok)
+          return { kind: "created", event: await response.json() };
+        if ([400, 401, 403, 404, 422, 429].includes(response.status))
+          return { kind: "rejected" };
+        return { kind: "unknown" };
+      },
+      retrieve,
+    });
   }
-  const event = await external(base + "/calendars/primary/events", {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      id: ref,
-      summary: "Appointment · " + book.name,
-      description: "Callback " + book.phone,
-      visibility: "private",
-      start: { dateTime: iso(book.slot) },
-      end: { dateTime: iso(book.slot + p.duration * 60) },
-    }),
-  });
-  if (event.status !== "confirmed") throw new Problem("Booking unconfirmed.");
-  await db("finish", { id: a.id, ref, ok: true });
-  return { confirmed: true, slot: book.slot };
+
+  if (!times.length)
+    return { zone: p.zone, slots: [], unconfirmed: 0, reviewTimes: [] };
+  const start = times[0],
+    end = times[times.length - 1] + duration;
+  const [googleBlocks, reservations] = await Promise.all([
+    busy(start, end),
+    reserved(start, end),
+  ]);
+  // Only the signed-in dashboard preview attempts background reconciliation.
+  // Keep the phone availability tool fast and never expose reservation identifiers.
+  if (reviewPending) {
+    const pending = reservations.filter(
+      (r) =>
+        r.state === "pending" && r.attempt && r.calendarKey === calendarKey,
+    );
+    await Promise.all(
+      pending.slice(0, 10).map(async (r) => {
+        try {
+          if (matchesEvent(r, await retrieve(r.ref))) {
+            await confirm(r);
+            r.state = "confirmed";
+          }
+        } catch {
+          /* Unknown outcomes remain blocked for staff review. */
+        }
+      }),
+    );
+  }
+  const blocks = [
+    ...googleBlocks,
+    ...reservations.map((r) => ({ start: r.slot, end: r.end })),
+  ];
+  const slots = times.filter((s) => isFree(s, s + duration, blocks));
+  const label = (slot: number) =>
+    new Date(slot * 1000).toLocaleString("en-NZ", {
+      timeZone: p.zone,
+      dateStyle: "full",
+      timeStyle: "short",
+    });
+  const unresolved = reservations.filter((r) => r.state === "pending");
+  return {
+    zone: p.zone,
+    unconfirmed: unresolved.length,
+    ...(reviewPending
+      ? {
+          reviewTimes: unresolved
+            .map((r) => r.slot)
+            .sort((a, b) => a - b)
+            .slice(0, 5)
+            .map(label),
+        }
+      : {}),
+    slots: slots.slice(0, 24).map((slot) => ({ slot, time: label(slot) })),
+  };
 }

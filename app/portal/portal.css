@@ -314,6 +314,22 @@
   margin-bottom: 10px;
   font-size: 12px;
 }
+.sp-callback-alert {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 16px;
+  color: #183e9e;
+  background: #eef5ff;
+  border: 1px solid #c8dcff;
+}
+.sp-callback-alert svg { flex: none; margin-top: 3px; }
+.sp-callback-alert[data-urgent="true"] {
+  color: #843909;
+  background: #fff7e8;
+  border-color: #f3ce90;
+}
 .sp-body {
   width: min(100%, 1020px);
   margin: 0 auto;

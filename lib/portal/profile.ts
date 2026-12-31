@@ -90,10 +90,13 @@ export type PortalView = {
   googleReady: boolean;
   calendar: boolean;
   retell: boolean;
+  managedRetell?: boolean;
   agent: boolean;
   phone: string;
   upcoming: number;
   synced: boolean;
   voices: Voice[];
   numbers: string[];
+  routeReady: boolean;
+  canActivate: boolean;
 };
