@@ -10,3 +10,4 @@ export * from "./examples";
 export * from "./voice";
 export * from "./saraDemo";
 export * from "./aeo";
+export * from "./promoVideo";
