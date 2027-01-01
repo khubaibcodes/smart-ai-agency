@@ -82,7 +82,7 @@ export default function SaraVideo() {
         {failed && (
           <p role="alert" className="sara-video-error">
             The film would not play here. The full script is below, and you can{" "}
-            <a href="#talk-to-sara">hear a real sample call</a> instead.
+            <a href="/#talk-to-sara">hear a real sample call</a> instead.
           </p>
         )}
 

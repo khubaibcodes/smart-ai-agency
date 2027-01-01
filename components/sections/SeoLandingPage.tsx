@@ -4,6 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import type { SeoLandingContent } from "@/lib/constants/aeo";
 import PageHero from "@/components/sections/PageHero";
 import HomeStoryGallery from "@/components/sections/HomeStoryGallery";
+import SaraVideo from "@/components/sections/SaraVideo";
 import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
 import SectionBadge from "@/components/ui/section-badge";
@@ -15,11 +16,18 @@ export default function SeoLandingPage({
   content,
   serviceName,
   showStory = false,
+  showVideo = false,
 }: {
   content: SeoLandingContent;
   serviceName?: string;
   /** Centered photo story — used where the missed-call problem should be visible. */
   showStory?: boolean;
+  /**
+   * The one-minute film, directly under the hero. Opt-in: it is the same
+   * 3.4 MB download on every page that shows it, and it only earns that on a
+   * page whose job is explaining how Sara works.
+   */
+  showVideo?: boolean;
 }) {
   const pricing = content.path === "/pricing";
   const art: Record<string, string> = {
@@ -65,6 +73,8 @@ export default function SeoLandingPage({
         title={content.h1}
         description={content.lead}
       />
+
+      {showVideo ? <SaraVideo /> : null}
 
       {pricing && (
         <section className="container-site studio-pricing" id="budgets">
