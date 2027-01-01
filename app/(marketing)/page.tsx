@@ -1,4 +1,5 @@
 import TrySara from "@/components/sections/TrySara";
+import SaraVideo from "@/components/sections/SaraVideo";
 import BusinessExamples from "@/components/sections/BusinessExamples";
 import { createPageMetadata, DEFAULT_TITLE } from "@/lib/seo";
 import HomeShortHero from "@/components/sections/HomeShortHero";
@@ -9,6 +10,7 @@ import SeoHubLinks from "@/components/sections/SeoHubLinks";
 import {
   ServiceSchema,
   SoftwareApplicationSchema,
+  VideoSchema,
 } from "@/components/ui/json-ld";
 
 export const metadata = createPageMetadata({
@@ -22,6 +24,7 @@ export default function HomePage() {
   return (
     <>
       <SoftwareApplicationSchema />
+      <VideoSchema />
       <ServiceSchema
         id="ai-voice-receptionist"
         name="AI Voice Receptionist (Sara)"
@@ -30,6 +33,7 @@ export default function HomePage() {
       />
       <HomeShortHero />
 
+      <SaraVideo />
       <TrySara />
       <details className="sara-extra">
         <summary>Personalise a demo using your website</summary>

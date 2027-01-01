@@ -1,5 +1,11 @@
 import { ASSETS } from "@/lib/assets";
-import { AGENCY, SERVICES, TEAM_MEMBERS } from "@/lib/constants";
+import {
+  AGENCY,
+  PROMO_TRANSCRIPT_TEXT,
+  PROMO_VIDEO,
+  SERVICES,
+  TEAM_MEMBERS,
+} from "@/lib/constants";
 import { absoluteUrl } from "@/lib/site-url";
 import type { FaqItem } from "@/lib/types";
 
@@ -281,6 +287,37 @@ export function ArticleSchema({
         dateModified: updated ?? published,
         author: { "@id": ORG_ID },
         publisher: { "@id": ORG_ID },
+        inLanguage: "en",
+      }}
+    />
+  );
+}
+
+/**
+ * The brand film.
+ *
+ * `transcript` carries the spoken script, which is the part an answer engine
+ * can actually read — the captions in the film itself are pixels. `contentUrl`
+ * points at the MP4 rather than the smaller AV1 file because every crawler can
+ * decode H.264.
+ */
+export function VideoSchema() {
+  return (
+    <JsonLd
+      schema={{
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "@id": `${AGENCY.domain}/#promo-video`,
+        name: PROMO_VIDEO.title,
+        description: PROMO_VIDEO.summary,
+        thumbnailUrl: absoluteUrl(PROMO_VIDEO.poster),
+        uploadDate: PROMO_VIDEO.uploadDate,
+        duration: PROMO_VIDEO.durationIso,
+        contentUrl: absoluteUrl("/video/sara-promo.mp4"),
+        embedUrl: `${AGENCY.domain}/#how-sara-works`,
+        transcript: PROMO_TRANSCRIPT_TEXT,
+        publisher: { "@id": ORG_ID },
+        isFamilyFriendly: true,
         inLanguage: "en",
       }}
     />
