@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:sara-booking": "node --experimental-strip-types --test tests/sara-*.test.mjs"
   },
   "engines": {
     "node": "22.x"
