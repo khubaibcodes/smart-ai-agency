@@ -9,7 +9,7 @@ import { sourceChannel } from "@/lib/growth";
 import pages from "@/lib/industries.json";
 import LiveConversation from "./LiveConversation";
 import {
-  industryGreeting,
+  greeting,
   permission,
   requestCopy,
   scenes,
@@ -42,7 +42,7 @@ export default function TrySara({ landing }: { landing?: string }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [landing]);
-  const sample = industryGreeting(name.trim(), industry, landing);
+  const sample = greeting(name.trim());
   const [reading, setReading] = useState(false);
   const [voiceError, setVoiceError] = useState(false);
   const voice = useRef<SpeechSynthesisUtterance | null>(null);
@@ -284,7 +284,7 @@ export default function TrySara({ landing }: { landing?: string }) {
                   What would you like to improve?
                   <select name="priority" defaultValue="missed">
                     <option value="missed">Recover more missed calls</option>
-                    <option value="booking">Handle booking requests</option>
+                    <option value="booking">Note booking requests for me to confirm</option>
                     <option value="handover">Give staff clearer notes</option>
                   </select>
                 </label>

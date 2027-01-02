@@ -1,68 +1,91 @@
 import Link from "next/link";
-import { HOME_PRICING } from "@/lib/constants/home";
-import {
-  MONTHLY_PRICE_NOTE,
-  NEW_YEAR_OFFER,
-  SETUP_BANDS,
-  canShowOffer,
-} from "@/lib/constants/pricing";
-import NewYearOffer from "./NewYearOffer";
+import { PRICING, SARA_OFFER, SARA_PLANS } from "@/lib/constants/pricing";
 import "./home.css";
 
 /**
- * Pricing block: the published setup bands, with the New Year offer panel
- * beside them. The panel renders only where `canShowOffer` allows (never on
- * production while the offer is a preview), unless `forceOffer` is set by the
- * noindex preview page.
+ * The three plans as one rate card. Used on the home page and on /pricing, so
+ * both always show the same numbers.
  */
 export default function HomePricing({
-  forceOffer = false,
-  headingLevel = "h2",
+  home = true,
 }: {
-  forceOffer?: boolean;
-  headingLevel?: "h1" | "h2";
+  /** The pricing page has its own heading above and links below. */
+  home?: boolean;
 }) {
-  const showOffer = forceOffer || canShowOffer(NEW_YEAR_OFFER);
-  const Heading = headingLevel;
-
   return (
-    <section id="pricing" className="home-section" aria-labelledby="pricing-heading">
+    <section
+      id="pricing"
+      className="home-section"
+      aria-labelledby={home ? "pricing-heading" : undefined}
+      aria-label={home ? undefined : "Plans"}
+    >
       <div className="container-site">
-        <div className="home-section-head">
-          <p className="home-eyebrow">{HOME_PRICING.eyebrow}</p>
-          <Heading id="pricing-heading">{HOME_PRICING.heading}</Heading>
-          <p>{HOME_PRICING.lead}</p>
-        </div>
-
-        <div className="home-pricing-grid" data-offer={showOffer}>
-          <div className="price-panel">
-            <h3>One-time setup in USD</h3>
-            <div className="price-bands">
-              {SETUP_BANDS.map((band) => (
-                <Link
-                  key={band.value}
-                  href={`/contact?budget=${band.value}#enquiry`}
-                >
-                  <small>{band.name}</small>
-                  <strong>{band.range}</strong>
-                  <span>Request a quote</span>
-                </Link>
-              ))}
-            </div>
-            <h3 className="price-subhead">Monthly price</h3>
-            <p className="price-note">{MONTHLY_PRICE_NOTE}</p>
-            <div className="price-links">
-              <Link className="btn-square btn-primary" href="/contact#book">
-                Get a fixed quote
-              </Link>
-              <Link className="btn-square btn-quiet" href="/ai-receptionist-cost">
-                Compare AI receptionist prices
-              </Link>
-            </div>
+        {home ? (
+          <div className="home-section-head">
+            <h2 id="pricing-heading">{PRICING.h1}</h2>
+            <p>{PRICING.lead}</p>
           </div>
+        ) : null}
 
-          {showOffer ? <NewYearOffer offer={NEW_YEAR_OFFER} /> : null}
+        <div className="rates">
+          <p className="rates-offer">
+            <b>{PRICING.offer.heading}</b>
+            <span>{PRICING.offer.body}</span>
+          </p>
+          {SARA_PLANS.map((plan) => (
+            <article key={plan.id} data-main={plan.id === "missed-calls"}>
+              <div className="rate-who">
+                <h3>{plan.name}</h3>
+                <p>{plan.who}</p>
+              </div>
+              <p className="rate-price">
+                <strong>{plan.price.monthlyNow}</strong> a month
+                <span>
+                  for your first {SARA_OFFER.months} months, then {plan.price.monthly}
+                </span>
+              </p>
+              <p className="rate-setup">
+                <b>{plan.price.setupNow} to set up</b>
+                <span>
+                  {plan.price.setup} without the offer. You save {plan.price.saving} in your
+                  first year.
+                </span>
+              </p>
+              <ul>
+                <li>
+                  <b>{plan.minutes.toLocaleString("en-US")} minutes of calls a month</b>
+                </li>
+                {plan.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              <Link
+                className={`btn-square ${plan.id === "missed-calls" ? "btn-slip" : "btn-primary"}`}
+                href="/contact#book"
+                aria-label={`Talk to us about this plan: ${plan.name}`}
+              >
+                Talk to us about this
+              </Link>
+            </article>
+          ))}
         </div>
+
+        <div className="every-plan">
+          <h3>{PRICING.every.heading}</h3>
+          <ul>
+            {PRICING.every.items.map((item) => (
+              <li key={item} data-on="true">
+                <i className="tick" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {home ? (
+          <Link className="text-link" href="/pricing">
+            How you pay, and how the offer works
+          </Link>
+        ) : null}
       </div>
     </section>
   );

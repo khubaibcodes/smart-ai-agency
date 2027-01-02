@@ -8,6 +8,7 @@ import type {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { pickVoice, withVoices } from "@/lib/sara-voice";
+import { greeting as opening } from "@/lib/sara-demo";
 
 type Turn = { role: "user" | "agent"; text: string };
 type Props = {
@@ -144,13 +145,7 @@ export default function LiveConversation({
       <button
         className="mt-5 flex w-full items-center justify-center gap-2 rounded-full border bg-white p-3 font-semibold text-blue-700 shadow-lg"
         onClick={(e) => {
-          const text =
-            greeting ||
-            "Hello, this is " +
-              agentName +
-              " at " +
-              profile.name +
-              ". How can I help?";
+          const text = greeting || opening(profile.name, agentName);
           show([{ role: "agent", text }]);
           speak(text);
           const parent = e.currentTarget.parentElement;

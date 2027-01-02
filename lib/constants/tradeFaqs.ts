@@ -4,9 +4,9 @@ import type { FaqItem } from "@/lib/types";
  * Search name and questions for each /ai-receptionist-for-… page.
  *
  * Kept apart from industries.json, which is also sent to the browser.
- * Every answer must be true of a normal setup: Sara takes messages, and books
- * only when a calendar is connected. Never add prices, safety advice or results
- * we can't show.
+ * Every answer must be true today: Sara takes messages and the owner rings back.
+ * She doesn't book, text or transfer calls yet. Never add safety advice or
+ * results we can't show.
  */
 export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
   plumbers: {
@@ -15,12 +15,12 @@ export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
       {
         question: "What does an AI receptionist do for a plumber?",
         answer:
-          "It answers the calls you can’t take. Sara greets the caller with your business name, asks for the suburb and the problem, and sends you a note with their number. If you connect a calendar, she can also offer the times you’ve marked as free.",
+          "It answers the calls you can’t take. Sara greets the caller with your business name, asks for the suburb and the problem, and sends you a note with their number. You ring back when you’re free.",
       },
       {
         question: "What happens when someone calls about a burst pipe?",
         answer:
-          "Urgent calls follow the rule you choose, such as sending the caller to your on-call number. Sara doesn’t give repair or safety advice. We agree the wording with you and test it before she takes real calls.",
+          "Urgent calls follow the instructions you choose, such as giving the caller your emergency number. Sara doesn’t give repair or safety advice. We agree the wording with you and test it before she takes real calls.",
       },
       {
         question: "Can Sara quote a plumbing job?",
@@ -50,7 +50,7 @@ export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
       {
         question: "What if a caller reports a burning smell or a power fault?",
         answer:
-          "Sara doesn’t give electrical or safety advice. The call follows the urgent rule you set, such as sending the caller to your on-call number.",
+          "Sara doesn’t give electrical or safety advice. She follows the urgent instructions you set, such as giving the caller your emergency number.",
       },
       {
         question: "Can Sara answer only when I’m on a job?",
@@ -70,7 +70,7 @@ export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
       {
         question: "Can Sara tell a breakdown from a routine service?",
         answer:
-          "She asks the caller which one they need before talking about times. You decide what counts as urgent and where those calls go.",
+          "She asks the caller which one they need. You decide what counts as urgent and what she tells those callers.",
       },
       {
         question: "What will the technician see?",
@@ -80,7 +80,7 @@ export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
       {
         question: "Can Sara book a heat pump service?",
         answer:
-          "Yes, if you connect a calendar with your free service times. Without one, she notes the time the caller prefers and your team confirms it.",
+          "Not yet. She notes the time the caller prefers and your team confirms it.",
       },
     ],
   },
@@ -95,7 +95,7 @@ export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
       {
         question: "Can Sara book dental appointments?",
         answer:
-          "Yes, if you connect a calendar with your free times. Without one, she notes the kind of visit and the day the patient prefers, and your team confirms it.",
+          "Not yet. She notes the kind of visit and the day the patient prefers, and your team confirms it.",
       },
       {
         question: "Can Sara help a caller with toothache?",
@@ -133,9 +133,9 @@ export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
           "Only with general information you’ve approved, such as whether you take ACC clients. Questions about a person’s claim go to your team.",
       },
       {
-        question: "Can callers book with a certain physio?",
+        question: "Can callers ask for a certain physio?",
         answer:
-          "Yes, if that physio’s calendar is connected. Without it, Sara notes who the caller asked for and your team confirms the time.",
+          "Yes. Sara notes who the caller asked for and your team confirms the time.",
       },
     ],
   },
@@ -150,7 +150,7 @@ export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
       {
         question: "Can Sara book a WOF or a service?",
         answer:
-          "Yes, if you connect a calendar that shows your free slots. Without one, she notes the day the customer prefers and you confirm it.",
+          "Not yet. She notes the day the customer prefers and you confirm it.",
       },
       {
         question: "Will Sara quote a repair?",
@@ -175,7 +175,7 @@ export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
       {
         question: "Can Sara tell a cut from a longer colour appointment?",
         answer:
-          "Yes. You tell us how long each service takes, and she asks which one the caller wants before looking at times.",
+          "Yes. She asks which one the caller wants, so you know how much time to set aside before you ring back.",
       },
       {
         question: "What if a client’s favourite stylist is booked?",
@@ -185,7 +185,7 @@ export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
       {
         question: "Can clients change an appointment by phone?",
         answer:
-          "Sara takes the request and passes it to you. If your calendar is connected, we can also set her up to offer a new time.",
+          "Sara can’t change an appointment yet. She takes the request and passes it to you, and you confirm the new time.",
       },
     ],
   },

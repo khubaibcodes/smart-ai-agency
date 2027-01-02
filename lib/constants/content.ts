@@ -4,7 +4,6 @@ import type {
   MissionValue,
   ResourceCard,
   ServiceHighlight,
-  SystemFlowNode,
   TeamMember,
   FaqItem,
 } from "@/lib/types";
@@ -64,11 +63,11 @@ export const SOLUTION_CATALOG = SERVICES.map((service) => ({
 
 /** Industry + offer hubs for internal linking on /services. */
 export const SEO_HUB_LINKS = [
-  { label: "AI Voice Agents", href: "/services/voice-ai-agents" },
-  { label: "AI Voice Receptionist", href: "/services/ai-receptionist" },
+  { label: "AI Voice Agent", href: "/services/voice-ai-agents" },
+  { label: "AI Receptionist", href: "/services/ai-receptionist" },
   { label: "AI Receptionist NZ", href: "/ai-receptionist-nz" },
   { label: "AI Receptionist Cost", href: "/ai-receptionist-cost" },
-  { label: "WhatsApp AI Agents", href: "/services/whatsapp-ai-agents" },
+  { label: "WhatsApp Assistant", href: "/services/whatsapp-ai-agents" },
   { label: "Dental", href: "/ai-receptionist-for-dentists" },
   { label: "Home services", href: "/industries/home-services" },
   { label: "Gyms & studios", href: "/industries/salons-gyms" },
@@ -114,39 +113,6 @@ export const POSITIONING = {
       "Automates the follow-up",
     ],
   },
-} as const;
-
-/**
- * Visual system map: channels → AI → your tools.
- * Keeps the homepage story readable for non-technical buyers.
- */
-export const SYSTEM_FLOW = {
-  badge: "Simple System",
-  titleLead: "See how work",
-  titleAccent: "flows",
-  subtitle:
-    "Customers reach you on the channels they already use. Our AI understands the request, takes the next step, and updates your tools — or hands off to your team.",
-  channels: [
-    { id: "phone", label: "Phone", icon: "mic" },
-    { id: "whatsapp", label: "WhatsApp", icon: "message-circle" },
-    { id: "email", label: "Email", icon: "mail" },
-    { id: "web", label: "Website", icon: "globe" },
-  ] as const satisfies readonly SystemFlowNode[],
-  core: {
-    label: "Smart AI",
-    sublabel: "Understand · Act · Escalate",
-  },
-  systems: [
-    { id: "calendar", label: "Calendar", icon: "workflow" },
-    { id: "crm", label: "CRM", icon: "handshake" },
-    { id: "docs", label: "Documents", icon: "file-text" },
-    { id: "team", label: "Your team", icon: "bot" },
-  ] as const satisfies readonly SystemFlowNode[],
-  steps: [
-    { title: "Listen", body: "Call, message, form, or email comes in." },
-    { title: "Decide", body: "AI reads intent and checks your live data." },
-    { title: "Do", body: "Books, replies, updates records, or alerts you." },
-  ],
 } as const;
 
 /**
@@ -276,19 +242,19 @@ export const RESOURCE_REQUESTS: Record<
 > = {
   guide: {
     label: "Where to Start With AI",
-    service: "consulting",
+    service: "other",
     message:
       "I'd like the \"Where to Start With AI\" guide — the five jobs most businesses automate first.",
   },
   process: {
     label: "What a Build Actually Involves",
-    service: "consulting",
+    service: "other",
     message:
       "I'd like the breakdown of what a build involves — scoping, build, integration, handover and running costs.",
   },
   checklist: {
     label: "Is Your Workflow Ready?",
-    service: "consulting",
+    service: "other",
     message: "I'd like the pre-automation audit checklist.",
   },
 };
@@ -302,8 +268,8 @@ export const RESOURCE_REQUESTS: Record<
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     name: "Khubaib Haider",
-    role: "Founder · AI Integration Engineer",
-    bio: "Leads AI system design — voice, messaging and document agents, automation architecture, and client-facing scoping and delivery on every project.",
+    role: "Founder",
+    bio: "Designs and sets up Sara from Lahore. You’ll speak to Khubaib on your first call.",
     initials: "KH",
     links: {
       linkedin: "https://www.linkedin.com/in/khubaib-haider-a00347378",
@@ -313,8 +279,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     name: "Hafiz Abdul Rehman",
-    role: "Full Stack Web Developer · MERN / Next.js",
-    bio: "Builds the sites themselves — from Figma to a live, AI-integrated product, using the same modern stack (Next.js, TypeScript) behind every project we ship.",
+    role: "Web developer",
+    bio: "Builds the website and the tools behind it.",
     initials: "AR",
     links: {
       linkedin: "https://www.linkedin.com/in/hafiz-abdul-rehman-2a321125a/",
@@ -324,50 +290,81 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
 ];
 
+/** How we work, on the About page. */
 export const MISSION_VALUES: MissionValue[] = [
   {
-    title: "Results Over Hype",
-    description: "We build AI that saves measurable time — not demos that impress in a meeting and fail in production.",
+    title: "We tell you what doesn’t work yet",
+    description: "If Sara can’t do something, we’ll say so before you pay.",
   },
   {
-    title: "Your Data, Your Control",
-    description: "Private deployment by default. Your documents and workflows stay in your cloud or on-premise environment.",
+    title: "You hear it first",
+    description:
+      "No customer call goes to Sara until you’ve listened to the test calls.",
   },
   {
-    title: "Transparent Communication",
-    description: "No jargon, no surprises. We explain what we're building, why, and how it works.",
+    title: "We explain where your calls go",
+    description:
+      "Before you start, we’ll tell you in writing which companies process the calls and how long recordings are kept.",
   },
 ];
 
+/** The founder's note on the home page. Keep it in Khubaib's own words. */
+export const FOUNDER_NOTE = {
+  greeting: "Hi, I’m Khubaib.",
+  paragraphs: [
+    "I build Sara from Lahore, Pakistan, with my colleague Hafiz.",
+    "We’re a new company. I don’t have customer stories to show you yet, and I won’t make any up. What I can do is let you hear Sara, set her up with your own questions, and test her with you before any customer call goes through.",
+    "If she isn’t right for your business, I’ll tell you.",
+  ],
+} as const;
+
+/**
+ * What Sara does for customers today. Move a line from `later` to `now` only
+ * after it has passed a real test call.
+ */
+export const SARA_SCOPE = {
+  title: "What Sara does, and what she doesn’t do yet",
+  now: [
+    "Answers the calls you forward to her",
+    "Tells callers she’s an AI assistant",
+    "Asks the questions you choose",
+    "Sends you a note so you can ring back",
+    "Follows your instructions for urgent calls, such as giving your emergency number",
+  ],
+  later: [
+    "Booking into your calendar",
+    "Sending texts to your customers",
+    "Transferring a live call to you",
+    "Changing or cancelling bookings",
+  ],
+  note: "We’re still testing these four. We’ll offer them when they work reliably, not before.",
+} as const;
+
+/** Questions about working with us. Shown on /contact and /services. */
 export const FAQ_ITEMS: FaqItem[] = [
   {
-    question: "How long does a project typically take?",
+    question: "Where are you?",
     answer:
-      "Most projects run 2 to 8 weeks depending on complexity. A focused document agent can be live in 2 weeks. A full workflow automation across several systems might take 6–8 weeks including testing and integration.",
+      "In Pakistan. We work by phone, email and WhatsApp, at times that suit you.",
   },
   {
-    question: "What does it cost?",
+    question: "Who else uses Sara?",
     answer:
-      "Every engagement is scoped individually, because a single automation and a company-wide rollout are not the same job. After a free discovery call we send a fixed quote for the work, with no obligation. We'll also tell you honestly if what you need is smaller than you think.",
+      "You’d be one of our first customers. That means no customer stories yet, and it also means we’ll set yours up ourselves and pay close attention to it.",
   },
   {
-    question: "Do you work with small businesses or only enterprises?",
+    question: "What happens after setup?",
     answer:
-      "Both. We take focused single-workflow projects for small teams and multi-system rollouts for larger organisations. We'll always tell you upfront what's realistic for your situation.",
+      "We look after Sara for a monthly price. You can stop at the end of any month.",
   },
   {
-    question: "Do I need someone technical on my side?",
+    question: "Where do my calls go?",
     answer:
-      "No. Our fully-managed option covers design, build, hosting, monitoring and ongoing changes — you tell us what needs adjusting and we handle it. If you do have a technical team, we'll document everything and hand it over cleanly instead.",
+      "We’ll tell you in writing which companies process your calls and how long recordings are kept, before you start.",
   },
   {
-    question: "Is my data safe with your AI systems?",
+    question: "Do you build anything else?",
     answer:
-      "We build with data privacy as the default. Where it matters, we deploy entirely within your own cloud environment (AWS, Azure, GCP) or on-premise, so your data never leaves your control.",
-  },
-  {
-    question: "Do you provide ongoing support after delivery?",
-    answer:
-      "Yes. We offer monthly retainer packages for maintenance, updates, and iterative improvements. Many clients start with a project and move to a retainer once they see results.",
+      "Yes, websites and automations. Tell us what you need and we’ll say whether we’re the right people for it.",
   },
 ];

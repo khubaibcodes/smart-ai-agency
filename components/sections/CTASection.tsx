@@ -1,40 +1,44 @@
 import Link from "next/link";
 import { AGENCY, CALL_LABEL, TEAM_PHONES } from "@/lib/constants";
+import { HOME_CONTACT } from "@/lib/constants/home";
 import PhoneNumber from "@/components/common/PhoneNumber";
 import "./home.css";
 
 /**
- * Closing band on inner pages: the next step in plain words, with the team
- * numbers from TEAM_PHONES so a visitor can call straight away.
+ * The next step, in plain words: book, ring or write. Closes the home page
+ * story and every inner page. Numbers come from TEAM_PHONES.
  */
 export default function CTASection() {
   return (
     <section id="contact" className="close-band" aria-labelledby="close-heading">
       <div className="container-site close-band-grid">
         <div>
-          <p className="home-eyebrow">Next step</p>
-          <h2 id="close-heading">Which call would you like Sara to take?</h2>
-          <p>
-            Bring one call you often miss to a {AGENCY.discoveryCall}. We’ll show
-            you how Sara would handle it, and give you a fixed quote.
-          </p>
+          <h2 id="close-heading">{HOME_CONTACT.heading}</h2>
+          <p>{HOME_CONTACT.lead}</p>
+          <div className="close-band-actions">
+            <Link className="btn-square btn-slip" href={HOME_CONTACT.book.href}>
+              {HOME_CONTACT.book.label}
+            </Link>
+            <Link className="btn-square btn-outline" href={HOME_CONTACT.message.href}>
+              {HOME_CONTACT.message.label}
+            </Link>
+          </div>
         </div>
-        <div className="close-band-actions">
-          <Link className="btn-square btn-primary" href="/contact#book">
-            Book a free call
-          </Link>
-          <Link className="btn-square btn-outline" href="/#talk-to-sara">
-            Hear a sample call first
-          </Link>
-          <p className="close-band-call">{CALL_LABEL}</p>
+        <div>
+          <h3>{CALL_LABEL}</h3>
           {TEAM_PHONES.map((phone) => (
             <PhoneNumber
               key={phone.id}
               phone={phone}
-              label={phone.id === "primary" ? "Main line" : "Alternate"}
+              label={phone.id === "primary" ? "Main line" : "Second line"}
               className="call-number"
             />
           ))}
+          <p>
+            Both numbers are in Pakistan. From anywhere else, dial them with +92. Or email{" "}
+            <a href={`mailto:${AGENCY.email}`}>{AGENCY.email}</a>. We reply{" "}
+            {AGENCY.responseTime}.
+          </p>
         </div>
       </div>
     </section>

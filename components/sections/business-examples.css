@@ -1,182 +1,96 @@
 #business-examples {
   scroll-margin-top: var(--navbar-h);
-  padding: clamp(36px, 4vw, 62px) 0;
-  background: #fff;
-  border-bottom: 1px solid var(--hairline);
+  padding-block: var(--space-8);
+  background: var(--slip);
   color: var(--home-ink);
-}
-.examples-eyebrow {
-  margin: 0 0 16px;
-  text-align: center;
-  color: var(--brand-primary);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-#business-examples h2 {
-  text-align: center;
-  font-weight: 760;
-  letter-spacing: -0.022em;
-  font-size: clamp(34px, 4vw, 56px);
-  line-height: 1.1;
-}
-.example-wall {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  width: min(36%, 440px);
-  margin: 32px auto 0;
-  touch-action: pan-y pinch-zoom;
-}
-.example-card {
-  height: 100%;
-  position: relative;
-  isolation: isolate;
-  border: 1px solid var(--hairline-strong);
-  background: #fff;
-  border-radius: var(--radius);
-  padding: clamp(19px, 2vw, 30px);
-  overflow-wrap: anywhere;
-}
-.example-card header {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  border-bottom: 1px solid #e7ecf6;
-  padding-bottom: 17px;
-}
-.example-icon {
-  width: 48px;
-  height: 48px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  color: white;
-  border-radius: var(--radius);
-  background-image: linear-gradient(145deg, #ffffff52, transparent 65%);
-  font-weight: 700;
-  box-shadow:
-    inset 0 2px 3px #ffffff66,
-    inset 0 -4px 7px #06133230,
-    0 5px 12px #263c6926;
-}
-.example-card h3 {
-  font-weight: 700;
-  line-height: 1.25;
-  font-size: 17px;
-  letter-spacing: -0.025em;
-}
-.example-card header p {
-  font-size: 13px;
-  color: #52617a;
-}
-.example-card > p {
-  margin-top: 14px;
-  line-height: 1.65;
-  color: #243552;
-  white-space: pre-line;
-}
-.example-slide {
-  grid-area: 1 / 1;
-  min-width: 0;
-  z-index: 2;
-  transform: perspective(1100px) translateX(0);
-}
-.example-slide[data-offset="-1"],
-.example-slide[data-offset="1"] {
-  z-index: 1;
-  transform: perspective(1100px) translateX(calc(var(--side) * 99%)) scale(0.91)
-    rotateY(calc(var(--side) * -12deg));
-}
-.example-slide[data-offset="-1"],
-.example-slide[data-offset="-2"] {
-  --side: -1;
-}
-.example-slide[data-offset="1"],
-.example-slide[data-offset="2"] {
-  --side: 1;
-}
-.example-slide[data-offset="-2"],
-.example-slide[data-offset="2"] {
-  z-index: 0;
-  visibility: hidden;
-  opacity: 0;
-  transform: perspective(1100px) translateX(calc(var(--side) * 170%))
-    scale(0.78);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .example-slide {
-    transition:
-      transform 0.62s cubic-bezier(0.22, 0.68, 0.23, 1),
-      opacity 0.36s,
-      visibility 0.36s;
-  }
-}
-#business-examples {
   overflow: clip;
 }
-.example-controls,
-.example-controls button,
-.example-link {
+
+#business-examples .home-section-head p {
+  color: var(--home-ink);
+}
+
+.example-slips {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.example-slips .slip {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  background-color: #fff;
+  --slip-hole: var(--slip);
+  --slip-back: var(--slip-deep);
 }
-.example-controls {
-  gap: 12px;
-  margin: 34px auto 0;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+
+.example-slips h3 {
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.2;
 }
-.example-controls span {
-  width: 66px;
-  text-align: center;
+
+.example-slips p {
+  margin: var(--space-3) 0 var(--space-5);
+  line-height: 1.6;
 }
-.example-controls button {
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius);
-  background: white;
-  color: #174de3;
-  box-shadow: 0 4px 12px #264d981c;
-  cursor: pointer;
+
+.example-slips b {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  color: var(--brand-primary);
 }
-.example-controls .example-play,
-.example-controls button:hover {
-  background: #174de3;
-  color: white;
-}
-.example-link {
-  margin: 12px auto 0;
-  width: fit-content;
-  min-height: 44px;
-  gap: 6px;
-  font-weight: 650;
-  color: #1643bd;
-}
-.example-link:hover {
-  text-decoration: underline;
-}
-@media (max-width: 1000px) {
-  .example-wall {
-    width: min(60%, 410px);
+
+/* On a phone the slips sit side by side, so six of them don't fill the page. */
+@media (max-width: 639px) {
+  .example-slips {
+    grid-auto-flow: column;
+    grid-auto-columns: min(78vw, 18rem);
+    gap: var(--space-4);
+    margin-inline: -1rem;
+    padding: 0 1rem var(--space-3);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 1rem;
+  }
+
+  .example-slips .slip {
+    scroll-snap-align: start;
   }
 }
-@media (max-width: 660px) {
-  .example-wall {
-    width: 91%;
-    margin-top: 22px;
+
+@media (min-width: 640px) {
+  .example-slips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
   }
-  .example-card > p {
-    font-size: 15px;
-    line-height: 1.55;
+}
+
+@media (min-width: 1024px) {
+  #business-examples {
+    padding-block: var(--space-9) calc(var(--space-9) + var(--space-6));
   }
-  .example-slide[data-offset="-1"],
-  .example-slide[data-offset="1"] {
-    transform: perspective(900px) translateX(calc(var(--side) * 99%))
-      scale(0.93) rotateY(calc(var(--side) * -8deg));
+
+  .example-slips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-7);
   }
-  .example-controls {
-    margin-top: 25px;
+
+  .example-slips .slip:nth-child(3n + 1) {
+    rotate: -1.4deg;
+  }
+
+  .example-slips .slip:nth-child(3n + 2) {
+    rotate: 0.9deg;
+    translate: 0 var(--space-5);
+  }
+
+  .example-slips .slip:nth-child(3n) {
+    rotate: -0.5deg;
+    translate: 0 calc(var(--space-2) * -1);
   }
 }

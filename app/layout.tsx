@@ -8,7 +8,7 @@ import { rootMetadata } from "@/lib/seo";
  * (TypeError: Cannot read properties of null (reading '1')).
  */
 const FONT_STYLESHEET =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap";
+  "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Courier+Prime:wght@400;700&family=Instrument+Sans:wght@400..700&display=swap";
 
 export const metadata = rootMetadata;
 

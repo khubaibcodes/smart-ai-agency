@@ -100,7 +100,7 @@ export default function CreateYourReceptionist() {
               <Button
                 type="button"
                 size="lg"
-                className="w-full rounded-full sm:w-auto"
+                className="w-full sm:w-auto"
                 disabled={!url.trim() || phase === "analyzing"}
                 onClick={() => void runAnalyze()}
               >
@@ -243,7 +243,7 @@ export default function CreateYourReceptionist() {
               <Button
                 type="button"
                 size="lg"
-                className="w-full rounded-full"
+                className="w-full"
                 disabled={
                   !profile.name.trim() ||
                   !agentName.trim() ||

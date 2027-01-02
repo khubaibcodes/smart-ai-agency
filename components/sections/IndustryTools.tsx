@@ -2,6 +2,7 @@
 import {useRef,useState} from "react";
 import {measure} from "@/lib/growth";
 import Image from "next/image";
+import {sampleLines,sampleNote} from "@/lib/sara-demo";
 import {Play,Pause,ArrowRight,AudioLines} from "lucide-react";
 import type pages from "@/lib/industries.json";
 
@@ -12,7 +13,7 @@ export function CallPlayer({page:p}:{page:(typeof pages)[number]}){
  const [progress,setProgress]=useState(0);
  const [failed,setFailed]=useState(false);
  const transcript=useRef<HTMLDetailsElement>(null);
- const lines=["Hi, this is Sara. How can I help you today?","Hi, I’m calling about "+p.request+".",p.question,p.answer,"Thank you. What’s the best number for the team to call you back on?"];
+ const lines=sampleLines(p);
  function toggle(){
   const el=player.current;
   if(!el)return;
@@ -30,6 +31,7 @@ export function CallPlayer({page:p}:{page:(typeof pages)[number]}){
  <span className="industry-wave" aria-hidden>{Array.from({length:28},(_,i)=><i key={i} style={{height:8+Math.abs(Math.sin(i*2.3)*Math.cos(i*.31))*27,opacity:i<progress*28?1:.32}}/>)}</span></button>
  {failed&&<p role="alert">Audio unavailable. Read the conversation below.</p>}
  <details ref={transcript}><summary>Read the call transcript</summary>{lines.map((line,i)=><p key={line}><b>{i%2?"Caller":"Sara"}</b> {line}</p>)}</details>
+ <p className="industry-note">{sampleNote}</p>
  </div></div>
 }
 

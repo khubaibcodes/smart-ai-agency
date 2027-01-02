@@ -1,4 +1,4 @@
-"""Dedicated 30-minute discovery calendar. The authenticated website validates Auckland business hours."""
+"""Dedicated 30-minute discovery calendar. The authenticated website decides which times are open."""
 import json,re,secrets,time,hashlib
 from templates import SITE
 

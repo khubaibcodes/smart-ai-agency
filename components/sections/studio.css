@@ -1,42 +1,57 @@
+/* Inner page heads: cobalt, like the home page, with the picture on a slip. */
+.page-head {
+  padding-top: var(--navbar-h);
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+.page-head > div {
+  padding-block: clamp(40px, 5vw, 80px);
+}
+
+.page-head h1,
+.studio-hero h1 {
+  max-width: 18ch;
+  color: #fff;
+  font-size: clamp(2.2rem, 1.2rem + 3.6vw, 4.2rem);
+  font-weight: 800;
+  font-stretch: 116%;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.page-head p,
+.studio-hero h1 + p {
+  margin-top: 20px;
+  max-width: 50ch;
+  color: #e6ecff;
+  font-size: clamp(17px, 1.42vw, 21px);
+  line-height: 1.55;
+}
+
 .studio-hero {
   padding-top: var(--navbar-h);
-  /* Same warm white ground and hairline as the homepage hero. */
-  background: var(--home-warm);
-  border-bottom: 1px solid var(--hairline);
+  background: var(--brand-primary);
+  color: #fff;
+  overflow: clip;
 }
+
 .studio-hero > .container-site {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: 1.5fr 1fr;
   align-items: center;
-  gap: 5%;
-  padding-block: clamp(44px, 5vw, 78px);
+  gap: 6%;
+  padding-block: clamp(40px, 5vw, 72px);
 }
-.studio-hero h1 {
-  font-size: clamp(2.1rem, 1.3rem + 3vw, 3.5rem);
-  line-height: 1.08;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-  color: var(--home-ink);
-}
-.studio-hero span + h1 {
-  margin-top: 20px;
-}
-.studio-hero h1 + p,
+
 .studio-pricing > p {
   margin-top: 20px;
   font-size: clamp(17px, 1.42vw, 21px);
   line-height: 1.55;
-  max-width: 50ch;
-  color: #40516b;
 }
-.studio-hero > div > div > span {
-  background: transparent;
-  color: var(--brand-primary);
-  padding: 0;
-  box-shadow: none;
-}
-/* Three short "what you get" lines under the header description. */
+
+/* Short "what you get" lines under the description. */
 .studio-points {
   display: grid;
   gap: var(--space-2);
@@ -45,59 +60,108 @@
   list-style: none;
   max-width: 34rem;
 }
+
 .studio-points li {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
   gap: var(--space-3);
   align-items: start;
-  color: var(--home-ink);
   font-weight: 600;
   line-height: 1.5;
 }
+
 .studio-points svg {
-  width: 24px;
-  height: 24px;
-  padding: 3px;
-  background: var(--brand-primary);
-  color: #fff;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  color: var(--slip);
 }
-.studio-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 48px;
-  padding: 0 var(--space-5);
-  border-radius: var(--radius);
-  background: var(--brand-primary);
-  color: white;
-  font-weight: 700;
+
+.studio-hero .gradient-text {
+  color: var(--slip);
+}
+
+.studio-hero .btn-square {
   margin-top: var(--space-6);
 }
-.studio-button:hover {
-  background: var(--brand-primary-dark);
+
+.details-list {
+  display: grid;
 }
-.studio-art {
-  mix-blend-mode: multiply;
+
+.home-section .details-list > div {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--hairline-strong);
 }
-.studio-art img,
-.studio-portrait {
-  width: min(100%, 380px);
-  margin: auto;
+
+.home-section .details-list h2 {
+  font-size: 1.35rem;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
 }
+
+.details-list p {
+  margin: 0;
+  max-width: 44rem;
+  color: var(--brand-text-muted);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.details-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--hairline-strong);
+}
+
+@media (min-width: 1024px) {
+  .home-section .details-list > div {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-8);
+  }
+}
+
+.studio-art,
 .studio-portrait {
   position: relative;
+  width: min(100%, 400px);
+  margin-inline: auto;
+  rotate: 1.4deg;
+  background-color: var(--slip);
+  box-shadow: 9px 9px 0 var(--slip-deep);
 }
+
+.studio-art {
+  padding: 30px 24px 18px;
+  background-image: radial-gradient(circle at 10px 10px, var(--brand-primary) 0 4px, transparent 4.5px);
+  background-size: 20px 20px;
+  background-repeat: repeat-x;
+}
+
+.studio-art img {
+  width: 100%;
+  mix-blend-mode: multiply;
+}
+
+.studio-portrait {
+  padding: 14px;
+}
+
 .studio-portrait img:first-child {
-  border-radius: var(--radius);
-  box-shadow: 0 25px 60px #174de329;
+  width: 100%;
 }
+
 .studio-portrait img + img {
   position: absolute;
+  left: -6%;
   bottom: 5%;
-  left: -8%;
-  border-radius: var(--radius);
-  box-shadow: 0 14px 35px #0b1a4826;
 }
+
 .studio-options,
 .studio-contact,
 .studio-pricing {
@@ -173,8 +237,7 @@
   background: white;
 }
 .studio-details > div,
-.studio-hero ~ article.container-site,
-.studio-hero ~ #faq > div {
+.studio-hero ~ article.container-site {
   max-width: 860px;
 }
 .studio-details nav a {
@@ -187,9 +250,7 @@
 }
 .studio-close {
   color: white;
-  background:
-    radial-gradient(ellipse at top right, #337aff, transparent 60%),
-    linear-gradient(135deg, #0b2054, #164be0);
+  background: var(--home-ink);
 }
 .studio-close p {
   color: #e6edff;
@@ -220,18 +281,6 @@
   .studio-options a:hover {
     transform: translateY(-5px);
   }
-  @supports (animation-timeline: view()) {
-    .studio-art img {
-      animation: studio-float linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
-    @keyframes studio-float {
-      to {
-        transform: translateY(10%) rotate(6deg);
-      }
-    }
-  }
 }
 @media (max-width: 1023px) {
   .studio-pricing .studio-options {
@@ -247,21 +296,16 @@
     gap: 22px;
     padding-block: 34px 24px;
   }
-  .studio-hero h1 {
-    font-size: clamp(36px, 9.6vw, 52px);
-  }
   .studio-hero h1 + p {
     margin-top: 15px;
   }
-  .studio-button {
-    margin-top: 18px;
+  .studio-art {
+    width: min(64%, 240px);
+    margin-block: 6px 18px;
   }
-  .studio-art img {
-    width: clamp(150px, 45vw, 210px);
-  }
-  .studio-portrait,
-  .studio-portrait img:first-child {
-    width: 100%;
+  .studio-portrait {
+    width: 94%;
+    margin-block: 6px 18px;
   }
   .studio-portrait img:first-child {
     height: 210px;
@@ -326,6 +370,7 @@
     margin: 22px auto;
   }
   body:has(.studio-hero) .site-whatsapp span {
+    padding-left: 0.75rem;
     max-width: none;
     opacity: 1;
   }

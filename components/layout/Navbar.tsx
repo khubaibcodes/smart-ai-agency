@@ -24,20 +24,20 @@ export default function Navbar() {
   const navLinkClass = (href: string) => {
     const isActive = resolveActiveNavLink(href, pathname, activeSection);
     return cn(
-      "relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
+      "inline-flex h-11 items-center border-b-[3px] px-1 pt-[3px] text-[0.95rem] font-semibold transition-colors",
       isActive
-        ? "bg-brand-primary text-white shadow-sm shadow-brand-primary/25"
-        : "text-brand-muted hover:bg-muted hover:text-[var(--brand-text)]",
+        ? "border-brand-primary text-brand-primary"
+        : "border-transparent text-[var(--home-ink)] hover:border-[var(--slip-deep)]",
     );
   };
 
   const mobileLinkClass = (href: string) => {
     const isActive = resolveActiveNavLink(href, pathname, activeSection);
     return cn(
-      "w-full max-w-sm rounded-full px-4 py-3 text-center text-sm font-semibold transition-colors",
+      "flex min-h-12 w-full items-center border-l-4 px-4 text-lg font-semibold transition-colors",
       isActive
-        ? "bg-brand-primary text-white shadow-sm shadow-brand-primary/25"
-        : "text-brand-muted hover:bg-muted hover:text-[var(--brand-text)]",
+        ? "border-brand-primary text-brand-primary"
+        : "border-transparent text-[var(--home-ink)] hover:border-[var(--slip-deep)]",
     );
   };
 
@@ -46,8 +46,8 @@ export default function Navbar() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
         scrolled || open
-          ? "bg-brand-bg shadow-[0_10px_30px_-24px_rgba(18,32,56,0.45)]"
-          : "bg-brand-bg",
+          ? "border-b-2 border-[var(--home-ink)] bg-white"
+          : "border-b-2 border-transparent bg-white",
       )}
     >
       <div className="container-site grid h-[var(--navbar-h)] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
@@ -55,7 +55,7 @@ export default function Navbar() {
           <BrandLogo size="sm" />
         </div>
 
-        <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center justify-center gap-6 lg:flex" aria-label="Main navigation">
           {NAV_LINKS.map((link) => (
             <Link key={link.href} href={link.href} className={navLinkClass(link.href)}>
               {link.label}
@@ -64,8 +64,8 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center justify-self-end lg:flex">
-          <Button asChild size="sm" className="min-w-[8.5rem]">
-            <Link href="/contact">Get Started</Link>
+          <Button asChild className="h-11">
+            <Link href="/contact#book">Book a free call</Link>
           </Button>
         </div>
 
@@ -81,7 +81,7 @@ export default function Navbar() {
       </div>
 
       {open ? (
-        <div className="bg-brand-bg shadow-[0_16px_30px_-24px_rgba(18,32,56,0.4)] lg:hidden">
+        <div className="border-t border-border bg-white lg:hidden">
           <nav className="container-site flex flex-col items-center gap-1 py-4" aria-label="Mobile navigation">
             {NAV_LINKS.map((link) => (
               <Link
@@ -93,8 +93,10 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Button asChild className="mt-2 w-full max-w-sm">
-              <Link href="/contact">Get Started</Link>
+            <Button asChild size="lg" className="mt-3 w-full">
+              <Link href="/contact#book" onClick={() => setOpen(false)}>
+                Book a free call
+              </Link>
             </Button>
           </nav>
         </div>

@@ -32,14 +32,14 @@ export default function TeamSection() {
               Meet the <span className="gradient-text">Team</span>
             </>
           }
-          subtitle="The two engineers on every project — one builds the agents, one builds the sites they live in."
+          subtitle="The two people you’ll deal with."
         />
         <div className="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
           {TEAM_MEMBERS.map((member, index) => (
             <AnimateOnScroll key={member.name} delay={index * 70}>
               <Card className="h-full text-center">
                 <CardHeader className="items-center">
-                  <div className="flex size-16 items-center justify-center rounded-full bg-brand-primary/15 text-xl font-bold text-brand-primary">
+                  <div className="flex size-16 items-center justify-center bg-brand-primary/15 text-xl font-bold text-brand-primary">
                     {member.initials}
                   </div>
                   <CardTitle className="text-lg">{member.name}</CardTitle>

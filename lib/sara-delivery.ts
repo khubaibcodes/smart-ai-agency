@@ -112,7 +112,7 @@ export async function dispatch(id: string) {
     email: record.email,
     business: record.business,
     marketing: record.marketing,
-    sample: greeting(record.business, record.industry),
+    sample: greeting(record.business),
     token: record.token,
   });
   await update(key, true);
