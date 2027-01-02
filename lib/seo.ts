@@ -10,7 +10,7 @@ export const DEFAULT_TITLE =
   "AI Receptionist & AI Voice Agent | Smart AI Solutions";
 
 const defaultDescription =
-  "Smart AI Solutions builds an AI receptionist and AI voice agent that answers calls, takes details and can book into your calendar, for small businesses worldwide.";
+  "Sara is an AI receptionist for small businesses. She answers the calls you can’t take, asks what the caller needs and sends you a note.";
 
 /**
  * The share card, referenced explicitly.
@@ -46,15 +46,10 @@ export const rootMetadata: Metadata = {
     "AI voice receptionist",
     "AI receptionist",
     "AI answering service",
-    "AI appointment booking",
-    "AI that books appointments",
     "after hours AI receptionist",
     "AI that answers the phone after hours",
     "AI phone agent",
-    "24/7 AI receptionist",
     "AI virtual receptionist",
-    "AI agents for business",
-    "Custom AI agents",
     "WhatsApp AI agent",
     "AI automation for small business",
     "AI receptionist for dental",
@@ -63,7 +58,6 @@ export const rootMetadata: Metadata = {
     "AI receptionist for salon",
     "AI receptionist for gym",
     "AI voice agent for home services",
-    "AI booking agent for clinics",
     "Sara AI voice agent",
     "Smart AI Solutions",
   ],

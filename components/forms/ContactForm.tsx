@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { FileText, Loader2, Send } from "lucide-react";
 import {
   AGENCY,
-  BUDGET_OPTIONS,
   RESOURCE_REQUESTS,
   SERVICE_OPTIONS,
 } from "@/lib/constants";
@@ -42,31 +41,22 @@ function PrefilledContactForm() {
   return (
     <ContactFields
       key={params.toString()}
-      initialBudget={params.get("budget")}
       topic={params.get("topic")}
     />
   );
 }
 
-function ContactFields({
-  initialBudget,
-  topic,
-}: {
-  initialBudget?: string | null;
-  topic?: string | null;
-}) {
+function ContactFields({ topic }: { topic?: string | null }) {
   const request =
     topic && Object.prototype.hasOwnProperty.call(RESOURCE_REQUESTS, topic)
       ? RESOURCE_REQUESTS[topic]
       : undefined;
   const requested = request?.label;
-  const range = BUDGET_OPTIONS.find((option) => option.value === initialBudget);
   const [status, setStatus] = useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [error, setError] = useState("");
   const [service, setService] = useState<string>(request?.service ?? "");
-  const [budget, setBudget] = useState<string>(range?.value ?? "");
   const [message, setMessage] = useState<string>(request?.message ?? "");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -84,7 +74,6 @@ function ContactFields({
       email: String(formData.get("email") ?? "").trim(),
       company: String(formData.get("company") ?? "").trim(),
       service,
-      budget,
       message: message.trim(),
     };
 
@@ -108,7 +97,6 @@ function ContactFields({
       setStatus("success");
       form.reset();
       setService("");
-      setBudget("");
       setMessage("");
     } catch (err) {
       setStatus("error");
@@ -145,7 +133,7 @@ function ContactFields({
       <CardHeader>
         <CardTitle>Send us a message</CardTitle>
         <CardDescription>
-          Fill in the form and we&apos;ll get back to you shortly.
+          We&apos;ll reply {AGENCY.responseTime}.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -229,10 +217,10 @@ function ContactFields({
           </div>
 
           <div className="space-y-2">
-            <Label>Service You&apos;re Interested In *</Label>
+            <Label>What is it about? *</Label>
             <Select value={service} onValueChange={setService} required>
               <SelectTrigger>
-                <SelectValue placeholder="Select a service..." />
+                <SelectValue placeholder="Choose one..." />
               </SelectTrigger>
               <SelectContent>
                 {SERVICE_OPTIONS.map((option) => (
@@ -245,25 +233,7 @@ function ContactFields({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="budget">Estimated Budget</Label>
-            <select
-              id="budget"
-              name="budget"
-              value={budget}
-              onChange={(event) => setBudget(event.target.value)}
-              className="w-full min-w-0 rounded-xl border border-input bg-white px-3 text-base h-12"
-            >
-              <option value="">Select a range...</option>
-              {BUDGET_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="message">Tell us about your project *</Label>
+            <Label htmlFor="message">How can we help? *</Label>
             <Textarea
               id="message"
               name="message"
@@ -272,7 +242,7 @@ function ContactFields({
               minLength={10}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              placeholder="Describe the problem you're trying to solve or the workflow you'd like to automate..."
+              placeholder="For example: I'm a plumber and I miss calls while I'm on a job."
             />
           </div>
 

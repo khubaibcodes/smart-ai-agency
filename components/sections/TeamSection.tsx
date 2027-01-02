@@ -32,7 +32,7 @@ export default function TeamSection() {
               Meet the <span className="gradient-text">Team</span>
             </>
           }
-          subtitle="The two engineers on every project — one builds the agents, one builds the sites they live in."
+          subtitle="The two people you’ll deal with."
         />
         <div className="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
           {TEAM_MEMBERS.map((member, index) => (

@@ -51,7 +51,17 @@ Key rules:
   "GPT-4"). They go stale within months. Say "Anthropic's most advanced models"
   and keep it in `lib/constants/`, not in JSX
 - Avoid unqualified absolutes ("never hallucinates", "100% accurate")
-- Don't reintroduce fixed pricing tiers — cost is answered in the contact FAQ
+- Sara has one published price (setup, then monthly), approved by Khubaib in
+  January 2027. It lives only in `lib/constants/pricing.ts`. Don't add tiers or
+  budget bands, and don't type the numbers anywhere else
+- **Only say what Sara does today.** `SARA_SCOPE` in `content.ts` lists it. She
+  takes details and the owner rings back. She doesn't book, text, transfer or
+  change appointments yet, so no page, sample or schema may say she does. Move
+  an item to `now` only after it passes a real test call
+- Sara says she's an AI assistant at the start of a call. Every greeting comes
+  from `greeting()` in `lib/sara-demo.ts`
+- Plain and humble. We're a new, two-person team with no customer stories yet,
+  and the site says so. No "worldwide", "never miss" or "best"
 - **Never publish a client story we cannot evidence.** Stories use the `Story`
   type, where `verified` is required; unverified ones render an "awaiting
   sign-off" marker and must keep their `after` line qualitative. Numbers stay
@@ -91,9 +101,12 @@ Key rules:
   a domain — that one value feeds `metadataBase`, every canonical, `og:url`,
   the sitemap, robots.txt, llms.txt and the JSON-LD graph. Unset, it falls back
   to the Vercel production URL and then `smart-ai-agency.vercel.app`
-- Location: Palmerston North, New Zealand
-- Lead services (what clients ask for by name): voice agents, WhatsApp/messaging
-  agents, email agents, fully-managed automation
+- Location: Pakistan (the founder is in Lahore). No office anywhere else. "New
+  Zealand" on the site describes customers, or the phone number, never the team
+- Free-call times are Pakistan windows, shown in the visitor's own time zone
+  (`lib/meeting-times.ts`)
+- Lead service: Sara, the AI receptionist, starting with three plumbing
+  businesses. Websites and automations get one line, "Ask us"
 
 ---
 

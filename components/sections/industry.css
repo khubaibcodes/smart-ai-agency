@@ -43,3 +43,4 @@
 @media(max-width:950px){.industry-wave i:nth-child(even){display:none}}
 @media(max-width:800px){.industry-grid,.industry-result{grid-template-columns:1fr}.industry-hero{padding-bottom:46px}.industry-result{gap:12px;padding-block:32px}.industry-demo{padding:0}.industry-float img{width:224px}.industry-float span{right:4px;font-size:11px;padding:9px}.industry-hero h1{font-size:clamp(38px,9vw,58px)}.industry-links{margin-top:18px;gap:6px 18px}.industry-player{padding:10px}.industry-player button{font-size:15px;padding:13px;min-height:58px}.industry-grid{gap:24px}.calc-fields{gap:12px}.industry-wave{gap:2px}}
 @media(max-width:365px){.industry-wave{display:none}.calc-fields{grid-template-columns:1fr}}
+.industry-note { margin-top: 12px; font-size: 14px; line-height: 1.5; color: #52617a; }

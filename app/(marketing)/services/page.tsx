@@ -2,53 +2,51 @@ import Image from "next/image";
 import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo";
 import PageHero from "@/components/sections/PageHero";
+import PilotScope from "@/components/sections/PilotScope";
 import SeoHubLinks from "@/components/sections/SeoHubLinks";
-import SystemFlowSection from "@/components/sections/SystemFlowSection";
-import BookingWebsites from "@/components/sections/BookingWebsites";
-import IndustriesSection from "@/components/sections/IndustriesSection";
-import ServiceDirectory from "@/components/sections/ServiceDirectory";
 import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
 
 export const metadata = createPageMetadata({
-  title: "AI Agents for Business — Voice, WhatsApp & Automation",
+  title: "Sara, an AI Receptionist for Small Business",
   description:
-    "AI voice receptionist, WhatsApp AI agents, email agents, document AI, custom AI agents, and automation for small business from Smart AI Solutions.",
+    "Smart AI Solutions sets up Sara, an AI receptionist that takes the calls you can’t answer and sends you a note. We also build websites and automations.",
   path: "/services",
 });
 
-/** Detailed catalogue moved off the homepage. */
+const CARDS = [
+  {
+    art: "phone",
+    name: "Sara for your phone",
+    copy: "What she asks, what you get, and how we test her with you first.",
+    href: "/services/ai-receptionist",
+  },
+  {
+    art: "chat",
+    name: "How it works",
+    copy: "You forward the call, Sara takes the details, and you ring back.",
+    href: "/how-it-works",
+  },
+  {
+    art: "coins",
+    name: "What it costs",
+    copy: "One setup price and one monthly price, both in writing.",
+    href: "/pricing",
+  },
+];
+
 export default function ServicesPage() {
   return (
     <>
       <PageHero
-        art="stack"
-        action={["#solutions", "Explore services"]}
-        title="Less admin. More time for clients."
-        description="Start with the calls or messages you miss. Connect bookings, email and documents as your business grows."
+        art="orb"
+        action={["#solutions", "See what Sara does"]}
+        title="Sara takes the calls you can’t"
+        description="She asks what the caller needs and sends you a note, so you can ring back ready."
       />
       <section id="solutions" className="container-site studio-options">
-        {[
-          [
-            "phone",
-            "AI receptionist",
-            "Answer calls and book appointments while you work.",
-            "ai-receptionist",
-          ],
-          [
-            "orb",
-            "Voice agents",
-            "Qualify new enquiries and route callers to your team.",
-            "voice-ai-agents",
-          ],
-          [
-            "chat",
-            "WhatsApp agents",
-            "Reply to customer messages and arrange bookings.",
-            "whatsapp-ai-agents",
-          ],
-        ].map(([art, name, copy, path]) => (
-          <Link key={path} href={"/services/" + path}>
+        {CARDS.map(({ art, name, copy, href }) => (
+          <Link key={href} href={href}>
             <Image
               unoptimized
               alt=""
@@ -61,17 +59,20 @@ export default function ServicesPage() {
           </Link>
         ))}
       </section>
-      <ServiceDirectory />
-      <details className="my-5">
-        <summary className="container-site cursor-pointer rounded-2xl bg-blue-50 p-5 font-semibold text-blue-700">Explore workflows, booking websites and industries</summary>
-        <SystemFlowSection />
-        <BookingWebsites />
-        <IndustriesSection />
-      </details>
-      <FaqSection
-        schema={false}
-        subtitle="How projects work, from setup to ongoing support."
-      />
+      <PilotScope />
+      <section className="container-site pb-14 text-center text-lg">
+        <p>
+          We also build websites and automations.{" "}
+          <Link
+            className="font-semibold text-blue-700 underline-offset-4 hover:underline"
+            href="/contact#enquiry"
+          >
+            Ask us
+          </Link>
+          .
+        </p>
+      </section>
+      <FaqSection schema={false} subtitle="Before you get in touch." />
       <SeoHubLinks />
       <CTASection />
     </>

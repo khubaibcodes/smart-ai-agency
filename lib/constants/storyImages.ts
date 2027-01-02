@@ -14,20 +14,20 @@ export const STORY_BEATS: StoryBeat[] = [
     label: "Dental",
     alt: "Dentist at work",
     line: "You’re with a patient.",
-    note: "Sara books a cleaning for tomorrow at 10 AM.",
+    note: "Sara notes a new patient who’d like a Thursday morning.",
   },
   {
     src: "/sara/salon.webp",
     label: "Salon",
     alt: "Stylist cutting hair",
     line: "You’re styling a client’s hair.",
-    note: "Sara finds a 2 PM opening and texts the details.",
+    note: "Sara notes the service, the day and a number to ring back.",
   },
   {
     src: "/sara/hvac.webp",
     label: "Heating & AC",
     alt: "Technician servicing an air conditioner",
     line: "You’re finishing a repair.",
-    note: "Sara books tomorrow’s AC service for 10 AM.",
+    note: "Sara notes the type of system and the best time to call.",
   },
 ];

@@ -3,7 +3,9 @@ import {
   AGENCY,
   PROMO_TRANSCRIPT_TEXT,
   PROMO_VIDEO,
-  SERVICES,
+  SARA_PRICE,
+  SARA_PRICE_FULL,
+  SARA_SCOPE,
   TEAM_MEMBERS,
 } from "@/lib/constants";
 import { absoluteUrl } from "@/lib/site-url";
@@ -24,6 +26,10 @@ import type { FaqItem } from "@/lib/types";
 const ORG_ID = `${AGENCY.domain}/#organization`;
 const SITE_ID = `${AGENCY.domain}/#website`;
 
+/** Where the customers are. The team itself is in Pakistan. */
+const AREA_SERVED = ["New Zealand", "Australia", "United States", "United Kingdom"].map(
+  (name) => ({ "@type": "Country", name }),
+);
 
 function JsonLd({ schema }: { schema: object }) {
   return (
@@ -57,8 +63,9 @@ export function OrganizationSchema() {
         },
         image: absoluteUrl(ASSETS.shareCard),
         description:
-          "Smart AI Solutions sets up Sara, an AI receptionist that answers calls, takes messages and books appointments for trades, clinics, salons and other small businesses.",
+          "Smart AI Solutions is a small team in Pakistan that sets up Sara, an AI receptionist for small businesses that miss calls while they work.",
         alternateName: "Smart AI",
+        address: { "@type": "PostalAddress", addressCountry: "PK" },
         sameAs: SAME_AS,
         founder: {
           "@type": "Person",
@@ -72,8 +79,6 @@ export function OrganizationSchema() {
           "AI receptionists",
           "AI voice agents",
           "AI phone answering",
-          "Appointment booking",
-          "WhatsApp AI agents",
           "Workflow automation",
         ],
         email: AGENCY.email,
@@ -83,7 +88,7 @@ export function OrganizationSchema() {
           contactType: "Sales",
           email: AGENCY.email,
           telephone: AGENCY.phoneTel,
-          areaServed: ["NZ", "AU", "US", "GB", "EU"],
+          areaServed: ["NZ", "AU", "US", "GB"],
           availableLanguage: ["en"],
         },
       }}
@@ -102,44 +107,6 @@ export function WebSiteSchema() {
         url: AGENCY.domain,
         publisher: { "@id": ORG_ID },
         inLanguage: "en",
-      }}
-    />
-  );
-}
-
-/**
- * One Service node per offering, each pointing back at the provider.
- *
- * Emitted on the services page, where the matching copy actually lives —
- * structured data describing content that isn't on the page is the fastest
- * way to lose trust with a validator.
- */
-export function ServicesSchema() {
-  return (
-    <JsonLd
-      schema={{
-        "@context": "https://schema.org",
-        "@graph": SERVICES.map((service) => ({
-          "@type": "Service",
-          "@id": absoluteUrl(`/services#${service.id}`),
-          name: service.title,
-          description: service.paragraphs[0],
-          serviceType: service.badge,
-          url: absoluteUrl(`/services#${service.id}`),
-          provider: { "@id": ORG_ID },
-          areaServed: [
-            { "@type": "Country", name: "New Zealand" },
-            { "@type": "Place", name: AGENCY.availability },
-          ],
-          hasOfferCatalog: {
-            "@type": "OfferCatalog",
-            name: `${service.title} — what's included`,
-            itemListElement: service.features.map((feature) => ({
-              "@type": "Offer",
-              itemOffered: { "@type": "Service", name: feature },
-            })),
-          },
-        })),
       }}
     />
   );
@@ -167,10 +134,7 @@ export function ServiceSchema({
         description,
         url: absoluteUrl(path),
         provider: { "@id": ORG_ID },
-        areaServed: [
-          { "@type": "Country", name: "New Zealand" },
-          { "@type": "Place", name: AGENCY.availability },
-        ],
+        areaServed: AREA_SERVED,
       }}
     />
   );
@@ -235,25 +199,30 @@ export function SoftwareApplicationSchema() {
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web",
         description:
-          "Sara is an AI receptionist from Smart AI Solutions. She answers business calls, takes messages, and can book appointments when a calendar is connected.",
+          "Sara is an AI receptionist from Smart AI Solutions. She answers the calls a business can’t take, asks the owner’s questions and sends a note.",
         url: absoluteUrl("/#talk-to-sara"),
         provider: { "@id": ORG_ID },
         offers: {
           "@type": "Offer",
           url: absoluteUrl("/pricing"),
-          priceSpecification: {
-            "@type": "PriceSpecification",
-            priceCurrency: "USD",
-            maxPrice: 1000,
-            description: "One-time setup. Monthly cost is quoted after a free call.",
-          },
+          description: SARA_PRICE_FULL,
+          priceSpecification: [
+            {
+              "@type": "UnitPriceSpecification",
+              name: "Setup, once",
+              price: SARA_PRICE.setup,
+              priceCurrency: SARA_PRICE.currency,
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              name: "Monthly, after the first 30 days",
+              price: SARA_PRICE.monthly,
+              priceCurrency: SARA_PRICE.currency,
+              unitCode: "MON",
+            },
+          ],
         },
-        featureList: [
-          "After-hours AI call answering",
-          "Live calendar appointment booking",
-          "SMS booking confirmation",
-          "Human handoff with transcript",
-        ],
+        featureList: SARA_SCOPE.now,
       }}
     />
   );

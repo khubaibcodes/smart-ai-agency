@@ -5,6 +5,8 @@ import HomeShortHero from "@/components/sections/HomeShortHero";
 import CreateYourReceptionist from "@/components/sections/CreateYourReceptionist";
 import HomeFaq from "@/components/sections/HomeFaq";
 import HomeClose from "@/components/sections/HomeClose";
+import PilotScope from "@/components/sections/PilotScope";
+import FounderNote from "@/components/sections/FounderNote";
 import SeoHubLinks from "@/components/sections/SeoHubLinks";
 import {
   ServiceSchema,
@@ -14,7 +16,7 @@ import {
 export const metadata = createPageMetadata({
   title: DEFAULT_TITLE,
   description:
-    "Sara is an AI receptionist for small businesses. She answers calls while you work, takes messages and can book into your calendar. Hear a sample call.",
+    "Sara is an AI receptionist for small businesses. She picks up when you’re busy, asks what the caller needs and sends you a note. Hear a sample call.",
   path: "/",
 });
 
@@ -25,16 +27,18 @@ export default function HomePage() {
       <ServiceSchema
         id="ai-voice-receptionist"
         name="AI Voice Receptionist (Sara)"
-        description="AI receptionist for service businesses worldwide, with options for message taking and calendar booking."
+        description="An AI receptionist for small service businesses. She answers forwarded calls, asks the owner’s questions and sends a note."
         path="/"
       />
       <HomeShortHero />
+      <PilotScope />
       <TrySara />
       <details className="sara-extra">
         <summary>Personalise a demo using your website</summary>
         <CreateYourReceptionist />
       </details>
       <BusinessExamples />
+      <FounderNote />
       <HomeFaq />
       <details className="sara-extra">
         <summary>Browse industries and services</summary>

@@ -15,13 +15,27 @@ export const scenes = {
   Cleaning: "What kind of clean do you need and how large is the property?",
   Other: "What service are you interested in, and when can we call you back?",
 };
-export function industryGreeting(business:string,industry:keyof typeof scenes,landing?:string) {
-  const match=pages.find(p=>p.slug===landing && p.scene===industry);
-  return match ? `Hi, thanks for calling ${business || "your business"}. This is Sara. ${match.question}` : greeting(business,industry);
-}
+/**
+ * How Sara opens every call. She says she's an AI before anything else, so this
+ * line stays first wherever a greeting is shown or spoken.
+ */
+export const greeting = (business: string, agent = "Sara") =>
+  `Hi, you’ve reached ${business || "your business"}. I’m ${agent}, an AI assistant. The team is busy right now, so I’ll take the details for them. What can I help with?`;
+
+/** The words of a recorded sample call, in order. Sara speaks first. */
+export const sampleLines = (page: (typeof pages)[number]) => [
+  "Hi, this is Sara. How can I help you today?",
+  "Hi, I’m calling about " + page.request + ".",
+  page.question,
+  page.answer,
+  "Thank you. What’s the best number for the team to call you back on?",
+];
+
+/** The samples were recorded before the AI line was added to the greeting. */
+export const sampleNote =
+  "This is a scripted sample. On real calls, Sara says she’s an AI assistant at the start.";
+
 export const permission =
   "Yes, send me up to two personalised follow-up emails with Sara tips and offers from Smart AI Solutions. I can unsubscribe anytime.";
 export const requestCopy =
   "Send me a confirmation link and, after I confirm, one email with my Sara demo and AI receptionist opportunity report.";
-export const greeting = (business: string, industry: keyof typeof scenes) =>
-  `Hi, thanks for calling ${business || "your business"}. This is Sara. ${scenes[industry]}`;

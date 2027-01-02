@@ -14,7 +14,7 @@ export default function Footer() {
           <BrandLogo size="sm" />
         </div>
           <p className="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground sm:mx-0">
-            AI receptionists and booking tools for service businesses worldwide.
+            Sara is an AI receptionist for small businesses that miss calls while they work.
           </p>
           <div className="mt-5 flex justify-center gap-2.5 sm:justify-start">
             <a

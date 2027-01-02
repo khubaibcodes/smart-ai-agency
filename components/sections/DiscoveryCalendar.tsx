@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { AGENCY } from "@/lib/constants";
+import { daytimeSlots } from "@/lib/meeting-times";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -41,6 +42,8 @@ function calendar(slot: number) {
   );
 }
 
+const visitorZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 export default function DiscoveryCalendar() {
   const [slots, setSlots] = useState<number[]>([]);
   const [slot, select] = useState(0);
@@ -79,9 +82,10 @@ export default function DiscoveryCalendar() {
             set(r.status === 410 ? "expired" : "offline");
             return;
           }
-          select(ref ? result.slot : result.slots[0] || 0);
-          setSlots(result.slots || []);
-          set(ref ? result.state : result.slots.length ? "choose" : "offline");
+          const times = daytimeSlots(result.slots || [], visitorZone());
+          select(ref ? result.slot : times[0] || 0);
+          setSlots(times);
+          set(ref ? result.state : times.length ? "choose" : "offline");
         })
         .catch(() => {
           if (!signal.aborted) set("offline");
@@ -103,7 +107,13 @@ export default function DiscoveryCalendar() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           form
-            ? { action, slot, name: form.get("name"), email: form.get("email") }
+            ? {
+                action,
+                slot,
+                name: form.get("name"),
+                email: form.get("email"),
+                timeZone: visitorZone(),
+              }
             : { action, token },
         ),
       });
@@ -133,14 +143,14 @@ export default function DiscoveryCalendar() {
       <div className="mx-auto grid max-w-5xl gap-7 rounded-[2rem] border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-6 shadow-xl shadow-blue-950/5 md:grid-cols-2 md:p-10">
         <div>
           <CalendarDays className="mb-4 size-9 text-blue-700" />
-          <h2 className="text-3xl font-bold">Book a free discovery call</h2>
+          <h2 className="text-3xl font-bold">Book a free 30-minute call</h2>
           <p className="my-4">
-            Bring one task you want to automate. We’ll map it out together in a
-            30-minute WhatsApp call.
+            Tell us about a call you often miss, and we’ll talk through how Sara
+            would answer it. We meet on WhatsApp, and you start the call.
           </p>
           <p className="mb-4 text-sm">
-            Monday to Friday, 9 am – 5 pm New Zealand time. You start the call
-            at the agreed time.
+            Times are shown in your own time zone. We’re in Pakistan, so some are
+            early morning or evening for us. That’s fine.
           </p>
           <a href="#enquiry" className="font-semibold text-blue-700 underline">
             Prefer to send a message?
@@ -170,7 +180,7 @@ export default function DiscoveryCalendar() {
               }}
             >
               <p className="text-sm font-semibold">
-                Your time · {Intl.DateTimeFormat().resolvedOptions().timeZone}
+                Your time · {visitorZone()}
               </p>
               <select
                 aria-label="Day"

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { HOME_SHORT } from "@/lib/constants/saraDemo";
 import { Magnetic } from "@/components/ui/motion-primitives";
 import { Button } from "@/components/ui/button";
 
@@ -15,10 +14,10 @@ export default function HomeClose() {
           />
           <p className="relative mono-label">Next step</p>
           <h2 className="relative mx-auto mt-4 max-w-xl text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl md:text-[2.5rem]">
-            {HOME_SHORT.close.question}
+            Tell us about a call you often miss.
           </h2>
           <p className="relative mx-auto mt-3 max-w-md text-sm text-muted-foreground">
-            Bring a call you often miss. We will walk through how Sara could handle it.
+            We’ll show you how Sara would answer it, and you can decide if it’s useful.
           </p>
           <div className="relative mt-8 flex justify-center">
             <Magnetic className="w-full sm:w-auto">
@@ -27,8 +26,8 @@ export default function HomeClose() {
                 size="lg"
                 className="h-12 w-full rounded-full px-8 shadow-lg shadow-brand-primary/25 sm:w-auto"
               >
-                <Link href={HOME_SHORT.close.cta.href}>
-                  {HOME_SHORT.close.cta.label}
+                <Link href="/contact#book">
+                  Book a free call
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>

@@ -7,9 +7,9 @@ import SectionBadge from "@/components/ui/section-badge";
 import { BreadcrumbSchema } from "@/components/ui/json-ld";
 
 export const metadata = createPageMetadata({
-  title: "AI Receptionist FAQ: Cost, Booking and Setup",
+  title: "AI Receptionist FAQ: Cost, Setup and Calls",
   description:
-    "Smart AI Solutions answers how an AI receptionist and AI voice agent book appointments, what after-hours coverage costs, and when it fits a small business.",
+    "Plain answers about Sara, our AI receptionist: what she does today, what she doesn’t do yet, what she costs and who she’s right for.",
   path: "/faq",
 });
 
@@ -21,7 +21,7 @@ export default function FaqPage() {
         art="chat"
         badge={<SectionBadge>Help centre</SectionBadge>}
         title="AI voice receptionist FAQ"
-        description="Find out how Sara answers calls, books appointments and handles after-hours enquiries."
+        description="What Sara does today, what she doesn’t do yet, and what she costs."
       />
       <FaqSection
         items={AEO_FAQ_ITEMS}

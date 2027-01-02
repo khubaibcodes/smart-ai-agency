@@ -1,4 +1,4 @@
-import { Globe, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { AGENCY } from "@/lib/constants";
 import WhatsAppIcon from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/utils";
@@ -36,10 +36,6 @@ export default function ContactDetails({ variant = "stack", className }: Contact
           </a>
         </li>
         <li className="flex items-start justify-center gap-2 sm:justify-start">
-          <Globe className="mt-0.5 size-4 shrink-0 text-brand-primary" aria-hidden="true" />
-          {AGENCY.availability}
-        </li>
-        <li className="flex items-start justify-center gap-2 sm:justify-start">
           <MapPin className="mt-0.5 size-4 shrink-0 text-brand-primary" aria-hidden="true" />
           {AGENCY.location.full}
         </li>
@@ -63,6 +59,7 @@ export default function ContactDetails({ variant = "stack", className }: Contact
           >
             {AGENCY.phone}
           </a>
+          <p className="text-sm text-muted-foreground">{AGENCY.phoneNote}</p>
         </div>
       </div>
       <div className="flex justify-center gap-4 lg:justify-start">
@@ -90,15 +87,6 @@ export default function ContactDetails({ variant = "stack", className }: Contact
           <a href={`mailto:${AGENCY.email}`} className="text-sm text-muted-foreground hover:text-brand-primary">
             {AGENCY.email}
           </a>
-        </div>
-      </div>
-      <div className="flex justify-center gap-4 lg:justify-start">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-primary/10 text-brand-primary">
-          <Globe className="size-5" aria-hidden="true" />
-        </div>
-        <div>
-          <h4 className="font-semibold">Availability</h4>
-          <p className="text-sm text-muted-foreground">{AGENCY.availability}</p>
         </div>
       </div>
       <div className="flex justify-center gap-4 lg:justify-start">

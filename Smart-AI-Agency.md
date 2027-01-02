@@ -125,22 +125,20 @@ All content is static TypeScript — no CMS.
 | Module | Key exports | Used by |
 |--------|-------------|---------|
 | `agency.ts` | `AGENCY`, `NAV_LINKS`, `HERO_STATS`, `TECH_STACK`, `FOOTER_*` | Layout, Footer, Contact, Hero |
-| `content.ts` | `HOME_HERO`, `SYSTEM_FLOW`, `SOLUTION_CATALOG`, `POSITIONING`, `HOME_SERVICE_HIGHLIGHTS`, `CLAUDE_*`, `RESOURCE_CARDS`, `RESOURCE_REQUESTS`, `TEAM_MEMBERS`, `FAQ_ITEMS` | Home, About, Contact |
-| `services.ts` | `SERVICES` (incl. `short` blurbs) | Services page, footer links, home highlights |
+| `content.ts` | `HOME_HERO`, `SARA_SCOPE`, `FOUNDER_NOTE`, `SOLUTION_CATALOG`, `POSITIONING`, `HOME_SERVICE_HIGHLIGHTS`, `CLAUDE_*`, `RESOURCE_CARDS`, `RESOURCE_REQUESTS`, `TEAM_MEMBERS`, `FAQ_ITEMS` | Home, About, Contact |
+| `services.ts` | `SERVICES` (incl. `short` blurbs) | Not shown since January 2027 (the site leads with Sara) |
 | `demo.ts` | `AGENT_TRACES`, `BOOKING_TRACE`, `WORKFLOW_NODES`, `WORKFLOW_EDGES` | AgentConsole, WorkflowGraph |
-| `booking.ts` | `BOOKING_SECTION`, `ADOPTION_STATS`, `BOOKING_STATS`, `BOOKING_STEPS`, `BOOKING_COMPARISON` | BookingWebsites |
-| `industries.ts` | `INDUSTRIES`, `INDUSTRIES_SECTION` | IndustriesSection |
+| `pricing.ts` | `SARA_PRICE`, `SARA_PRICE_LINE`, `SARA_PRICE_FULL`, `PRICING` | Pricing, home, FAQs, llms.txt, JSON-LD |
 | `examples.ts` | `ILLUSTRATIVE_EXAMPLES` | ExamplesSection — **read the labelling rule at the top of the file** |
 | `voice.ts` | `VOICE_PAGE`, `VOICE_CAPABILITIES`, `VOICE_MOMENTS`, `VOICE_TRACE`, `VOICE_HANDOFF`, `CALL_SCRIPTS`, `VOICE_FAQ_ITEMS`, `DEMO_AGENT_NAME` | /voice-agents, VoiceDemo |
 | `media.ts` | `HERO_MEDIA`, `ABOUT_MEDIA`, `SERVICE_MEDIA` | Optional imagery; absent keys fall back to icons |
 | `legal.ts` | `PRIVACY_SECTIONS`, `TERMS_SECTIONS` | Legal pages |
 
 **Derived data (DRY):**
-- `FOOTER_SERVICE_LINKS` — built from `SERVICES`
 - `HOME_SERVICE_HIGHLIGHTS` — built from a `SERVICES` subset (keep at seven; bento spans match)
 - `SOLUTION_CATALOG` — all `SERVICES` as chip links under the home bento
 
-**Homepage story arc:** Hero → TechBar → VoiceDemo → SystemFlow → BentoServices + catalogue → BookingWebsites → Industries → WorkflowGraph → Examples → Claude → FAQ → CTA → Resources.
+**Homepage story arc:** Hero and sample call → What Sara does now → Live demo → Example calls → Founder's note → FAQ → Book a free call.
 
 ---
 
@@ -168,18 +166,18 @@ Ordered so the channels clients ask for by name come first.
 
 | Route | Purpose |
 |-------|---------|
-| `/` | Home — hero + live agent console, tech marquee, interactive call demo, AI-websites/booking, bento services, industries, pipeline, examples, Claude, FAQ, CTA, resources |
+| `/` | Home — one headline, a sample call, what Sara does now and not yet, live demo, example calls, founder's note, FAQ |
+| `/pricing` | Sara's setup and monthly price, and how payment works |
 | `/voice-agents` | Flagship voice page — missed-call moments, interactive call demo, live call trace, inbound/outbound/connected capabilities, handoff, voice FAQ |
-| `/services` | Full service catalog |
+| `/services` | Sara first, then one line for websites and automations |
 | `/about` | Story, mission, team |
 | `/contact` | Contact form + FAQ |
 | `/privacy` | Privacy Policy |
 | `/terms` | Terms of Service |
 | `/llms.txt` | Plain-text brief for AI answer engines, generated from the same constants |
 
-**No pricing page.** Every engagement is scoped individually; fixed tiers
-undersold custom work and invited comparison shopping. The cost question is
-answered in the contact FAQ instead.
+**One published price.** Sara has one setup price and one monthly price, kept in
+`lib/constants/pricing.ts`. Other work is quoted in writing.
 
 ---
 
@@ -192,8 +190,7 @@ three unrelated blobs. All of it lives in `components/ui/json-ld.tsx`.
 |--------|-------|-------|
 | `Organization` | Root layout | `@id` anchor the rest reference |
 | `WebSite` | Root layout | |
-| `ProfessionalService` (LocalBusiness) | Root layout | Palmerston North geo, area served, offer catalogue |
-| `Service` | `/services` (all), `/voice-agents` (one) | One node per offering, provider linked back to the org |
+| `Service` | Landing and trade pages | One node per page, provider linked back to the org |
 | `BreadcrumbList` | Every inner page | Home is always the first crumb |
 | `FAQPage` | `/` and `/voice-agents` | Emitted by `FaqSection` from the same array it renders, so markup can never describe an invisible question. One set of questions per URL — `/contact` shows the same list with `schema={false}` |
 

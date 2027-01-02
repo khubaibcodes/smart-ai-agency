@@ -9,15 +9,15 @@ import CTASection from "@/components/sections/CTASection";
 export const metadata = createPageMetadata({
   title: "About Smart AI Solutions",
   description:
-    "Smart AI Solutions sets up Sara, an AI receptionist for small businesses. Meet the founder and team in New Zealand and Pakistan, and see how to reach us.",
+    "Meet the two people in Pakistan who build Sara, an AI receptionist for small businesses that miss calls while they’re working.",
   path: "/about",
 });
 
 const FACTS: [string, React.ReactNode][] = [
-  ["What we do", "We set up AI receptionists that answer calls, take messages and book appointments for small businesses."],
-  ["Our product", "Sara, an AI receptionist for phone calls and WhatsApp messages."],
+  ["What we do", "We set up an AI receptionist that takes the calls small businesses can’t answer."],
+  ["Our product", "Sara. She asks what the caller needs and sends you a note."],
   ["Founder", TEAM_MEMBERS[0].name],
-  ["Where we work", `${AGENCY.location.full}. We work with businesses in any country.`],
+  ["Where we are", `We’re in ${AGENCY.location.country} and work remotely with businesses overseas.`],
   ["First step", `A ${AGENCY.discoveryCall}.`],
   ["Contact", <><a className="text-blue-700" href={`mailto:${AGENCY.email}`}>{AGENCY.email}</a> or <a className="text-blue-700" href={`tel:${AGENCY.phoneTel}`}>{AGENCY.phone}</a></>],
 ];
@@ -28,9 +28,16 @@ export default function AboutPage() {
       <PageHero
         art="orb"
         action={["/contact", "Contact the team"]}
-        title="About Smart AI Solutions"
-        description="A remote team in Pakistan and New Zealand serving clients worldwide. Real builds — AI that answers the phone and books the work, available worldwide."
+        title="A small team in Pakistan, building one useful thing"
+        description="We make Sara, an AI receptionist for small businesses that miss calls while they’re working."
       />
+      <section className="container-site pt-14" aria-labelledby="story">
+        <div className="mx-auto max-w-3xl space-y-4 text-lg leading-relaxed text-slate-700">
+          <h2 id="story" className="text-2xl font-bold text-[var(--brand-text)]">Our story</h2>
+          <p>A plumber can’t answer the phone with both hands under a sink. We think the caller should still get a polite answer, and the plumber should still get the details. That’s the whole idea behind Sara.</p>
+          <p>We’re new, and we work remotely with businesses in other countries. We don’t have an office in yours, and we’d rather tell you now than have you find out later.</p>
+        </div>
+      </section>
       <section className="container-site py-14" aria-labelledby="facts">
         <div className="mx-auto max-w-3xl">
           <h2 id="facts" className="text-2xl font-bold">{AGENCY.name} at a glance</h2>
@@ -48,9 +55,9 @@ export default function AboutPage() {
       <TeamSection />
       <section className="container-site py-12">
         <div className="mx-auto max-w-3xl rounded-3xl bg-blue-50 p-8">
-          <h2 className="text-2xl font-bold">Inside our own booking process</h2>
-          <p className="my-4">Our team works across time zones. To avoid back-and-forth emails, our site shows you local appointment times and holds your choice for 15 minutes. When you confirm by email, the calendar reserves your slot and alerts our team. The same private link lets you cancel.</p>
-          <Link className="font-semibold text-blue-700" href="/contact#book">See the live calendar →</Link>
+          <h2 className="text-2xl font-bold">How booking a call with us works</h2>
+          <p className="my-4">Our calendar shows you times in your own time zone and holds your choice for 15 minutes. You confirm from the email we send, and the same private link lets you cancel.</p>
+          <Link className="font-semibold text-blue-700" href="/contact#book">Choose a time →</Link>
         </div>
       </section>
       <CTASection />

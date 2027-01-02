@@ -1,4 +1,3 @@
-import { BUDGET_OPTIONS } from "@/lib/constants";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import type { SeoLandingContent } from "@/lib/constants/aeo";
@@ -29,14 +28,12 @@ export default function SeoLandingPage({
    */
   showVideo?: boolean;
 }) {
-  const pricing = content.path === "/pricing";
   const art: Record<string, string> = {
-    "/pricing": "coins",
     "/industries/home-services": "hvac",
     "/industries/salons-gyms": "gym",
     "/services/whatsapp-ai-agents": "chat",
     "/services/ai-receptionist": "phone",
-    "/how-it-works": "calendar",
+    "/how-it-works": "chat",
     "/ai-receptionist-nz": "phone",
     "/ai-receptionist-cost": "coins",
   };
@@ -63,11 +60,7 @@ export default function SeoLandingPage({
 
       <PageHero
         art={art[content.path]}
-        action={
-          pricing
-            ? ["#budgets", "See setup budgets"]
-            : ["/contact#book", "Book a free call"]
-        }
+        action={["/contact#book", "Book a free call"]}
         badge={<SectionBadge>{content.badge}</SectionBadge>}
         title={content.h1}
         description={content.lead}
@@ -75,47 +68,9 @@ export default function SeoLandingPage({
 
       {showVideo ? <SaraVideo /> : null}
 
-      {pricing && (
-        <section className="container-site studio-pricing" id="budgets">
-          <h2>One-time setup in USD</h2>
-          <p>
-            Choose a budget for your quote. We’ll check number availability in your country and price monthly calls and messages separately.
-          </p>
-          <div className="studio-options">
-            {BUDGET_OPTIONS.filter((option) => option.value !== "unsure").map(
-              (option) => {
-                const [name, amount] = option.label.split(" — ");
-                return (
-                  <Link
-                    key={option.value}
-                    href={"/contact?budget=" + option.value + "#enquiry"}
-                  >
-                    <b>{name}</b>
-                    <strong>{amount}</strong>
-                    <span>Request a quote ↗</span>
-                  </Link>
-                );
-              },
-            )}
-          </div>
-          <h2>What the monthly price covers</h2>
-          <p>
-            It depends on your call minutes, your phone number, any texts and how much support you want. Your written quote shows the monthly price, the minutes included and the price of extra minutes before you commit.
-          </p>
-          <Link href="/contact?budget=unsure#enquiry">
-            Unsure which range fits? Talk to us →
-          </Link>
-          <p>
-            <Link href="/ai-receptionist-cost">
-              Compare AI receptionist prices in New Zealand →
-            </Link>
-          </p>
-        </section>
-      )}
       {showStory ? <HomeStoryGallery /> : null}
 
-      {!pricing && (
-        <section className="studio-details py-12 md:py-16">
+      <section className="studio-details py-12 md:py-16">
           <div className="container-site max-w-3xl">
             <p className="rounded-2xl border border-brand-primary/20 bg-brand-primary/[0.06] px-5 py-4 text-base leading-relaxed text-[var(--brand-text)] md:text-lg">
               <span className="mono-label mb-2 block text-brand-primary">
@@ -242,8 +197,7 @@ export default function SeoLandingPage({
               </ul>
             </nav>
           </div>
-        </section>
-      )}
+      </section>
       {content.faqs?.length ? (
         <FaqSection items={content.faqs} schema subtitle="Straight answers." />
       ) : null}

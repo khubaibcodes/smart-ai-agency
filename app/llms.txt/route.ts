@@ -1,4 +1,4 @@
-import { AGENCY, AEO_FAQ_ITEMS, SERVICES } from "@/lib/constants";
+import { AGENCY, AEO_FAQ_ITEMS, SARA_PRICE_FULL, SARA_SCOPE } from "@/lib/constants";
 import industries from "@/lib/industries.json";
 import { TRADE_SEARCH } from "@/lib/constants/tradeFaqs";
 import { absoluteUrl } from "@/lib/site-url";
@@ -9,10 +9,7 @@ import { absoluteUrl } from "@/lib/site-url";
 export const dynamic = "force-static";
 
 function buildDocument(): string {
-  const services = SERVICES.map(
-    (service) =>
-      `- [${service.title}](${absoluteUrl(`/services#${service.id}`)}): ${service.paragraphs[0]}`,
-  ).join("\n");
+  const list = (items: readonly string[]) => items.map((item) => `- ${item}`).join("\n");
 
   const faq = AEO_FAQ_ITEMS.map((item) => `### ${item.question}\n${item.answer}`).join(
     "\n\n",
@@ -24,23 +21,32 @@ function buildDocument(): string {
 
   return `# ${AGENCY.name}
 
-> ${AGENCY.name} sets up Sara, an AI receptionist that answers calls, takes messages and books appointments for small businesses. ${AGENCY.location.full}. ${AGENCY.availability}.
+> ${AGENCY.name} sets up Sara, an AI receptionist for small businesses that miss calls while they work. Based in Pakistan. Works remotely with small businesses overseas.
 
-Sara is the flagship AI voice agent: she answers calls a business can’t take, collects the details, and books when a calendar is connected. Text confirmations are optional. She suits clinics, salons, gyms, trades and other service businesses. Hear a live demo on the homepage (Talk to Sara).
+Sara answers the calls a business can’t take, says she’s an AI assistant, asks the questions the owner chose and sends a note so the owner can ring back. The company is new and is starting with three plumbing businesses.
+
+## What Sara does now
+
+${list(SARA_SCOPE.now)}
+
+## Not available yet
+
+${list(SARA_SCOPE.later)}
+
+${SARA_SCOPE.note}
+
+## Price
+
+${SARA_PRICE_FULL} Prices are in US dollars. Half of the setup price is due after the customer has heard Sara handle the agreed test calls.
 
 ## Contact
 
 - Website: ${AGENCY.domain}
 - Email: ${AGENCY.email}
-- Phone: ${AGENCY.phone}
-- WhatsApp: ${AGENCY.whatsapp.url}
-- Location: ${AGENCY.location.full} (${AGENCY.availability})
+- Phone and WhatsApp: ${AGENCY.phone} (a New Zealand number, answered from Pakistan)
+- Location: ${AGENCY.location.country}
 - Typical response time: ${AGENCY.responseTime}
 - First step: a ${AGENCY.discoveryCall}
-
-## Services
-
-${services}
 
 ## AI receptionist by trade
 
@@ -49,19 +55,18 @@ ${trades}
 ## Key pages
 
 - [Home](${absoluteUrl("/")}): sample calls and a live demo of Sara
-- [AI Voice Agents](${absoluteUrl("/services/voice-ai-agents")}): flagship voice AI offering
-- [AI Receptionist](${absoluteUrl("/services/ai-receptionist")}): 24/7 AI receptionist / answering service
-- [WhatsApp AI Agents](${absoluteUrl("/services/whatsapp-ai-agents")}): messaging and booking on WhatsApp
-- [How it works](${absoluteUrl("/how-it-works")}): answer → book → confirm
-- [Pricing](${absoluteUrl("/pricing")}): packages under USD $1,000 to start
+- [AI receptionist](${absoluteUrl("/services/ai-receptionist")}): what Sara does for a small business
+- [AI voice agent](${absoluteUrl("/services/voice-ai-agents")}): what happens on a call
+- [How it works](${absoluteUrl("/how-it-works")}): forward the call, Sara asks, you ring back
+- [Pricing](${absoluteUrl("/pricing")}): the setup price, the monthly price and what’s included
 - [AI receptionist NZ](${absoluteUrl("/ai-receptionist-nz")}): how Sara works for New Zealand businesses
 - [AI receptionist cost](${absoluteUrl("/ai-receptionist-cost")}): published NZ prices and how to work out your own
-- [FAQ](${absoluteUrl("/faq")}): cost, booking and setup questions
+- [FAQ](${absoluteUrl("/faq")}): cost, setup and call questions
 - [Gyms and studios](${absoluteUrl("/industries/salons-gyms")}): tour, class and membership calls
-- [Tradies and home services](${absoluteUrl("/industries/home-services")}): plumbing, electrical, HVAC, cleaning
-- [Services catalogue](${absoluteUrl("/services")}): full catalogue
-- [About](${absoluteUrl("/about")}): who builds the work
-- [Contact](${absoluteUrl("/contact")}): discovery call and enquiry form
+- [Tradies and home services](${absoluteUrl("/industries/home-services")}): plumbing, electrical, heating and cooling, cleaning
+- [WhatsApp assistant](${absoluteUrl("/services/whatsapp-ai-agents")}): separate custom work, not part of the Sara pilot
+- [About](${absoluteUrl("/about")}): the two people who build Sara
+- [Contact](${absoluteUrl("/contact")}): book a free call or send a message
 
 ## Frequently asked questions
 
@@ -71,8 +76,7 @@ ${faq}
 
 - Brand name: Smart AI Solutions (also Smart AI). Product name: Sara.
 - Official website: ${absoluteUrl("/")}
-- Pricing is scoped per engagement; starter packages stay under USD $1,000. Monthly run cost scales with call minutes.
-- Demo audio on the homepage is a scripted illustration of the live booking flow, labelled as such in the UI.
+- The sample calls on the site are scripted examples, not customer calls. There are no customer stories yet.
 `;
 }
 

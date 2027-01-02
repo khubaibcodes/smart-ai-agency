@@ -2,12 +2,11 @@
 
 import type { Stat } from "@/lib/types";
 import { SITE_URL } from "@/lib/site-url";
-import { SERVICES } from "./services";
 
 export const AGENCY = {
   name: "Smart AI Solutions",
   shortName: "Smart AI",
-  tagline: "AI voice agents that book appointments after hours",
+  tagline: "An AI receptionist for the calls you can’t answer",
   /**
    * Resolved from `NEXT_PUBLIC_SITE_URL` at build time — see lib/site-url.ts.
    * Never hardcode a domain here: this single value feeds canonicals, OG tags,
@@ -19,6 +18,7 @@ export const AGENCY = {
   phone: "+64 22 086 4612",
   /** `tel:` href — E.164, no spaces. */
   phoneTel: "+64220864612",
+  phoneNote: "This is a New Zealand number. We answer it from Pakistan.",
   whatsapp: {
     /** wa.me requires digits only, country code first, no + and no spaces. */
     number: "64220864612",
@@ -26,9 +26,9 @@ export const AGENCY = {
     label: "WhatsApp",
   },
   location: {
-    full: "Remote team in Pakistan and New Zealand",
+    country: "Pakistan",
+    full: "Based in Pakistan. We work remotely with businesses overseas.",
   },
-  availability: "Available Worldwide",
   linkedin: {
     url: "https://www.linkedin.com/in/khubaib-haider-a00347378/",
     label: "LinkedIn",
@@ -41,8 +41,8 @@ export const AGENCY = {
     url: "https://github.com/khubaibcodes",
     label: "GitHub",
   },
-  responseTime: "within 24 hours",
-  discoveryCall: "free 30-minute discovery call",
+  responseTime: "within one working day",
+  discoveryCall: "free 30-minute call",
 } as const;
 
 export const NAV_LINKS = [
@@ -57,15 +57,15 @@ export const NAV_LINKS = [
 export const HOME_SCROLL_SECTIONS = ["home", "talk-to-sara", "contact"] as const;
 export type HomeScrollSection = (typeof HOME_SCROLL_SECTIONS)[number];
 
-const FOOTER_SERVICE_HREF: Record<string, string> = {
-  voice: "/services/voice-ai-agents",
-  whatsapp: "/services/whatsapp-ai-agents",
-};
-
-export const FOOTER_SERVICE_LINKS = SERVICES.map((service) => ({
-  label: service.title,
-  href: FOOTER_SERVICE_HREF[service.id] ?? `/services#${service.id}`,
-}));
+/** Sara first. Everything else is separate work, so it goes to the contact form. */
+export const FOOTER_SERVICE_LINKS = [
+  { label: "AI receptionist", href: "/services/ai-receptionist" },
+  { label: "Sara for plumbers", href: "/ai-receptionist-for-plumbers" },
+  { label: "Sara for tradies", href: "/industries/home-services" },
+  { label: "AI voice agent", href: "/services/voice-ai-agents" },
+  { label: "WhatsApp assistant", href: "/services/whatsapp-ai-agents" },
+  { label: "Websites and automations", href: "/contact#enquiry" },
+] as const;
 
 export const FOOTER_COMPANY_LINKS = [
   { label:"Call handling guides", href:"/resources" },
@@ -116,22 +116,8 @@ export const ABOUT_STATS: Stat[] = [
 ];
 
 export const SERVICE_OPTIONS = [
-  { value: "websites", label: "AI-Integrated Website" },
-  { value: "rag", label: "RAG Agents" },
-  { value: "voice", label: "Voice AI Agents" },
-  { value: "sharepoint", label: "SharePoint Integration" },
-  { value: "automation", label: "Workflow Automation" },
-  { value: "custom", label: "Custom AI Agent" },
-  { value: "consulting", label: "AI Consulting" },
-  { value: "claude", label: "Claude AI Agents" },
-  { value: "other", label: "Not Sure / Other" },
-] as const;
-
-/** All packages stay under $1,000 — clear starter → pro bands. */
-export const BUDGET_OPTIONS = [
-  { value: "under-250", label: "Starter — Under $250 USD" },
-  { value: "250-500", label: "Setup — $250 – $500 USD" },
-  { value: "500-750", label: "Growth — $500 – $750 USD" },
-  { value: "750-1000", label: "Pro — $750 – $1,000 USD" },
-  { value: "unsure", label: "Not sure yet" },
+  { value: "sara", label: "Sara, the AI receptionist" },
+  { value: "websites", label: "A website" },
+  { value: "automation", label: "An automation" },
+  { value: "other", label: "Something else / not sure" },
 ] as const;

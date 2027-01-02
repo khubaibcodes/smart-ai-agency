@@ -6,7 +6,7 @@ import { get, put } from "@vercel/blob";
 import { z } from "zod";
 import channels from "@/lib/traffic-channels.json";
 import pages from "@/lib/industries.json";
-import { industryGreeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
+import { greeting, permission, requestCopy, scenes } from "@/lib/sara-demo";
 
 export const preferredRegion = "syd1";
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -154,7 +154,7 @@ export async function POST(req: Request) {
       requestCopy,
       requested: now,
       expires: new Date(+now + 48 * 3600000),
-      sample: industryGreeting(business, industry, landing),
+      sample: greeting(business),
     };
     if (worker) {
       return await cloud({ ...record, action: "request", bucket: key });

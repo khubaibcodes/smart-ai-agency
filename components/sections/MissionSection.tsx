@@ -10,10 +10,10 @@ export default function MissionSection() {
         <SectionHeader
           title={
             <>
-              Why Clients <span className="gradient-text">Choose Us</span>
+              How We <span className="gradient-text">Work</span>
             </>
           }
-          subtitle="Small, senior, and fully dedicated to your project from day one."
+          subtitle="A small team. You talk to the people who build it."
         />
         <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
           {MISSION_VALUES.map((value, index) => (

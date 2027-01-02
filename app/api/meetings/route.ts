@@ -1,35 +1,8 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { workerResponse } from "@/lib/sara-worker";
+import { isTimeZone, openSlots, slotLabel } from "@/lib/meeting-times";
 
-const timeZone = "Pacific/Auckland";
-const clock = new Intl.DateTimeFormat("en-GB", {
-  timeZone,
-  weekday: "short",
-  hour: "2-digit",
-  hourCycle: "h23",
-});
-function slots() {
-  const now = Date.now() / 1000;
-  const open: number[] = [];
-  for (
-    let slot = Math.ceil((now + 43200) / 1800) * 1800;
-    slot < now + 21 * 86400;
-    slot += 1800
-  ) {
-    const parts = clock.formatToParts(slot * 1000);
-    const hour = Number(parts.find((p) => p.type === "hour")?.value);
-    if (
-      hour >= 9 &&
-      hour < 17 &&
-      !parts.some(
-        (p) => p.type === "weekday" && ["Sat", "Sun"].includes(p.value),
-      )
-    )
-      open.push(slot);
-  }
-  return open;
-}
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 export async function GET() {
@@ -37,7 +10,7 @@ export async function GET() {
     const result = await workerResponse({ action: "slots" });
     if (result.ok) {
       const { taken } = await result.json();
-      return json({ slots: slots().filter((slot) => !taken.includes(slot)) });
+      return json({ slots: openSlots().filter((slot) => !taken.includes(slot)) });
     }
   } catch {}
   return json({}, 503);
@@ -53,6 +26,8 @@ const schema = z.union([
       .max(80)
       .regex(/^[^<>\r\n]+$/),
     email: z.string().trim().toLowerCase().email().max(254),
+    /** The visitor's own time zone, so the emails show their time. */
+    timeZone: z.string().max(80).refine(isTimeZone).optional(),
   }),
   z.object({
     action: z.enum(["meetingStatus", "confirmMeeting", "cancelMeeting"]),
@@ -70,7 +45,8 @@ export async function POST(req: Request) {
   const data = input.data;
   let payload: Record<string, unknown> = data;
   if (data.action === "reserve") {
-    if (!slots().includes(data.slot)) return json({}, 409);
+    const { timeZone, ...booking } = data;
+    if (!openSlots().includes(data.slot)) return json({}, 409);
     const ip =
       req.headers.get("x-vercel-forwarded-for") ||
       req.headers.get("x-real-ip") ||
@@ -78,13 +54,7 @@ export async function POST(req: Request) {
     const bucket = createHash("sha256")
       .update(ip + ":" + Math.floor(Date.now() / 3600000))
       .digest("hex");
-    const label =
-      new Date(data.slot * 1000).toLocaleString("en-NZ", {
-        timeZone,
-        dateStyle: "full",
-        timeStyle: "short",
-      }) + " (New Zealand time)";
-    payload = { ...data, bucket, label };
+    payload = { ...booking, bucket, label: slotLabel(data.slot, timeZone) };
   }
   try {
     const r = await workerResponse(payload);

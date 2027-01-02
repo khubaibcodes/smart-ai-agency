@@ -12,7 +12,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     title: "Live AI demos and discovery calls",
     paragraphs: [
       "We send your demo business details, question and recent conversation to Cloudflare Workers AI to generate replies. Use fictional details. If you use voice, your browser may process speech through its own service.",
-      "For a discovery call we use your name, email and chosen time to hold the slot, email a private management link via Gmail and notify our team. We clear unconfirmed holds from the booking database after a day and booked records seven days after the appointment. Email copies may remain in Gmail. Booking does not subscribe you to marketing.",
+      "For a free call we use your name, email, time zone and chosen time to hold the slot, email a private management link via Gmail and notify our team. We clear unconfirmed holds from the booking database after a day and booked records seven days after the appointment. Email copies may remain in Gmail. Booking does not subscribe you to marketing.",
     ],
   },
   {
@@ -39,8 +39,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "Your name (first and last)",
       "Your email address",
       "Your company or organisation name (optional)",
-      "The service you are interested in",
-      "Your estimated budget range (optional)",
+      "What your message is about",
       "Your project description / message",
     ],
   },
@@ -88,7 +87,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     title: "Services",
     paragraphs: [
-      "Smart AI Solutions provides AI automation consulting, design, and implementation services including but not limited to RAG agents, voice AI, workflow automation, and enterprise integrations.",
+      "Smart AI Solutions sets up Sara, an AI receptionist, and builds websites and automations for small businesses. We work remotely from Pakistan.",
       "Specific deliverables, timelines, and fees are defined in a separate project proposal or statement of work agreed before work begins.",
     ],
   },
