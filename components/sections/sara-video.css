@@ -36,7 +36,7 @@
   aspect-ratio: 16 / 9;
   width: min(100%, 880px);
   margin: clamp(22px, 3vw, 36px) auto 0;
-  border-radius: 20px;
+  border-radius: var(--radius);
   overflow: hidden;
   background: #0b1524;
   box-shadow:
@@ -85,7 +85,7 @@
   width: 64px;
   height: 64px;
   margin-bottom: 8px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--brand-primary);
   box-shadow: 0 10px 24px -8px #184ccbcc;
   transition: transform var(--dur-base) var(--ease-out-expo);
@@ -127,7 +127,7 @@
   width: min(100%, 880px);
   margin: 20px auto 0;
   border: 1px solid #dde7f5;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: #fff;
 }
 

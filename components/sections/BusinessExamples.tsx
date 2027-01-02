@@ -44,14 +44,25 @@ const icons = {
 };
 const colors = ["#2459d9", "#00756d", "#7645c9", "#ae4057", "#21638e"];
 
-export default function BusinessExamples() {
+export default function BusinessExamples({
+  eyebrow,
+  heading = "How Sara Helps Businesses",
+  lead,
+  link = { label: "Try Sara with your website", href: "#create-receptionist" },
+}: {
+  eyebrow?: string;
+  heading?: string;
+  lead?: string;
+  link?: { label: string; href: string };
+} = {}) {
   return (
     <section id="business-examples" aria-labelledby="examples-heading">
       <div className="container-site">
-        <h2 id="examples-heading">How Sara Helps Businesses</h2>
+        {eyebrow ? <p className="examples-eyebrow">{eyebrow}</p> : null}
+        <h2 id="examples-heading">{heading}</h2>
         <p className="mx-auto mt-4 max-w-xl text-center text-muted-foreground">
-          Explore {businessExamples.length} examples of calls Sara could handle
-          using your hours, calendar and booking rules.
+          {lead ??
+            `Explore ${businessExamples.length} examples of calls Sara could handle using your hours, calendar and booking rules.`}
         </p>
         <ExampleCarousel>
           {businessExamples.map(([industry, title, body], i) => {
@@ -75,8 +86,8 @@ export default function BusinessExamples() {
             );
           })}
         </ExampleCarousel>
-        <Link className="example-link" href="#create-receptionist">
-          Try Sara with your website{" "}
+        <Link className="example-link" href={link.href}>
+          {link.label}{" "}
           <ArrowUpRight size={18} aria-hidden="true" />
         </Link>
       </div>

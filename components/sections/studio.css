@@ -42,7 +42,7 @@
   align-items: center;
   gap: 14px;
   padding: 15px 22px;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: #174de3;
   color: white;
   font-weight: 650;
@@ -64,14 +64,14 @@
   position: relative;
 }
 .studio-portrait img:first-child {
-  border-radius: 32px;
+  border-radius: var(--radius);
   box-shadow: 0 25px 60px #174de329;
 }
 .studio-portrait img + img {
   position: absolute;
   bottom: 5%;
   left: -8%;
-  border-radius: 24px;
+  border-radius: var(--radius);
   box-shadow: 0 14px 35px #0b1a4826;
 }
 .studio-options,
@@ -88,7 +88,7 @@
 .studio-options a,
 .studio-contact .grid > div > div:has(> div > form) {
   background: white;
-  border-radius: 26px;
+  border-radius: var(--radius);
   border: 1px solid #dfe7f6;
   box-shadow: 0 14px 46px #1839830c;
 }
@@ -177,11 +177,11 @@
 .studio-contact :is(input, textarea, button[role="combobox"]) {
   font-size: 16px;
   min-height: 48px;
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 .studio-contact button[type="submit"] {
   min-height: 52px;
-  border-radius: 14px;
+  border-radius: var(--radius);
 }
 .studio-hero ~ article p,
 .studio-contact {
@@ -247,14 +247,14 @@
   .studio-portrait img + img {
     width: 68px;
     left: 4%;
-    border-radius: 18px;
+    border-radius: var(--radius);
   }
   .studio-options {
     grid-template-columns: 1fr;
     padding-block: 28px;
   }
   .studio-options a {
-    border-radius: 20px;
+    border-radius: var(--radius);
   }
   .studio-options img {
     float: right;

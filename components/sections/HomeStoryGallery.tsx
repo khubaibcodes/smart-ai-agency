@@ -61,7 +61,7 @@ export default function HomeStoryGallery() {
         <div className="mt-10 grid items-center gap-8 lg:mt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(16rem,0.9fr)] lg:gap-16 xl:gap-24">
           <div className="min-w-0">
             <div
-              className="overflow-hidden rounded-[1.75rem]"
+              className="overflow-hidden"
               onPointerDown={(event) => {
                 event.currentTarget.dataset.x = String(event.clientX);
               }}

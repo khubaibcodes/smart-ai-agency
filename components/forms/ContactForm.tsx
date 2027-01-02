@@ -6,8 +6,10 @@ import { FileText, Loader2, Send } from "lucide-react";
 import {
   AGENCY,
   BUDGET_OPTIONS,
+  NEW_YEAR_OFFER,
   RESOURCE_REQUESTS,
   SERVICE_OPTIONS,
+  offerSummary,
 } from "@/lib/constants";
 import { validateContactPayload } from "@/lib/validation/contact";
 import { Button } from "@/components/ui/button";
@@ -44,6 +46,7 @@ function PrefilledContactForm() {
       key={params.toString()}
       initialBudget={params.get("budget")}
       topic={params.get("topic")}
+      offer={params.get("offer")}
     />
   );
 }
@@ -51,10 +54,16 @@ function PrefilledContactForm() {
 function ContactFields({
   initialBudget,
   topic,
+  offer,
 }: {
   initialBudget?: string | null;
   topic?: string | null;
+  offer?: string | null;
 }) {
+  // The enquiry text comes from the same config as the offer panel, so the
+  // price the visitor asks for is the price they saw.
+  const offerText =
+    offer === NEW_YEAR_OFFER.id ? offerSummary(NEW_YEAR_OFFER) : undefined;
   const request =
     topic && Object.prototype.hasOwnProperty.call(RESOURCE_REQUESTS, topic)
       ? RESOURCE_REQUESTS[topic]
@@ -65,9 +74,13 @@ function ContactFields({
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [error, setError] = useState("");
-  const [service, setService] = useState<string>(request?.service ?? "");
+  const [service, setService] = useState<string>(
+    request?.service ?? (offerText ? "voice" : ""),
+  );
   const [budget, setBudget] = useState<string>(range?.value ?? "");
-  const [message, setMessage] = useState<string>(request?.message ?? "");
+  const [message, setMessage] = useState<string>(
+    request?.message ?? offerText ?? "",
+  );
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

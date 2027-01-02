@@ -130,7 +130,7 @@ export default function DiscoveryCalendar() {
   }
   return (
     <section id="book" className="scroll-mt-24 px-4 py-12">
-      <div className="mx-auto grid max-w-5xl gap-7 rounded-[2rem] border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-6 shadow-xl shadow-blue-950/5 md:grid-cols-2 md:p-10">
+      <div className="mx-auto grid max-w-5xl gap-7 border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-6 shadow-xl shadow-blue-950/5 md:grid-cols-2 md:p-10">
         <div>
           <CalendarDays className="mb-4 size-9 text-blue-700" />
           <h2 className="text-3xl font-bold">Book a free discovery call</h2>
@@ -250,7 +250,7 @@ export default function DiscoveryCalendar() {
                 <a className="underline" href={AGENCY.whatsapp.url}>
                   open WhatsApp
                 </a>{" "}
-                and call {AGENCY.phone}. Keep your email to manage this booking.
+                and call {AGENCY.whatsapp.display}. Keep your email to manage this booking.
               </p>
               <a
                 className="block font-semibold text-blue-700"

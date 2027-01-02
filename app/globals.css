@@ -27,7 +27,11 @@
   --border: rgba(18, 32, 56, 0.1);
   --input: rgba(18, 32, 56, 0.12);
   --ring: #184CCB;
-  --radius: 0.75rem;
+  /*
+   * Rectangular system: one radius token, set to 0, used by buttons,
+   * navigation, inputs, cards, demo panels and offer labels.
+   */
+  --radius: 0px;
 
   --brand-primary: #184CCB;
   --brand-primary-dark: #143DA8;
@@ -81,6 +85,11 @@
   --surface-2: rgba(255, 255, 255, 0.94);
   --hairline: rgba(18, 32, 56, 0.1);
   --hairline-strong: rgba(18, 32, 56, 0.16);
+
+  /* Homepage surfaces: warm white ground, dark navy ink, cobalt tint. */
+  --home-warm: #FFFCF7;
+  --home-ink: #0A1734;
+  --home-tint: #EEF3FF;
 }
 
 /* Animatable angle for conic gradient borders. */
@@ -135,10 +144,14 @@
   --font-display: Manrope, Inter, "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-xs: var(--radius);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 }
 
 @layer base {
@@ -289,7 +302,7 @@
 
   .hero-stats-bar {
     border: 1px solid var(--hairline);
-    border-radius: 9999px;
+    border-radius: var(--radius);
     background: var(--surface-1);
     backdrop-filter: blur(12px);
     padding: 1rem 0.5rem;
@@ -307,7 +320,7 @@
   .panel {
     position: relative;
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius);
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, transparent 42%),
       var(--surface-1);
@@ -368,7 +381,7 @@
    */
   .device-frame {
     position: relative;
-    border-radius: calc(var(--radius-xl) + 6px);
+    border-radius: var(--radius);
     border: 1px solid var(--hairline-strong);
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, transparent 30%),
@@ -385,7 +398,7 @@
     content: "";
     position: absolute;
     inset: var(--space-2);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius);
     pointer-events: none;
     z-index: 2;
     background: linear-gradient(
@@ -401,7 +414,7 @@
     margin-inline: auto;
     height: 10px;
     width: 62%;
-    border-radius: 0 0 14px 14px;
+    border-radius: var(--radius);
     border: 1px solid var(--hairline);
     border-top: none;
     background: linear-gradient(180deg, var(--elev-3) 0%, var(--elev-1) 100%);
@@ -415,7 +428,7 @@
     height: 44px;
     width: 78%;
     transform: translateX(-50%);
-    border-radius: 9999px;
+    border-radius: var(--radius);
     background: radial-gradient(ellipse at center, rgba(24, 76, 203, 0.22) 0%, transparent 68%);
     filter: blur(10px);
     pointer-events: none;
@@ -523,7 +536,7 @@
     display: inline-block;
     width: 6px;
     height: 6px;
-    border-radius: 9999px;
+    border-radius: var(--radius);
     background: var(--brand-primary);
   }
 
@@ -531,7 +544,7 @@
     content: "";
     position: absolute;
     inset: -4px;
-    border-radius: 9999px;
+    border-radius: var(--radius);
     border: 1px solid rgba(124, 135, 232, 0.4);
     animation: ping-ring 2.4s var(--ease-out-expo) infinite;
   }
@@ -620,7 +633,7 @@
 .voice-wave-bar {
   width: 2px;
   height: 35%;
-  border-radius: 1px;
+  border-radius: var(--radius);
   background: var(--brand-primary);
   opacity: 0.85;
 }
@@ -655,7 +668,7 @@
 .voice-pulse {
   position: absolute;
   inset: -2px;
-  border-radius: 9999px;
+  border-radius: var(--radius);
   border: 1px solid var(--brand-primary);
   opacity: 0;
   animation: voice-pulse 1800ms ease-out infinite;
@@ -727,4 +740,13 @@
   .voice-bubble-in {
     animation: none;
   }
+}
+
+/*
+ * Rectangular system: pills and circles become squares on every page.
+ * Tailwind's `rounded-full` is a fixed value, not a theme token, so it is
+ * re-pointed here. Unlayered CSS outranks the utilities layer.
+ */
+.rounded-full {
+  border-radius: var(--radius);
 }

@@ -1,10 +1,18 @@
 #business-examples {
   scroll-margin-top: var(--navbar-h);
   padding: clamp(36px, 4vw, 62px) 0;
-  background:
-    radial-gradient(ellipse at 18% 40%, #dceaff, transparent 54%),
-    linear-gradient(125deg, #fafbff, #f0efff 70%, #e4f7ff);
-  color: #101d38;
+  background: #fff;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--home-ink);
+}
+.examples-eyebrow {
+  margin: 0 0 16px;
+  text-align: center;
+  color: var(--brand-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 #business-examples h2 {
   text-align: center;
@@ -24,15 +32,10 @@
   height: 100%;
   position: relative;
   isolation: isolate;
-  border: 1px solid #fff;
-  background: linear-gradient(155deg, white 65%, #f7faff);
-  border-radius: 22px;
+  border: 1px solid var(--hairline-strong);
+  background: #fff;
+  border-radius: var(--radius);
   padding: clamp(19px, 2vw, 30px);
-  box-shadow:
-    0 1px 1px #284b8721,
-    0 5px 0 -1px #dae5fb,
-    0 7px 0 -2px #b7c9ed,
-    0 22px 35px -14px #29468140;
   overflow-wrap: anywhere;
 }
 .example-card header {
@@ -49,7 +52,7 @@
   display: grid;
   place-items: center;
   color: white;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background-image: linear-gradient(145deg, #ffffff52, transparent 65%);
   font-weight: 700;
   box-shadow:
@@ -132,7 +135,7 @@
 .example-controls button {
   width: 46px;
   height: 46px;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: white;
   color: #174de3;
   box-shadow: 0 4px 12px #264d981c;

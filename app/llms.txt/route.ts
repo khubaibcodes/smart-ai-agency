@@ -1,4 +1,4 @@
-import { AGENCY, AEO_FAQ_ITEMS, SERVICES } from "@/lib/constants";
+import { AGENCY, AEO_FAQ_ITEMS, SERVICES, TEAM_PHONES } from "@/lib/constants";
 import industries from "@/lib/industries.json";
 import { TRADE_SEARCH } from "@/lib/constants/tradeFaqs";
 import { absoluteUrl } from "@/lib/site-url";
@@ -32,7 +32,7 @@ Sara is the flagship AI voice agent: she answers calls a business can’t take, 
 
 - Website: ${AGENCY.domain}
 - Email: ${AGENCY.email}
-- Phone: ${AGENCY.phone}
+- Phone (call our team): ${TEAM_PHONES.map((p) => p.international).join(" or ")}
 - WhatsApp: ${AGENCY.whatsapp.url}
 - Location: ${AGENCY.location.full} (${AGENCY.availability})
 - Typical response time: ${AGENCY.responseTime}
