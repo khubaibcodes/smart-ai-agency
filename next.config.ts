@@ -21,6 +21,17 @@ const nextConfig: NextConfig = {
         destination: "/industries/home-services",
         permanent: true,
       },
+      // One page per search: these covered the same topic as the target.
+      {
+        source: "/industries/dental",
+        destination: "/ai-receptionist-for-dentists",
+        permanent: true,
+      },
+      {
+        source: "/resources/field-2026-12-21-extra",
+        destination: "/resources/dentists-callback-guide",
+        permanent: true,
+      },
     ];
   },
 };

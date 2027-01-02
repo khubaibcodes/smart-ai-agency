@@ -16,7 +16,7 @@ export default function PageHero({
   art?: string;
   action?: [string, string];
 }) {
-  const portrait = ["salon", "hvac", "dental"].includes(art);
+  const portrait = ["salon", "hvac", "gym"].includes(art);
   return (
     <section className="studio-hero">
       <div className="container-site">

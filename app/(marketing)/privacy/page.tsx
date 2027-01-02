@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       />
       <LegalDocument
         title="Privacy Policy"
-        updated="December 2026"
+        updated="January 2027"
         sections={PRIVACY_SECTIONS}
       />
     </>

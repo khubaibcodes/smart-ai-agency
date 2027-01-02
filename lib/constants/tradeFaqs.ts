@@ -93,6 +93,11 @@ export const TRADE_SEARCH: Record<string, { name: string; faqs: FaqItem[] }> = {
           "It covers the calls your front desk can’t reach, such as at lunch or after closing. Sara asks if the caller is a new patient, what kind of visit they need and which day suits, then passes it to your team.",
       },
       {
+        question: "Can Sara book dental appointments?",
+        answer:
+          "Yes, if you connect a calendar with your free times. Without one, she notes the kind of visit and the day the patient prefers, and your team confirms it.",
+      },
+      {
         question: "Can Sara help a caller with toothache?",
         answer:
           "She doesn’t give clinical advice. She follows the steps your practice sets for urgent calls, such as giving your emergency number or marking the message as urgent.",

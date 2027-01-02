@@ -9,8 +9,5 @@ export const metadata = createPageMetadata({
 });
 
 export default function HowItWorksPage() {
-  // The film carries this page's whole argument in sixty seconds, so it runs
-  // directly under the hero. The VideoObject markup stays on the homepage:
-  // one video, one canonical page describing it.
-  return <SeoLandingPage content={HOW_IT_WORKS_PAGE} showVideo />;
+  return <SeoLandingPage content={HOW_IT_WORKS_PAGE} />;
 }

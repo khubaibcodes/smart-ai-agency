@@ -19,6 +19,8 @@ export async function library(){
   const result=await fetch("https://sara-growth.smart-ai-sara-mail.workers.dev/guides",{next:{revalidate:300},signal:AbortSignal.timeout(4500)});
   if(!result.ok)throw Error();
   const {list,featured}=await result.json() as {list:Guide[];featured:string};
-  return {guides:[...list,...originals].sort((a,b)=>Number(b.industry===featured)-Number(a.industry===featured)),featured};
+  // Redirected in next.config.ts: too thin, and the dentist guide covers it.
+  const live=list.filter(g=>g.slug!=="field-2026-12-21-extra");
+  return {guides:[...live,...originals].sort((a,b)=>Number(b.industry===featured)-Number(a.industry===featured)),featured};
  }catch{return {guides:originals,featured:""}}
 }

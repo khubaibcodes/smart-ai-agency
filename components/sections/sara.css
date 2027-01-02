@@ -38,6 +38,7 @@
   width: 50%;
 }
 .sara-home small,
+.sara-home .sara-kicker,
 .sara-actions,
 .sara-home button,
 .sara-actions a,
@@ -49,14 +50,16 @@
   align-items: center;
   gap: 10px;
 }
-.sara-home small {
+.sara-home small,
+.sara-home .sara-kicker {
   color: var(--blue);
   font-weight: 750;
   text-transform: uppercase;
   font-size: 13px;
   letter-spacing: 0.1em;
 }
-.sara-home h1 {
+.sara-home .sara-headline {
+  font-family: var(--font-display);
   font-size: clamp(50px, 5.05vw, 80px);
   font-weight: 780;
   line-height: 1.12;
@@ -273,7 +276,7 @@
   .sara-copy {
     width: 100%;
   }
-  .sara-home h1 {
+  .sara-home .sara-headline {
     font-size: clamp(41px, 11vw, 62px);
     margin: 15px 0;
   }
@@ -396,7 +399,7 @@
   cursor: default;
   opacity: 0.65;
 }
-.sara-home h1 {
+.sara-home .sara-headline {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -437,14 +440,15 @@
     justify-content: space-between;
     gap: 5px;
   }
-  .industry-line small {
+  .industry-line small,
+  .sara-home .sara-kicker {
     font-size: clamp(10px, 3vw, 13px);
     gap: 6px;
   }
   .sara-frame {
     padding-top: 20px;
   }
-  .sara-home h1 {
+  .sara-home .sara-headline {
     font-size: clamp(34px, 10.6vw, 62px);
   }
   .sara-home .industry-title > span {
@@ -455,7 +459,7 @@
   }
 }
 @media (min-width: 761px) and (max-width: 960px) {
-  .sara-home h1 {
+  .sara-home .sara-headline {
     font-size: 5.8vw;
   }
 }

@@ -26,7 +26,7 @@ function buildDocument(): string {
 
 > ${AGENCY.name} sets up Sara, an AI receptionist that answers calls, takes messages and books appointments for small businesses. ${AGENCY.location.full}. ${AGENCY.availability}.
 
-Sara is the flagship AI voice agent: she answers on the first rings nights and weekends, books against real availability, and confirms by SMS for clinics, salons, gyms, trades, and other booking businesses. Hear a live demo on the homepage (Talk to Sara).
+Sara is the flagship AI voice agent: she answers calls a business can’t take, collects the details, and books when a calendar is connected. Text confirmations are optional. She suits clinics, salons, gyms, trades and other service businesses. Hear a live demo on the homepage (Talk to Sara).
 
 ## Contact
 
@@ -48,7 +48,7 @@ ${trades}
 
 ## Key pages
 
-- [Home](${absoluteUrl("/")}): Never miss another booking — Talk to Sara demo
+- [Home](${absoluteUrl("/")}): sample calls and a live demo of Sara
 - [AI Voice Agents](${absoluteUrl("/services/voice-ai-agents")}): flagship voice AI offering
 - [AI Receptionist](${absoluteUrl("/services/ai-receptionist")}): 24/7 AI receptionist / answering service
 - [WhatsApp AI Agents](${absoluteUrl("/services/whatsapp-ai-agents")}): messaging and booking on WhatsApp
@@ -57,8 +57,7 @@ ${trades}
 - [AI receptionist NZ](${absoluteUrl("/ai-receptionist-nz")}): how Sara works for New Zealand businesses
 - [AI receptionist cost](${absoluteUrl("/ai-receptionist-cost")}): published NZ prices and how to work out your own
 - [FAQ](${absoluteUrl("/faq")}): cost, booking and setup questions
-- [Dental](${absoluteUrl("/industries/dental")}): AI phone agent for dental practices
-- [Salons & gyms](${absoluteUrl("/industries/salons-gyms")}): salon and gym booking AI
+- [Gyms and studios](${absoluteUrl("/industries/salons-gyms")}): tour, class and membership calls
 - [Tradies and home services](${absoluteUrl("/industries/home-services")}): plumbing, electrical, HVAC, cleaning
 - [Services catalogue](${absoluteUrl("/services")}): full catalogue
 - [About](${absoluteUrl("/about")}): who builds the work

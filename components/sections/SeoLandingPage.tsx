@@ -32,9 +32,8 @@ export default function SeoLandingPage({
   const pricing = content.path === "/pricing";
   const art: Record<string, string> = {
     "/pricing": "coins",
-    "/industries/dental": "dental",
     "/industries/home-services": "hvac",
-    "/industries/salons-gyms": "salon",
+    "/industries/salons-gyms": "gym",
     "/services/whatsapp-ai-agents": "chat",
     "/services/ai-receptionist": "phone",
     "/how-it-works": "calendar",
@@ -99,6 +98,10 @@ export default function SeoLandingPage({
               },
             )}
           </div>
+          <h2>What the monthly price covers</h2>
+          <p>
+            It depends on your call minutes, your phone number, any texts and how much support you want. Your written quote shows the monthly price, the minutes included and the price of extra minutes before you commit.
+          </p>
           <Link href="/contact?budget=unsure#enquiry">
             Unsure which range fits? Talk to us →
           </Link>

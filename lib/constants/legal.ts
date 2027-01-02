@@ -16,6 +16,15 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     ],
   },
   {
+    title: "Calls answered by Sara",
+    paragraphs: [
+      "When you phone a business that uses Sara, that business decides what Sara asks and why. We handle your details on its behalf. Sara is an AI assistant, not a person.",
+      "Sara may ask for your name, phone number, the reason for your call and a time that suits you. We pass these to the business. If it has connected a calendar, they are also added to the calendar event. Please don’t share medical or payment details with Sara.",
+      "Phone agents made in our client portal are set so that our voice provider, Retell, stores basic call details only, not audio recordings or transcripts. If a business wants recordings or transcripts in a custom setup, we agree with it beforehand how callers are told and when the files are deleted.",
+      "To see, correct or delete details from a call, contact the business you phoned. You can also email us and we’ll help you reach the right place.",
+    ],
+  },
+  {
     title: "Sara client portal",
     paragraphs: [
       "Approved businesses receive one-time sign-in codes by email. We use a secure session cookie and store account information and encrypted receptionist settings in Cloudflare. Business owners can ask us to remove their workspace.",

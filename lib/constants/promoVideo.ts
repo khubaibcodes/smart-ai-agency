@@ -1,3 +1,4 @@
+/* Paused from the site in January 2027 until the film is re-cut with up-to-date claims. */
 /**
  * The 60-second brand film, its sources and its spoken script.
  *

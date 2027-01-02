@@ -10,7 +10,7 @@ export const DEFAULT_TITLE =
   "AI Receptionist & AI Voice Agent | Smart AI Solutions";
 
 const defaultDescription =
-  "Smart AI Solutions builds an AI receptionist and AI voice agent that answers calls, books appointments, and texts confirmation — for small businesses worldwide.";
+  "Smart AI Solutions builds an AI receptionist and AI voice agent that answers calls, takes details and can book into your calendar, for small businesses worldwide.";
 
 /**
  * The share card, referenced explicitly.
@@ -162,7 +162,6 @@ export const SITEMAP_ROUTES = [
   { path: "/services/voice-ai-agents", priority: 0.95, changeFrequency: "monthly" as const },
   { path: "/services/ai-receptionist", priority: 0.95, changeFrequency: "monthly" as const },
   { path: "/services/whatsapp-ai-agents", priority: 0.9, changeFrequency: "monthly" as const },
-  { path: "/industries/dental", priority: 0.85, changeFrequency: "monthly" as const },
   { path: "/industries/home-services", priority: 0.85, changeFrequency: "monthly" as const },
   { path: "/industries/salons-gyms", priority: 0.85, changeFrequency: "monthly" as const },
   { path: "/how-it-works", priority: 0.9, changeFrequency: "monthly" as const },

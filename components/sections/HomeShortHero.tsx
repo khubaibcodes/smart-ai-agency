@@ -394,9 +394,9 @@ export default function HomeShortHero() {
         <div className="container-site sara-frame">
           <div className="sara-copy">
             <div className="industry-line">
-              <small>
-                <AudioLines /> 24/7 AI receptionist
-              </small>
+              <h1 className="sara-kicker">
+                <AudioLines aria-hidden="true" /> AI receptionist for small businesses
+              </h1>
               {!reduced && (
                 <button
                   type="button"
@@ -418,7 +418,7 @@ export default function HomeShortHero() {
                 </button>
               )}
             </div>
-            <h1>
+            <div className="sara-headline">
               {industries.map((item) => (
                 <span
                   key={item.id}
@@ -428,7 +428,7 @@ export default function HomeShortHero() {
                   {item.lead} <span>{item.result}</span>
                 </span>
               ))}
-            </h1>
+            </div>
             <p>
               Sara answers calls when you’re busy, takes messages and checks
               your calendar for available times.

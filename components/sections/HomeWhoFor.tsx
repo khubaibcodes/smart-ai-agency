@@ -5,7 +5,7 @@ import { HOME_SHORT } from "@/lib/constants/saraDemo";
 const ICONS = [Stethoscope, Scissors, Wrench, Building2];
 
 const HREFS = [
-  "/industries/dental",
+  "/ai-receptionist-for-dentists",
   "/industries/salons-gyms",
   "/industries/home-services",
   "/services/ai-receptionist",

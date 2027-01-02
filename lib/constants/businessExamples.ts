@@ -2,7 +2,7 @@ export const businessExamples = [
   [
     "Hair salon",
     "A colour enquiry mid-cut",
-    "A stylist has both hands full. Sara offers a consultation time and texts the appointment details.",
+    "A stylist has both hands full. Sara offers a consultation time and sends the salon the details.",
   ],
   [
     "Plumbing",
@@ -42,7 +42,7 @@ export const businessExamples = [
   [
     "Dog grooming",
     "A call under the dryers",
-    "The groomer can’t hear the phone. Sara checks the dog’s size, finds a suitable slot and texts the drop-off time.",
+    "The groomer can’t hear the phone. Sara checks the dog’s size, finds a suitable slot and reads back the drop-off time.",
   ],
   [
     "Photography",
@@ -77,7 +77,7 @@ export const businessExamples = [
   [
     "Window cleaning",
     "Which Friday?",
-    "A customer asks for next Friday. Sara reads back the exact date and time, then sends both by text.",
+    "A customer asks for next Friday. Sara reads back the exact date and time before she books it.",
   ],
   [
     "Tailoring",
