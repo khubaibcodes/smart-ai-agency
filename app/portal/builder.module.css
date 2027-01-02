@@ -1,0 +1,32 @@
+.root,.root .shell,.card,.layout{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;align-content:start;gap:16px;overflow-wrap:anywhere}
+.root{container-type:inline-size}
+.top,.actions,.steps button,.hero,.root .toggle,.days{display:flex;align-items:center;gap:10px}
+.top,.actions{justify-content:space-between;flex-wrap:wrap}
+.top span{font-size:14px;color:#415578}
+.hero{gap:20px;padding:clamp(20px,4cqw,36px);border-radius:24px;background:radial-gradient(ellipse at 95% 115%,#69cffa,transparent 60%),linear-gradient(120deg,#0b1e5b,#164de0);box-shadow:0 12px 28px #143ca522}
+.root .hero h2{font-size:clamp(22px,4cqw,35px);color:white;margin:5px 0;letter-spacing:-.025em}
+.root .hero p,.root .hero small{color:#e1edff}
+.orb{display:grid;place-items:center;flex:none;width:clamp(60px,11cqw,92px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 20%,#e1fcff,#4e99ff 33%,#1b3add 64%,#15256d);color:white;box-shadow:inset 0 0 10px #eeffffb0,0 10px 25px #00114670;border:1px solid #ffffff90}
+.steps,.pair{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.steps button,.days button{border-radius:13px;background:#edf2ff;color:#345180;justify-content:center;min-height:46px;font-size:14px;font-weight:650;border:1px solid #dbe5fb}
+.steps span{font-weight:800}
+.steps [aria-current],.days [aria-pressed=true]{background:#194fe0;border-color:#194fe0;color:white;box-shadow:0 5px 12px #164ce021}
+.layout{grid-template-columns:1.5fr 1fr;align-items:start}
+.card{background:white;border:1px solid #dee8f9;border-radius:20px;box-shadow:0 6px 20px #163a840d;padding:clamp(16px,3cqw,28px)}
+.root .card label{display:grid;min-width:0;gap:7px;font-size:14px;font-weight:600}
+.root .card label.toggle{display:flex;align-items:center}
+.root .card input:not([type=checkbox]),.root .card select,.root .card textarea{min-width:0;width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid #cddaf2;background:#fcfdff;font-size:16px;font-weight:400}
+.root .card input[type=checkbox]{width:19px;height:19px;flex:none}
+.days{flex-wrap:wrap;gap:6px}
+.days button{flex:1 1 44px}
+.root .quote,.root .hint{background:#ebf3ff;color:#113f9e;border-radius:15px 15px 15px 3px;padding:16px;line-height:1.55}
+.root .hint{background:#fff5e3;color:#823b0d}
+.card svg{display:inline;vertical-align:middle}
+.card p{white-space:pre-line}
+@container(max-width:680px){
+.layout{grid-template-columns:minmax(0,1fr)}
+.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero{gap:12px}
+.pair{grid-template-columns:minmax(0,1fr)}
+}

@@ -1,9 +1,17 @@
 import asyncio,json,sqlite3,sys,types,unittest
 from pathlib import Path
 from unittest.mock import AsyncMock
-sys.path.insert(0,str(Path(__file__).resolve().parents[2]/".vercel/cloudsetup/worker/src"))
-sys.modules['workers']=types.SimpleNamespace(WorkerEntrypoint=object,Response=lambda body,status,headers:status,fetch=None)
-import entry
+from tempfile import TemporaryDirectory
+from package_fixture import build_fixture
+
+# Exercise the deployable bundle even on a fresh checkout without .vercel output.
+with TemporaryDirectory() as folder:
+    sys.path.insert(0, str(build_fixture(Path(folder)) / "src"))
+    try:
+        sys.modules['workers']=types.SimpleNamespace(WorkerEntrypoint=object,Response=lambda body,status,headers:status,fetch=None)
+        import entry
+    finally:
+        sys.path.pop(0)
 
 class Query:
     def __init__(self,db,sql,args):
@@ -21,6 +29,41 @@ class Query:
         return types.SimpleNamespace(meta=types.SimpleNamespace(changes=result.rowcount))
 
 class Test(unittest.IsolatedAsyncioTestCase):
+    async def test_callback_scheduler_with_fake_gmail_transport(self):
+        import base64,email
+        from unittest.mock import patch
+        worker=entry.Default()
+        db=sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.row_factory=sqlite3.Row
+        for file in ("schema.sql","portal.sql","meetings.sql","inquiries.sql",
+                     "callbacks.sql","callback-alerts.sql"):
+            db.executescript(Path(__file__).with_name(file).read_text())
+        db.execute("INSERT INTO portal_accounts(id,email) VALUES ('pilot','pilot@example.invalid')")
+        db.execute("""INSERT INTO portal_callbacks(tenant,request_id,payload,created,alert_due)
+                   VALUES ('pilot','abcd1234','private-test-data',10000,17200)""")
+        worker.sql=lambda sql,*args:Query(db,sql,args)
+        worker.env=types.SimpleNamespace(SARA_CALLBACKS="yes",SARA_CALLBACK_MAIL_TENANT="pilot")
+        provider=entry.Sender(None,types.SimpleNamespace(),
+            identity=entry.MailIdentity("sender@example.invalid","Sara"))
+        provider._access_token="offline-placeholder"
+        responses=[types.SimpleNamespace(status=429),
+                   types.SimpleNamespace(status=200,text=AsyncMock(return_value='{"id":"receipt"}'))]
+        with patch.object(entry,"sender",AsyncMock(return_value=provider)), \
+             patch.object(entry,"fetch",AsyncMock(side_effect=responses)) as transport, \
+             patch.object(entry.time,"time",return_value=10000) as clock:
+            await worker.scheduled(None)
+            clock.return_value=10600
+            await worker.scheduled(None)
+            await worker.scheduled(None)
+            self.assertEqual(transport.await_count,2)
+            messages=[email.message_from_bytes(base64.urlsafe_b64decode(
+                json.loads(call.kwargs["body"])["raw"])) for call in transport.await_args_list]
+            self.assertEqual(messages[0]["Message-ID"],messages[1]["Message-ID"])
+            self.assertEqual(messages[1]["To"],"pilot@example.invalid")
+            self.assertNotIn("private-test-data",messages[1].as_string())
+            self.assertEqual(db.execute("SELECT state FROM portal_callback_mail WHERE stage='new'").fetchone()[0],"sent")
+
     async def test_meetings(self):
         import time,re,meetings
         worker=entry.Default()
@@ -57,7 +100,7 @@ class Test(unittest.IsolatedAsyncioTestCase):
         w=entry.Default()
         db=sqlite3.connect(":memory:")
         db.row_factory=sqlite3.Row
-        for f in ("schema.sql","portal.sql"):
+        for f in ("schema.sql","portal.sql","portal_booking_reliability.sql"):
             db.executescript(Path(__file__).with_name(f).read_text())
         w.sql=lambda sql,*args:Query(db,sql,args)
         w.env=types.SimpleNamespace()
@@ -85,6 +128,77 @@ class Test(unittest.IsolatedAsyncioTestCase):
         await login(portal.OWNER,"a")
         await call("logout",session="a")
         self.assertEqual(await call("read",session="a"),401)
+        db.close()
+
+    async def test_booking_reservations(self):
+        import time,portal
+        w=entry.Default()
+        db=sqlite3.connect(":memory:")
+        db.row_factory=sqlite3.Row
+        for f in ("schema.sql","portal.sql"):
+            db.executescript(Path(__file__).with_name(f).read_text())
+        tenant=db.execute("SELECT id FROM portal_accounts").fetchone()[0]
+        now=int(time.time())
+        slot=now+86400
+        # Upgrade preserves old records and treats unknown legacy durations conservatively.
+        db.execute("INSERT INTO portal_bookings VALUES(?,?,?,'pending',?)",(tenant,slot,"legacy",now))
+        db.executescript(Path(__file__).with_name("portal_booking_reliability.sql").read_text())
+        other="other-tenant"
+        db.execute("INSERT INTO portal_accounts(id,email) VALUES(?,?)",(other,"other@example.org"))
+        w.sql=lambda sql,*args:Query(db,sql,args)
+        async def call(op,tid=tenant,**fields):
+            return await portal.handle(w,dict(op=op,id=tid,**fields),None,
+                lambda body,status=200:body if status==200 else status)
+        async def reserve(ref,start,end,attempt,tid=tenant):
+            return await call("booking_reserve",tid,ref=ref,slot=start,end=end,
+                attempt=attempt,calendarKey="calendar")
+        self.assertEqual((await call("booking_lookup",ref="legacy"))["booking"]["end"],slot+3600)
+        self.assertEqual(await reserve("blocked",slot+1800,slot+3600,"x"),409)
+        start=slot+3600
+        self.assertEqual(await reserve("a",start,start+3600,"a1"),{})
+        self.assertEqual(await reserve("b",start+1800,start+3600,"b1"),409)
+        self.assertEqual(await reserve("other",start,start+3600,"other",other),{})
+        self.assertIsNone((await call("booking_lookup",other,ref="a"))["booking"])
+        self.assertEqual(await call("booking_begin",ref="a",attempt="wrong"),409)
+        self.assertEqual(await call("booking_begin",ref="a",attempt="a1"),{})
+        self.assertEqual(await call("booking_confirm",ref="a",attempt="a1"),{})
+        self.assertEqual(await call("booking_confirm",ref="a",attempt="a1"),{})
+        self.assertEqual(await call("booking_release",ref="a",attempt="a1"),409)
+        self.assertEqual(await reserve("adjacent",start+3600,start+5400,"c1"),{})
+        ranges=(await call("booking_reserved",start=slot,end=start+7200))["reserved"]
+        self.assertEqual(len(ranges),3)
+        self.assertEqual(await call("booking_release",ref="adjacent",attempt="wrong"),409)
+        self.assertEqual(await call("booking_release",ref="adjacent",attempt="c1"),{})
+        self.assertEqual(await reserve("adjacent",start+3600,start+5400,"c2"),{})
+        db.close()
+
+    async def test_booking_check_lease(self):
+        import time,portal
+        w=entry.Default()
+        db=sqlite3.connect(":memory:")
+        db.row_factory=sqlite3.Row
+        for f in ("schema.sql","portal.sql","portal_booking_reliability.sql"):
+            db.executescript(Path(__file__).with_name(f).read_text())
+        tenant=db.execute("SELECT id FROM portal_accounts").fetchone()[0]
+        slot=int(time.time())+86400
+        w.sql=lambda sql,*args:Query(db,sql,args)
+        async def call(op,**fields):
+            return await portal.handle(w,dict(op=op,id=tenant,**fields),None,
+                lambda body,status=200:body if status==200 else status)
+        args=dict(ref="a",slot=slot,end=slot+1800,attempt="old",calendarKey="calendar")
+        self.assertEqual(await call("booking_reserve",**args),{})
+        db.execute("UPDATE portal_bookings SET created=0 WHERE ref='a'")
+        self.assertIsNone((await call("booking_lookup",ref="a"))["booking"])
+        self.assertEqual((await call("booking_reserved",start=slot,end=slot+1800))["reserved"],[])
+        self.assertEqual(await call("booking_begin",ref="a",attempt="old"),409)
+        self.assertEqual(await call("booking_reserve",**dict(args,attempt="new")),{})
+        self.assertEqual(await call("booking_release",ref="a",attempt="old"),409)
+        self.assertEqual(await call("booking_begin",ref="a",attempt="new"),{})
+        db.execute("UPDATE portal_bookings SET created=0 WHERE ref='a'")
+        self.assertEqual((await call("booking_lookup",ref="a"))["booking"]["state"],"pending")
+        self.assertEqual(await call("booking_reserve",**dict(args,ref="b",attempt="b")),409)
+        self.assertEqual(await call("booking_release",ref="a",attempt="new"),{})
+        self.assertEqual(await call("booking_reserve",**dict(args,ref="b",attempt="b")),{})
         db.close()
 
     def test_mailbox(self):

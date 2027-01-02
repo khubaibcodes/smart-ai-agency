@@ -3,6 +3,7 @@ import { z } from "zod";
 import { account, json, mac } from "@/lib/portal/server";
 import { calendar } from "@/lib/portal/calendar";
 import { profileSchema } from "@/lib/portal/profile";
+export const maxDuration = 60;
 export async function POST(req: Request) {
   try {
     const id = req.headers.get("x-sara-tenant") || "",
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
     )
       return json({}, 403);
     const p = profileSchema.parse(JSON.parse(a.c.synced || "null"));
-    if (!p.booking) return json({}, 403);
+    if (!a.c.profile?.booking || !p.booking) return json({}, 403);
     if (name === "availability") return json(await calendar(a, p));
     if (name !== "book") return json({}, 400);
     const fields = z
@@ -45,6 +46,7 @@ export async function POST(req: Request) {
   } catch {
     return json({
       confirmed: false,
+      status: "review",
       message:
         "Unable to confirm. Ask the caller to contact the team directly.",
     });

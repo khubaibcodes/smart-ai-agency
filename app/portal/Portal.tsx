@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import {
   AudioLines,
@@ -16,6 +16,7 @@ import {
   ArrowRight,
   LockKeyhole,
   History,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import {
   accents,
@@ -27,6 +28,12 @@ import {
 } from "@/lib/portal/profile";
 import { Agents, Packages, AccentPicker } from "./Onboarding";
 import BrowserVoice from "./BrowserVoice";
+import CallbackQueue from "./CallbackQueue";
+import AgencyLedger from "./AgencyLedger";
+import Subscriptions from "./Subscriptions";
+import Billing from "./Billing";
+import CallHistory from "./CallHistory";
+import ClientManager from "./ClientManager";
 import LiveConversation from "@/components/sections/LiveConversation";
 
 const sections = [
@@ -37,7 +44,9 @@ const sections = [
   "Calendar",
   "Connections",
   "Call history",
-  "Client access",
+  process.env.NEXT_PUBLIC_SARA_MANAGED_CLIENTS==="yes" ? "Clients" : "Client access",
+  "Profitability",
+  "Billing",
 ];
 const icons = [
   LayoutDashboard,
@@ -48,6 +57,8 @@ const icons = [
   Phone,
   History,
   Users,
+  ChartNoAxesCombined,
+  Layers,
 ];
 const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const hours = (n: number) => String(n).padStart(2, "0") + ":00";
@@ -102,6 +113,11 @@ function Availability({
   );
 }
 type Call = { id: string; status: string; start?: number; seconds: number };
+function PackagePreference({owner,children}:{owner:boolean;children:ReactNode}){
+  if(!owner||process.env.NEXT_PUBLIC_SARA_SUBSCRIPTIONS!=="yes")return <>{children}</>;
+  return <details className="sp-card"><summary>Agency workspace preference</summary>{children}</details>;
+}
+
 function logo() {
   return (
     <div className="sp-logo">
@@ -143,7 +159,9 @@ export default function Portal() {
       .querySelector(".sp-frame nav [aria-current]")
       ?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [page]);
-  function move(i: number) {
+  const [clientFilter,filterClient]=useState("");
+  function move(i: number, clientEmail="") {
+    filterClient(clientEmail);
     available([]);
     go(i);
     say("");
@@ -247,9 +265,14 @@ export default function Portal() {
       if (op === "availability") {
         available(result.slots.map((s: { slot: number }) => s.slot));
         say(
-          result.slots.length
+          (result.slots.length
             ? "Calendar checked. No appointments were created."
-            : "No available times in the next two weeks.",
+            : "No available times in the next two weeks.") +
+            (result.unconfirmed
+              ? " " + result.unconfirmed + " unconfirmed reservation(s) are blocked. " +
+                (result.reviewTimes?.length ? "First affected times (" + result.zone + "): " + result.reviewTimes.join("; ") + ". " : "") +
+                "Check Google Calendar and resolve with the team before offering those times."
+              : ""),
         );
         return;
       }
@@ -262,7 +285,9 @@ export default function Portal() {
             profile: "Saved to your workspace.",
             retell: "Voice library connected. Select a voice in Voice studio.",
             sync: "Agent synced with Retell.",
-            twilio: "Number and SIP route verified. Calling remains off.",
+            twilio: result.routeReady
+              ? "Number and SIP route verified. Calling remains off."
+              : "Number verified. SIP routing still needs setup.",
             access: "Access updated. Share the portal link privately.",
             disconnect: "Calendar disconnected.",
           } as Record<string, string>
@@ -461,7 +486,9 @@ export default function Portal() {
       <aside>
         {logo()}
         <nav aria-label="Workspace">
-          {sections.slice(0, a.owner ? 8 : 7).map((s, i) => {
+          {sections.map((s, i) => {
+            if(i===9 ? process.env.NEXT_PUBLIC_SARA_BILLING!=="yes" :
+              (i>=7&&!a.owner)||(i===8&&process.env.NEXT_PUBLIC_SARA_AGENCY_LEDGER!=="yes"))return null;
             const Icon = icons[i];
             return (
               <button
@@ -540,6 +567,9 @@ export default function Portal() {
                   </div>
                 ))}
               </div>
+              {process.env.NEXT_PUBLIC_SARA_CALLBACKS === "yes" && (
+                <CallbackQueue key={a.email} viewer={a.email} />
+              )}
               <section className="sp-card">
                 <h2>Setup checklist</h2>
                 <p>
@@ -791,8 +821,10 @@ export default function Portal() {
             </>
           )}
 
+          {page === 3 && process.env.NEXT_PUBLIC_SARA_SUBSCRIPTIONS==="yes" &&
+            <Subscriptions key={a.email+clientFilter} owner={a.owner} initialSearch={clientFilter}/>}
           {page === 3 && (
-            <>
+            <PackagePreference owner={a.owner}>
               <Packages p={p} edit={edit} />
               <section className="sp-card sp-stack">
                 <h2>Review your setup</h2>
@@ -812,7 +844,7 @@ export default function Portal() {
                   {p.plan && saveButton(0)}
                 </div>
               </section>
-            </>
+            </PackagePreference>
           )}
           {page === 4 && (
             <>
@@ -942,6 +974,7 @@ export default function Portal() {
                 <p className="sp-provider">
                   {a.retell ? "Voice library connected" : "Awaiting connection"}
                 </p>
+                {a.managedRetell ? <p>The agency manages this connection. Contact your team to change the linked agent.</p> : <>
                 <p>
                   Use a dedicated Retell workspace for this business. Your key
                   is encrypted on the server. Sync applies your saved
@@ -985,14 +1018,22 @@ export default function Portal() {
                     </button>
                   </>
                 )}
+                </>}
               </section>
               <section className="sp-card sp-stack">
                 <h2>Twilio phone line</h2>
+                <p className="sp-provider">
+                  {a.routeReady
+                    ? "SIP route verified"
+                    : a.numbers.length
+                      ? "Number verified · SIP setup pending"
+                      : "Awaiting number verification"}
+                </p>
                 <p>
-                  Use a dedicated Twilio number attached to an Elastic SIP
-                  trunk. Its incoming route must point to{" "}
-                  <code>sip:sip.retellai.com</code>. Keep forwarding off while
-                  testing.{" "}
+                  Verify an existing voice number first. For activation, a
+                  dedicated Twilio number needs an Elastic SIP trunk with an
+                  incoming route to <code>sip:sip.retellai.com</code>. Keep
+                  forwarding off while testing.{" "}
                   <a
                     href="https://docs.retellai.com/deploy/twilio"
                     target="_blank"
@@ -1010,7 +1051,14 @@ export default function Portal() {
                   onSubmit={(e) => {
                     const data = form(e);
                     e.currentTarget.reset();
-                    action("twilio", data);
+                    if (data.activate === "yes") {
+                      if (
+                        window.confirm(
+                          "Link this phone line to Retell? Incoming calls may incur charges.",
+                        )
+                      )
+                        action("activate", { ...data, acceptCharges: true });
+                    } else action("twilio", data);
                   }}
                 >
                   <label>
@@ -1041,20 +1089,33 @@ export default function Portal() {
                       defaultValue={a.numbers[0]}
                     />
                   </label>
+                  {a.canActivate && a.synced && a.routeReady && !a.phone && (
+                    <label className="sp-check">
+                      <input type="checkbox" name="activate" value="yes" />
+                      Activate incoming calls after verification. Usage charges
+                      apply.
+                    </label>
+                  )}
                   <button className="sp-primary">Verify number</button>
                 </form>
                 {a.numbers.map((n) => (
-                  <p key={n}>Verified line · {n}</p>
+                  <p key={n}>
+                    Verified line · {n} ·{" "}
+                    {a.routeReady ? "SIP verified" : "SIP setup pending"}
+                  </p>
                 ))}
                 <p>
                   {a.phone
                     ? "Linked to " + a.phone
-                    : "Real phone activation is locked. This portal will not purchase a number or start billable calls."}
+                    : a.canActivate
+                      ? "Sync your agent and verify a SIP route to enable calling."
+                      : "Real phone activation is locked. This portal will not purchase a number or start billable calls."}
                 </p>
               </section>
             </>
           )}
-          {page === 6 && (
+          {page === 6 && process.env.NEXT_PUBLIC_SARA_CALL_SYNC==="yes" && a.managedRetell ?
+            <CallHistory key={a.email}/> : page === 6 && (
             <section className="sp-card sp-stack">
               <h2>Recent calls</h2>
               <p>
@@ -1082,7 +1143,12 @@ export default function Portal() {
               ))}
             </section>
           )}
-          {page === 7 && a.owner && (
+          {page===9&&process.env.NEXT_PUBLIC_SARA_BILLING==="yes"&&<Billing key={a.email+clientFilter} owner={a.owner} initialSearch={clientFilter}/>}
+          {page === 8 && a.owner && process.env.NEXT_PUBLIC_SARA_AGENCY_LEDGER === "yes" && (
+            <AgencyLedger key={a.email+clientFilter} initialSearch={clientFilter}/>
+          )}
+          {page === 7 && a.owner && process.env.NEXT_PUBLIC_SARA_MANAGED_CLIENTS==="yes" && <ClientManager key={a.email} navigate={move}/>}
+          {page === 7 && a.owner && process.env.NEXT_PUBLIC_SARA_MANAGED_CLIENTS!=="yes" && (
             <section className="sp-card sp-stack">
               <h2>Manage client access</h2>
               <p>

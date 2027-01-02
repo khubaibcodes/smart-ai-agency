@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { account, failure, json, origin, session } from "@/lib/portal/server";
-import { browserPlan } from "@/lib/portal/rehearsal";
+import { browserPlan, calendarRehearsal } from "@/lib/portal/rehearsal";
 
 import { issueVoice, approvedWindow } from "@/lib/portal/voice-session";
 
@@ -14,11 +14,19 @@ const input = z.discriminatedUnion("op", [
     consent: z.literal(true),
   }),
   z.strictObject({ op: z.literal("prepare"), revision }),
+  z.strictObject({ op: z.literal("availability"), revision }),
+  z.strictObject({
+    op: z.literal("simulate"),
+    revision,
+    slot: z.number().int().positive(),
+    confirmed: z.literal(true),
+  }),
 ]);
 
 export async function POST(req: NextRequest) {
   const browser = process.env.SARA_BROWSER_PREFLIGHT === "yes";
-  if (!browser) return json({}, 404);
+  const calendar = process.env.SARA_CALENDAR_REHEARSAL === "yes";
+  if (!browser && !calendar) return json({}, 404);
   if (
     req.headers.get("origin") !== origin ||
     req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
@@ -38,18 +46,28 @@ export async function POST(req: NextRequest) {
     }
     if (!parsed.success) return json({}, 400);
     const data = parsed.data;
+    if (!(data.op === "prepare" || data.op === "issue" ? browser : calendar))
+      return json({}, 404);
     const a = await account({ session: auth });
     if (a.revision !== data.revision) return json({}, 409);
     if (data.op === "issue") {
       return json(await issueVoice(a, auth, data.approval));
     }
-    const plan = browserPlan(a);
-    return json({
-      prepared: true,
-      approval: approvedWindow(a)?.id,
-      callStarted: false,
-      maxDurationMs: plan.agent_override?.agent?.max_call_duration_ms,
-    });
+    if (data.op === "prepare") {
+      const plan = browserPlan(a);
+      return json({
+        prepared: true,
+        approval: approvedWindow(a)?.id,
+        callStarted: false,
+        maxDurationMs: plan.agent_override?.agent?.max_call_duration_ms,
+      });
+    }
+    return json(
+      await calendarRehearsal(
+        a,
+        data.op === "simulate" ? data.slot : undefined,
+      ),
+    );
   } catch (e) {
     return failure(e);
   }

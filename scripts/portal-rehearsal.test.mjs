@@ -110,12 +110,25 @@ function fixture() {
       body: { error: e instanceof Problem ? e.message : "Failure" },
       status: e.status || 502,
     }),
-    async external() {
-      calls.push("unexpected");
-      throw Error("Unexpected network request");
+    async external(url, init) {
+      calls.push(url);
+      if (state.fail) throw Error("private upstream detail");
+      if (url === "https://oauth2.googleapis.com/token") {
+        const index = accounts.findIndex(
+          (a) => a.c.refresh === init.body.get("refresh_token"),
+        );
+        assert(index >= 0);
+        return { access_token: "mock" + index };
+      }
+      assert.equal(url, "https://www.googleapis.com/calendar/v3/freeBusy");
+      const index = Number(init.headers.Authorization.slice(-1));
+      const id = rows[index].calendar;
+      assert.deepEqual(JSON.parse(init.body).items, [{ id }]);
+      state.lastCalendar = id;
+      return state.response ?? { calendars: { [id]: { busy: state.busy } } };
     },
   };
-  const calendar = load("lib/portal/calendar.ts", { "./server": server });
+  const calendar = load("lib/portal/calendar.ts", { "./server": server, "node:crypto": {}, "./booking": load("lib/portal/booking.ts", {}) });
   const helpers = load("lib/portal/rehearsal.ts", {
     "server-only": {},
     zod: { z },
@@ -195,6 +208,7 @@ function fixture() {
   state.plan = helpers.browserPlan;
   state.enable = () => {
     env.SARA_BROWSER_PREFLIGHT = "yes";
+    env.SARA_CALENDAR_REHEARSAL = "yes";
     env.SARA_TEST_BINDINGS = JSON.stringify(rows);
   };
   state.post = (op, data = {}, user = 1, options = {}) =>
@@ -213,20 +227,21 @@ function fixture() {
 
 test("disabled by default and independently gated", async () => {
   const f = fixture();
-  for (const op of ["prepare", "issue"])
+  for (const op of ["prepare", "availability"])
     assert.equal((await f.post(op)).status, 404);
   f.enable();
   delete f.env.SARA_BROWSER_PREFLIGHT;
   assert.equal((await f.post("prepare")).status, 404);
   f.env.SARA_BROWSER_PREFLIGHT = "yes";
-  assert.equal((await f.post("availability")).status, 400);
+  delete f.env.SARA_CALENDAR_REHEARSAL;
+  assert.equal((await f.post("availability")).status, 404);
   assert.deepEqual(f.calls, []);
 });
 
 test("rejects absent or expired sessions, wrong origin, malformed and stale requests", async () => {
   const f = fixture();
   f.enable();
-  for (const op of ["prepare"]) {
+  for (const op of ["prepare", "availability"]) {
     for (const user of [0, 3])
       assert.equal((await f.post(op, {}, user)).status, 401);
     assert.equal((await f.post(op, { revision: 6 })).status, 409);
@@ -260,7 +275,7 @@ test("rejects absent or expired sessions, wrong origin, malformed and stale requ
 test("clients cannot supply another account, calendar, agent, version or overrides", async () => {
   const f = fixture();
   f.enable();
-  for (const op of ["prepare", "issue"]) {
+  for (const op of ["prepare", "availability", "simulate"]) {
     for (const key of [
       "tenant",
       "id",
@@ -275,7 +290,7 @@ test("clients cannot supply another account, calendar, agent, version or overrid
       assert.equal(
         (
           await f.post(op, {
-            ...(op === "issue" ? { consent: true, approval: "trial" } : {}),
+            ...(op === "simulate" ? { slot: 1, confirmed: true } : {}),
             [key]: "other",
           })
         ).status,
@@ -302,7 +317,8 @@ test("missing, invalid, primary and shared bindings fail closed", async () => {
     ].map((x) => JSON.stringify(x)),
   ]) {
     f.env.SARA_TEST_BINDINGS = binding;
-    assert.equal((await f.post("prepare")).status, 403);
+    for (const op of ["prepare", "availability"])
+      assert.equal((await f.post(op)).status, 403);
   }
   assert.deepEqual(f.calls, []);
 });
@@ -334,6 +350,60 @@ test("preflight pins the synced tenant agent/version, suppresses tools and expos
     f.accounts[0].c = saved;
   }
   assert.deepEqual(f.calls, []);
+});
+
+test("each tenant reads only its assigned calendar and simulation never writes", async () => {
+  const f = fixture();
+  f.enable();
+  for (const user of [1, 2]) {
+    const { body } = await f.post("availability", {}, user);
+    assert.equal(f.lastCalendar, f.rows[user - 1].calendar);
+    const slot = body.slots[0];
+    assert.equal(
+      (await f.post("simulate", { slot, confirmed: false }, user)).status,
+      400,
+    );
+    assert.equal(
+      (await f.post("simulate", { slot: 1, confirmed: true }, user)).status,
+      409,
+    );
+    const result = await f.post("simulate", { slot, confirmed: true }, user);
+    assert.equal(result.body.booked, false);
+    assert.equal(result.body.available, true);
+    assert.equal(result.body.simulation, true);
+    assert.equal(f.lastCalendar, f.rows[user - 1].calendar);
+  }
+  assert.equal(f.calls.length, 8);
+});
+
+test("rechecks conflicts and rejects malformed free/busy, disconnected or failed providers", async () => {
+  const f = fixture();
+  f.enable();
+  const slot = (await f.post("availability")).body.slots[0];
+  f.busy = [
+    {
+      start: new Date(slot * 1000).toISOString(),
+      end: new Date((slot + 900) * 1000).toISOString(),
+    },
+  ];
+  assert.equal(
+    (await f.post("simulate", { slot, confirmed: true })).status,
+    409,
+  );
+  for (const item of [
+    { errors: [{}], busy: [] },
+    { busy: [{ start: "bad", end: "bad" }] },
+    {},
+  ]) {
+    f.response = { calendars: { [f.rows[0].calendar]: item } };
+    assert.equal((await f.post("availability")).status, 502);
+  }
+  f.fail = true;
+  const result = await f.post("availability");
+  assert.equal(result.status, 502);
+  assert(!JSON.stringify(result).includes("private upstream detail"));
+  delete f.accounts[0].c.refresh;
+  assert.equal((await f.post("availability")).status, 409);
 });
 
 test("inbound endpoint rejects browser sessions and mismatched call details", async () => {

@@ -14,10 +14,24 @@ config = json.loads((base/"wrangler.jsonc").read_text())
 if len(sys.argv)>1:
     config["d1_databases"][0]["database_id"] = str(uuid.UUID(sys.argv[1]))
 (target/"wrangler.jsonc").write_text(json.dumps(config))
-shutil.copy(base/"schema.sql",target)
+shutil.copy(base/"pyproject.toml",target)
 shutil.copy(base/"src/entry.py",src)
 shutil.copy(base/"src/meetings.py",src)
 shutil.copy(base/"src/portal.py",src)
+shutil.copy(base/"src/call_sync.py",src)
+shutil.copy(base/"src/subscriptions.py",src)
+shutil.copy(base/"src/billing.py",src)
+shutil.copy(base/"src/callback_mail.py",src)
+# Dependency order for a new database only. Several ALTERs cannot be replayed.
+migrations = (
+    "schema.sql", "inquiries.sql", "meetings.sql", "portal.sql", "voice-attempts.sql",
+    "callbacks.sql", "callback-alerts.sql", "callback-jobs.sql", "agency-ledger.sql",
+    "managed-clients.sql", "call-sync.sql", "subscriptions.sql", "billing.sql",
+    "portal_booking_reliability.sql",
+)
+for migration in migrations:
+    shutil.copy(base/migration,target)
+(target/"fresh-schema-order.txt").write_text("\n".join(migrations)+"\n", encoding="utf8")
 original = (repo/"api/sara-mail.py").read_text(encoding="utf8")
 (src/"templates.py").write_text(original[original.index("ADDRESS ="):original.index("class Sender")] +
     original[original.index("def compose"):original.index("async def deliver")],encoding="utf8")

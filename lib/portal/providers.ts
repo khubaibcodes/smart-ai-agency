@@ -23,7 +23,14 @@ export async function voices(key: string) {
         : "",
     }));
 }
-export async function sync(a: Account, save: () => Promise<void>) {
+// Only an explicitly selected, already provisioned inbound agent can opt in.
+export function callbackEnabled(a: Account) {
+  return !!a.id && !!a.c.agent && !!a.c.phone && !!a.c.llm &&
+    process.env.NEXT_PUBLIC_SARA_CALLBACKS === "yes" &&
+    process.env.SARA_INBOUND_CALLBACK_TENANT === a.id &&
+    process.env.SARA_INBOUND_CALLBACK_AGENT === a.c.agent;
+}
+export async function sync(a: Account, save: () => Promise<void>, stageCallbacks=false) {
   const c = a.c,
     p = c.profile;
   if (c.pendingCreation)
@@ -59,9 +66,17 @@ export async function sync(a: Account, save: () => Promise<void>) {
       additionalProperties: false,
     },
     max_retry: 0,
-    timeout_ms: 15000,
+    timeout_ms: name === "book" ? 45000 : 20000,
     speak_after_execution: true,
   });
+  // Staging installs the tool only. Its handler still requires callbackEnabled
+  // and independently retrieves a matching live inbound call before any write.
+  const callbacks = callbackEnabled(a) || (stageCallbacks && !!c.agent && !!c.llm &&
+    !c.phone && !!c.managedRetell && c.builderLink?.agent===c.agent &&
+    c.builderLink.model===c.llm && process.env.SARA_STAGE_CALLBACK_TOOL==="yes" &&
+    process.env.NEXT_PUBLIC_SARA_CALLBACKS==="yes" &&
+    process.env.SARA_INBOUND_CALLBACK_TENANT===a.id && process.env.SARA_INBOUND_CALLBACK_AGENT===c.agent);
+  if(stageCallbacks&&!callbacks)throw new Problem("Callback approval changed. Reload the builder.",409);
   const llmBody = {
     start_speaker: "agent" as const,
     model_config: {
@@ -80,8 +95,11 @@ export async function sync(a: Account, save: () => Promise<void>) {
       p.style +
       " manner, one short question at a time. Only answer from the business facts. Never give safety or medical advice. For an emergency direct the caller to local emergency services. Do not claim transfers, follow-ups or other actions you cannot perform. " +
       (p.booking
-        ? "Use availability before offering any times. State the local time zone. Repeat the exact time and get explicit caller agreement before booking with the returned numeric slot. Only announce success after confirmed true. Never invent availability."
+        ? "Use availability before offering any times. State the local time zone. Repeat the exact time and get explicit caller agreement before booking with the returned numeric slot. Only announce success after confirmed true. If status is unavailable, check availability again and ask for a new choice. If status is retry, recheck availability and ask for confirmation before retrying. If status is review or a tool times out, do not book a different time or promise an appointment. Ask the caller to contact the team for verification. Never invent availability."
         : "Do not offer appointments. ") +
+      (callbacks
+        ? " For routine requests only, ask if the caller wants a callback. Collect a name, international callback number, service area, issue and preferred window with time zone. Read back all details, apply corrections and obtain explicit confirmation before using request_callback once. Never use it for emergencies or urgent dispatch. Only say the request was saved if saved is true. Never promise a return time, booking or notification. On failure explain that saving could not be confirmed and suggest contacting the team directly."
+        : "") +
       " Business facts: " +
       JSON.stringify({
         industry: p.industry,
@@ -97,6 +115,17 @@ export async function sync(a: Account, save: () => Promise<void>) {
         name: "end_call",
         description: "End after the caller says goodbye.",
       },
+      ...(callbacks ? [{
+        ...tool("request_callback", "Save one explicitly confirmed routine callback request.", {
+          name: {type:"string"}, phone: {type:"string", description:"Include + and country code"},
+          area: {type:"string"}, issue: {type:"string"},
+          window: {type:"string", description:"Preferred time and time zone"},
+          confirmed: {type:"boolean", description:"Caller agreed after readback"},
+          routine: {type:"boolean", description:"Non-urgent request only"},
+        }),
+        url: origin + "/api/portal/tools/callback",
+        headers: {"X-Sara-Tenant": a.id, "X-Sara-Key": mac("callback-tool:" + a.id + ":" + c.agent)},
+      }] : []),
       ...(p.booking
         ? [
             tool(
@@ -217,10 +246,9 @@ export async function verifyLine(data: unknown) {
   const line = rows.incoming_phone_numbers?.find(
     (r: { phone_number: string }) => r.phone_number === number,
   );
-  if (!line?.capabilities?.voice || !/^TK[a-f0-9]{32}$/i.test(line.trunk_sid))
-    throw new Problem(
-      "Link this voice number to a Twilio Elastic SIP trunk first.",
-    );
+  if (!line?.capabilities?.voice)
+    throw new Problem("Check this is a voice number on this Twilio account.");
+  if (!/^TK[a-f0-9]{32}$/i.test(line.trunk_sid)) return { number, domain: "" };
   const path = "https://trunking.twilio.com/v1/Trunks/" + line.trunk_sid;
   const [trunk, routes] = await Promise.all([
     external(path, options),
@@ -233,8 +261,6 @@ export async function verifyLine(data: unknown) {
     ) ||
     !trunk.domain_name?.endsWith(".twilio.com")
   )
-    throw new Problem(
-      "Check your trunk domain and enabled Retell origination route.",
-    );
+    return { number, domain: "" };
   return { number, domain: trunk.domain_name };
 }

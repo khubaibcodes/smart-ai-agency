@@ -86,6 +86,8 @@ export async function POST(req: NextRequest) {
       c = a.c;
     if (data.revision !== a.revision)
       throw new Problem("Refresh to load the latest changes.", 409);
+    if (c.managedRetell && ["retell","sync","activate"].includes(op))
+      throw new Problem("This connection is managed by the agency.",403);
     if (op === "access") {
       if (!a.owner) return json({}, 403);
       await db(op, {
@@ -141,7 +143,7 @@ export async function POST(req: NextRequest) {
       });
     } else if (op === "availability") {
       if (!c.profile) throw new Problem("Save a profile first.");
-      return json(await calendar(a, c.profile));
+      return json(await calendar(a, c.profile, undefined, true));
     } else if (op === "disconnect") {
       delete c.refresh;
     } else if (op === "twilio" || op === "activate") {
@@ -150,6 +152,7 @@ export async function POST(req: NextRequest) {
         if (process.env.SARA_ALLOW_PHONE !== "yes")
           throw new Problem("Live routing is disabled to avoid charges.", 403);
         if (
+          !domain ||
           !c.agent ||
           !publicView(a).synced ||
           c.phone ||

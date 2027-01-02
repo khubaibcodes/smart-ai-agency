@@ -2,7 +2,7 @@
 import base64
 from email.message import EmailMessage
 import hashlib
-import meetings, portal
+import meetings, portal, callback_mail
 import hmac
 import json
 import re
@@ -15,6 +15,10 @@ from mail_provider import MailIdentity
 from templates import ADDRESS, compose
 
 
+class RejectedDelivery(RuntimeError):
+    rejected = True
+
+
 class Sender(GmailProvider):
     async def _request(self, method, path, **kwargs):
         if (method, path) != ("POST", "/messages/send"):
@@ -23,6 +27,8 @@ class Sender(GmailProvider):
                                method="POST", headers={"Authorization": "Bearer " + self._access_token,
                                                       "Content-Type": "application/json"},
                                body=json.dumps(kwargs["json"]))
+        if response.status in (400,401,403,404,429):
+            raise RejectedDelivery("delivery rejected")
         if response.status != 200:
             raise RuntimeError("delivery needs review")
         return json.loads(await response.text())
@@ -255,6 +261,18 @@ class Default(WorkerEntrypoint):
 
     async def scheduled(self, controller, env=None, ctx=None):
         now = int(time.time())
+        try:
+            await portal.billing.renew(self,now)
+        except Exception:
+            print("Monthly invoice generation deferred")
+        try:
+            await portal.purge_callbacks(self, now)
+        except Exception:
+            print("Callback retention cleanup deferred")
+        try:
+            await callback_mail.drain(self, sender, now)
+        except Exception:
+            print("Callback notification retry deferred")
         await self.sql("DELETE FROM portal_bookings WHERE slot<?",now-604800).run()
         await self.sql("DELETE FROM meetings WHERE slot<? OR (confirmed IS NULL AND created<?)",now-604800,now-86400).run()
         await self.sql("DELETE FROM inquiries WHERE created<?",now-604800).run()

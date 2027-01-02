@@ -1,8 +1,9 @@
 import "server-only";
 import type { CallCreateWebCallParams } from "retell-sdk/resources/call.js";
 import { z } from "zod";
-import { agentSnapshot } from "./profile";
-import { Problem, type Account } from "./server";
+import { candidates, tokens } from "./calendar";
+import { agentSnapshot, type Profile } from "./profile";
+import { external, Problem, type Account } from "./server";
 
 // Only server configuration can bind an enabled tenant to test resources.
 // One dedicated secondary calendar and/or reviewed agent version per tenant.
@@ -74,4 +75,80 @@ export function browserPlan(a: Account): CallCreateWebCallParams {
       retell_llm: { general_tools: [] },
     },
   };
+}
+
+const busyIntervals = z.array(
+  z
+    .object({
+      start: z.iso.datetime({ offset: true }),
+      end: z.iso.datetime({ offset: true }),
+    })
+    .refine((b) => Date.parse(b.start) < Date.parse(b.end)),
+);
+const iso = (seconds: number) => new Date(seconds * 1000).toISOString();
+
+async function readBusy(
+  refresh: string,
+  id: string,
+  times: number[],
+  p: Profile,
+) {
+  const { access_token } = await tokens({
+    refresh_token: refresh,
+    grant_type: "refresh_token",
+  });
+  if (typeof access_token !== "string" || !access_token) throw new Error();
+  const data = await external(
+    "https://www.googleapis.com/calendar/v3/freeBusy",
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + access_token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        timeMin: iso(times[0]),
+        timeMax: iso(times[times.length - 1] + p.duration * 60),
+        items: [{ id }],
+      }),
+    },
+  );
+  const cal = data.calendars?.[id];
+  if (
+    cal?.errors !== undefined &&
+    (!Array.isArray(cal.errors) || cal.errors.length)
+  )
+    throw new Error();
+  return busyIntervals.parse(cal?.busy);
+}
+
+// Never invoke the inbound booking function, hold a slot or insert an event.
+export async function calendarRehearsal(a: Account, slot?: number) {
+  const id = bindingFor(a.id).calendar;
+  if (!id) throw new Problem("No test calendar assigned.", 403);
+  const { profile: p, refresh } = a.c;
+  if (!p || !refresh) throw new Problem("Test calendar is not ready.", 409);
+  const times = candidates(p);
+  if (!times.length || (slot !== undefined && !times.includes(slot)))
+    throw new Problem("Outside test availability.", 409);
+  const busy = await readBusy(refresh, id, times, p).catch(() => {
+    throw new Problem("Could not verify test availability.", 502);
+  });
+  const free = times.filter(
+    (t) =>
+      !busy.some(
+        (b) =>
+          Date.parse(b.start) < (t + p.duration * 60) * 1000 &&
+          Date.parse(b.end) > t * 1000,
+      ),
+  );
+  const result = {
+    simulation: true,
+    booked: false,
+    zone: p.zone,
+    duration: p.duration,
+  };
+  if (slot === undefined) return { ...result, slots: free.slice(0, 24) };
+  if (!free.includes(slot)) throw new Problem("Time unavailable.", 409);
+  return { ...result, slot, available: true };
 }

@@ -71,6 +71,11 @@ export function session(req: NextRequest) {
   return mac("session:" + value);
 }
 type Config = {
+  builderDraft?: Profile;
+  builderBusy?: boolean;
+  builderLink?: {agent:string; model:string};
+  callbackStaged?: boolean;
+  managedRetell?: {name:string};
   profile?: Profile;
   retell?: string;
   voices?: Voice[];
@@ -119,12 +124,15 @@ export function publicView(a: Account): PortalView {
     ),
     calendar: !!c.refresh,
     retell: !!c.retell,
+    managedRetell: !!c.managedRetell,
     agent: !!c.agent,
     phone: c.phone || "",
     upcoming: a.upcoming,
     synced: !!c.profile && agentSnapshot(c.profile) === c.synced,
     voices: (c.voices || []).filter((v) => !/^openai-/i.test(v.id)),
     numbers: Object.keys(c.trunks || {}),
+    routeReady: Object.values(c.trunks || {}).some(Boolean),
+    canActivate: process.env.SARA_ALLOW_PHONE === "yes",
   };
 }
 export function json(data: unknown, status = 200) {
