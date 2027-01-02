@@ -85,7 +85,7 @@ export default function HomeHero() {
   }
 
   const control = {
-    idle: { icon: Play, label: "Play", status: "Ready to play · 0:40" },
+    idle: { icon: Play, label: "Play", status: "Ready · about 40 seconds" },
     loading: { icon: Loader2, label: "Loading", status: "Loading the call…" },
     playing: { icon: Pause, label: "Pause", status: "Playing" },
     paused: { icon: Play, label: "Resume", status: "Paused" },
@@ -131,7 +131,7 @@ export default function HomeHero() {
           <div className="home-hero-actions">
             <button
               type="button"
-              className="btn-square btn-primary"
+              className="btn-square btn-primary home-hero-start"
               onClick={heroStart}
               aria-controls="talk-to-sara"
               aria-describedby="player-status"

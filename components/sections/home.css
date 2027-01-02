@@ -200,7 +200,53 @@
 }
 
 .home-player-control {
-  min-width: 7.5rem;
+  /* Wide enough for the longest label, so Play/Pause/Replay never resize. */
+  min-width: 8.75rem;
+}
+
+/* The hero button's label changes with playback; reserve its widest state. */
+@media (min-width: 480px) {
+  .home-hero-start {
+    min-width: 17.5rem;
+  }
+}
+
+@media (max-width: 479px) {
+  .home-hero-actions .btn-square {
+    width: 100%;
+  }
+
+  /* Narrow phones (320–479px): stack the control above its status line and
+     the offer's labels above their values, so nothing is squeezed. */
+  .home-player {
+    padding: var(--space-4);
+  }
+
+  .home-player-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .home-player-control {
+    width: 100%;
+  }
+
+  .offer-facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .price-panel,
+  .offer-panel,
+  .call-card {
+    padding: var(--space-4);
+  }
+
+  .call-number {
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    padding-block: var(--space-2);
+  }
 }
 
 .home-player-meter p {
