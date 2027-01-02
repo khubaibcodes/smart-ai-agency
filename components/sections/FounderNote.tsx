@@ -10,12 +10,9 @@ export default function FounderNote() {
   const founder = TEAM_MEMBERS[0];
   return (
     <section className="home-section" aria-labelledby="founder-heading">
-      <div className="container-site">
-        <div className="founder-note">
-          <div className="home-section-head">
-            <p className="home-eyebrow">Who you’ll deal with</p>
-            <h2 id="founder-heading">{FOUNDER_NOTE.greeting}</h2>
-          </div>
+      <div className="container-site founder-note">
+        <h2 id="founder-heading">{FOUNDER_NOTE.greeting}</h2>
+        <div>
           {FOUNDER_NOTE.paragraphs.map((text) => (
             <p key={text}>{text}</p>
           ))}
@@ -23,7 +20,9 @@ export default function FounderNote() {
             <span aria-hidden="true">{founder.initials}</span>
             <div>
               <b className="block">{founder.name}, founder</b>
-              <Link href="/about">Meet the two of us →</Link>
+              <Link className="text-link" href="/about">
+                Meet the two of us
+              </Link>
             </div>
           </div>
         </div>

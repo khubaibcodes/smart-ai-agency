@@ -27,7 +27,7 @@ export async function generateMetadata({params}:Props){
 export default async function Industry({params}:Props){
  const p=await findPage(params);
  const {name,faqs}=TRADE_SEARCH[p.slug],path="/ai-receptionist-for-"+p.slug;
- return <article className="industry-page" style={{"--tone":p.color} as React.CSSProperties}>
+ return <article className="industry-page">
  <BreadcrumbSchema trail={[{name:"AI receptionist",path:"/services/ai-receptionist"},{name:p.label,path}]}/>
  <ServiceSchema id="service" name={"AI receptionist for "+name} description={p.description} path={path}/>
  <section className="industry-hero"><div className="container-site industry-grid">

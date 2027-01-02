@@ -15,7 +15,7 @@ function AccordionItem({
 }: React.ComponentProps<typeof AccordionPrimitive.Item>) {
   return (
     <AccordionPrimitive.Item
-      className={cn("rounded-xl border border-border bg-card px-1", className)}
+      className={cn("border-b border-[var(--hairline-strong)] first:border-t", className)}
       {...props}
     />
   );
@@ -30,7 +30,7 @@ function AccordionTrigger({
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         className={cn(
-          "flex flex-1 items-center justify-between gap-4 rounded-lg px-5 py-4 text-left text-base font-semibold transition-all hover:text-brand-primary [&[data-state=open]>svg]:rotate-180",
+          "flex flex-1 items-center justify-between gap-4 py-5 text-left text-lg font-semibold transition-all hover:text-brand-primary [&[data-state=open]>svg]:rotate-180",
           className
         )}
         {...props}
@@ -58,7 +58,7 @@ function AccordionContent({
       className="overflow-hidden text-sm data-[state=closed]:hidden"
       {...props}
     >
-      <div className={cn("px-5 pb-4 text-muted-foreground leading-relaxed", className)}>
+      <div className={cn("max-w-[65ch] pb-6 text-base leading-relaxed text-muted-foreground", className)}>
         {children}
       </div>
     </AccordionPrimitive.Content>

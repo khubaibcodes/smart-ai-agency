@@ -323,7 +323,7 @@ export const FOUNDER_NOTE = {
  * after it has passed a real test call.
  */
 export const SARA_SCOPE = {
-  title: "What Sara does now",
+  title: "What Sara does, and what she doesn’t do yet",
   now: [
     "Answers the calls you forward to her",
     "Tells callers she’s an AI assistant",
@@ -337,7 +337,7 @@ export const SARA_SCOPE = {
     "Transferring a live call to you",
     "Changing or cancelling bookings",
   ],
-  note: "We’re still testing these. We’ll offer them when they work reliably, not before.",
+  note: "We’re still testing these four. We’ll offer them when they work reliably, not before.",
 } as const;
 
 /** Questions about working with us. Shown on /contact and /services. */

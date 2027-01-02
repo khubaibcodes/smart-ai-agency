@@ -7,6 +7,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import "./home.css";
 
 /**
  * Homepage FAQ — short AEO answers + FAQPage schema for the home set.
@@ -14,21 +15,20 @@ import {
  */
 export default function HomeFaq() {
   return (
-    <section id="faq" className="scroll-mt-[var(--navbar-h)] bg-brand-bg-2 py-10 md:py-14">
+    <section id="faq" className="home-section">
       <FaqSchema items={HOME_FAQ_ITEMS} />
-      <div className="container-site max-w-3xl">
-        <p className="text-center mono-label">FAQ</p>
-        <h2 className="mx-auto mt-3 max-w-xl text-center text-2xl font-bold tracking-[-0.03em] md:text-3xl">
-          Before your first call
-        </h2>
-        <p className="mx-auto mt-3 max-w-lg text-center text-sm text-muted-foreground">
-          Find more answers on our{" "}
-          <Link href="/faq" className="text-secondary underline-offset-4 hover:underline">
-            FAQ page
-          </Link>
-          .
-        </p>
-        <Accordion type="single" collapsible className="mt-8 space-y-3">
+      <div className="container-site faq-grid">
+        <div>
+          <h2>Before your first call</h2>
+          <p>
+            There are more answers on our{" "}
+            <Link href="/faq" className="text-link">
+              questions page
+            </Link>
+            .
+          </p>
+        </div>
+        <Accordion type="single" collapsible>
           {HOME_FAQ_ITEMS.map((item) => (
             <AccordionItem key={item.question} value={item.question}>
               <AccordionTrigger>{item.question}</AccordionTrigger>

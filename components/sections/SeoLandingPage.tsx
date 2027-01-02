@@ -4,11 +4,9 @@ import type { SeoLandingContent } from "@/lib/constants/aeo";
 import { HOW_SARA_WORKS } from "@/lib/constants/home";
 import PageHero from "@/components/sections/PageHero";
 import HomeStoryGallery from "@/components/sections/HomeStoryGallery";
-import SaraVideo from "@/components/sections/SaraVideo";
 import HowSaraWorks from "@/components/sections/HowSaraWorks";
 import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
-import SectionBadge from "@/components/ui/section-badge";
 import { Button } from "@/components/ui/button";
 import { BreadcrumbSchema, ServiceSchema } from "@/components/ui/json-ld";
 
@@ -17,18 +15,11 @@ export default function SeoLandingPage({
   content,
   serviceName,
   showStory = false,
-  showVideo = false,
 }: {
   content: SeoLandingContent;
   serviceName?: string;
   /** Centered photo story — used where the missed-call problem should be visible. */
   showStory?: boolean;
-  /**
-   * The one-minute film, directly under the hero. Opt-in: it is the same
-   * 3.4 MB download on every page that shows it, and it only earns that on a
-   * page whose job is explaining how Sara works.
-   */
-  showVideo?: boolean;
 }) {
   const howItWorks = content.path === "/how-it-works";
   // The How it works page shows its own numbered sections as the steps; phone
@@ -75,19 +66,15 @@ export default function SeoLandingPage({
       <PageHero
         art={art[content.path]}
         action={["/contact#book", "Book a free call"]}
-        badge={<SectionBadge>{content.badge}</SectionBadge>}
         title={content.h1}
         description={content.lead}
         points={content.bullets}
       />
 
-      {showVideo ? <SaraVideo /> : null}
-
       {steps ? (
         <HowSaraWorks
           steps={steps}
           heading={howItWorks ? "What happens on every call" : undefined}
-          eyebrow={howItWorks ? "Step by step" : undefined}
         />
       ) : null}
       {showStory ? <HomeStoryGallery /> : null}
@@ -171,7 +158,7 @@ export default function SeoLandingPage({
 
 
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="rounded-full">
+              <Button asChild size="lg">
                 <Link href="/contact#book">
                   Book a Free Call
                   <ArrowRight className="size-4" />
@@ -181,7 +168,7 @@ export default function SeoLandingPage({
                 asChild
                 size="lg"
                 variant="outline"
-                className="rounded-full"
+               
               >
                 <Link href="/#talk-to-sara">Hear a sample call</Link>
               </Button>
@@ -194,7 +181,7 @@ export default function SeoLandingPage({
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="inline-flex min-h-11 items-center rounded-full bg-brand-primary px-4 text-sm font-semibold text-white shadow-sm shadow-brand-primary/20 transition-colors hover:bg-brand-primary-dark"
+                      className="inline-flex min-h-11 items-center bg-brand-primary px-4 text-sm font-semibold text-white shadow-sm shadow-brand-primary/20 transition-colors hover:bg-brand-primary-dark"
                     >
                       {link.label}
                     </Link>

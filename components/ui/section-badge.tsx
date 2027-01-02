@@ -10,7 +10,7 @@ export default function SectionBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 rounded-full bg-brand-primary px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-sm shadow-brand-primary/25",
+        "inline-flex items-center gap-2 bg-[var(--slip)] px-3 py-1 text-sm font-semibold text-[var(--home-ink)]",
         className
       )}
     >

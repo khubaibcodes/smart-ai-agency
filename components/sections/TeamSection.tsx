@@ -39,7 +39,7 @@ export default function TeamSection() {
             <AnimateOnScroll key={member.name} delay={index * 70}>
               <Card className="h-full text-center">
                 <CardHeader className="items-center">
-                  <div className="flex size-16 items-center justify-center rounded-full bg-brand-primary/15 text-xl font-bold text-brand-primary">
+                  <div className="flex size-16 items-center justify-center bg-brand-primary/15 text-xl font-bold text-brand-primary">
                     {member.initials}
                   </div>
                   <CardTitle className="text-lg">{member.name}</CardTitle>

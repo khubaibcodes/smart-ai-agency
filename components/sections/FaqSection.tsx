@@ -1,6 +1,5 @@
 import { FAQ_ITEMS } from "@/lib/constants";
 import type { FaqItem } from "@/lib/types";
-import SectionHeader from "@/components/ui/section-header";
 import { FaqSchema } from "@/components/ui/json-ld";
 import { cn } from "@/lib/utils";
 import {
@@ -9,6 +8,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import "./home.css";
 
 /**
  * A visible FAQ, with its FAQPage markup emitted from the same array.
@@ -39,21 +39,15 @@ export default function FaqSection({
   return (
     <section
       id={id}
-      className={cn("section-padding scroll-mt-[var(--navbar-h)] bg-brand-bg-2", className)}
+      className={cn("home-section", className)}
     >
       {schema && <FaqSchema items={items} />}
-      <div className="container-site max-w-3xl">
-        <SectionHeader
-          title={
-            title ?? (
-              <>
-                Common <span className="gradient-text">Questions</span>
-              </>
-            )
-          }
-          subtitle={subtitle}
-        />
-        <Accordion type="single" collapsible className="space-y-3">
+      <div className="container-site faq-grid">
+        <div>
+          <h2>{title ?? "Questions people ask"}</h2>
+          {subtitle ? <p>{subtitle}</p> : null}
+        </div>
+        <Accordion type="single" collapsible>
           {items.map((item) => (
             <AccordionItem key={item.question} value={item.question}>
               <AccordionTrigger>{item.question}</AccordionTrigger>

@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle } from "lucide-react";
+import { SARA_OFFER_LINE, SARA_PLANS } from "@/lib/constants/pricing";
 import { accents, type Profile, type Voice } from "@/lib/portal/profile";
 
 const agents = [
@@ -9,11 +10,10 @@ const agents = [
   ["Noah", "male", "Relaxed"],
   ["Daniel", "male", "Friendly"],
 ] as const;
-const packages = [
-  ["Starter", 149, 200, "For occasional missed calls"],
-  ["Growth", 299, 500, "For a regular stream of enquiries"],
-  ["Pro", 499, 1000, "For busier reception teams"],
-] as const;
+/** Saved under the short keys; the names and prices come from the price list. */
+const packages = (["Starter", "Growth", "Pro"] as const).map(
+  (key, i) => [key, SARA_PLANS[i]] as const,
+);
 type Props = { p: Profile; edit: (changes: Partial<Profile>) => void };
 
 export function Agents({ p, edit }: Props) {
@@ -130,16 +130,16 @@ export function Packages({ p, edit }: Props) {
     <section className="sp-card sp-stack">
       <h2>How many calls do you expect?</h2>
       <p>
-        Choose a starting point for your quote. These are proposed monthly
-        prices in USD. Setup, taxes and any extra usage will be quoted
-        separately.
+        Choose a starting point for your quote. These are monthly prices in US
+        dollars with {SARA_OFFER_LINE}. We’ll confirm your setup price and any
+        taxes in writing.
       </p>
       <div
         className="sp-options sp-plans"
         role="group"
         aria-label="Package preference"
       >
-        {packages.map(([plan, price, minutes, description]) => {
+        {packages.map(([plan, { name, who, minutes, price }]) => {
           const selected = p.plan === plan;
           return (
             <button
@@ -148,13 +148,13 @@ export function Packages({ p, edit }: Props) {
               aria-pressed={selected}
               onClick={() => edit({ plan })}
             >
-              <strong>{plan}</strong>
+              <strong>{name}</strong>
               {selected ? <CheckCircle2 size={20} /> : <Circle size={20} />}
               <span>
-                <b>${price}</b> / month
+                <b>{price.monthlyNow}</b> a month
               </span>
               <strong>{minutes.toLocaleString("en-US")} minutes</strong>
-              <span>{description}</span>
+              <span>{who}</span>
             </button>
           );
         })}

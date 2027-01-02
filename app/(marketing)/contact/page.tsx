@@ -1,4 +1,3 @@
-import { Mail } from "lucide-react";
 import { AGENCY } from "@/lib/constants";
 import { createPageMetadata } from "@/lib/seo";
 import DiscoveryCalendar from "@/components/sections/DiscoveryCalendar";
@@ -6,7 +5,6 @@ import ContactForm from "@/components/forms/ContactForm";
 import ContactDetails from "@/components/common/ContactDetails";
 import FaqSection from "@/components/sections/FaqSection";
 import PageHero from "@/components/sections/PageHero";
-import SectionBadge from "@/components/ui/section-badge";
 import { BreadcrumbSchema } from "@/components/ui/json-ld";
 
 export const metadata = createPageMetadata({
@@ -23,12 +21,6 @@ export default function ContactPage() {
       <PageHero
         art="chat"
         action={["#book", "Choose a time"]}
-        badge={
-          <SectionBadge>
-            <Mail className="size-4" />
-            Get in Touch
-          </SectionBadge>
-        }
         title={
           <>
             Tell us about <span className="gradient-text">the calls you miss</span>

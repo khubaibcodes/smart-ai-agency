@@ -1,17 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
+import "./home.css";
 import "./studio.css";
 
 export default function PageHero({
-  badge,
   title,
   description,
   art = "orb",
   action,
   points,
 }: {
-  badge?: React.ReactNode;
   title: React.ReactNode;
   description?: string;
   art?: string;
@@ -24,7 +23,6 @@ export default function PageHero({
     <section className="studio-hero">
       <div className="container-site">
         <div>
-          {badge}
           <h1>{title}</h1>
           <p>{description}</p>
           {points?.length ? (
@@ -38,8 +36,8 @@ export default function PageHero({
             </ul>
           ) : null}
           {action && (
-            <Link className="studio-button" href={action[0]}>
-              {action[1]} <ArrowRight size={18} />
+            <Link className="btn-square btn-slip" href={action[0]}>
+              {action[1]}
             </Link>
           )}
         </div>

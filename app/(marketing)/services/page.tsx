@@ -31,7 +31,7 @@ const CARDS = [
   {
     art: "coins",
     name: "What it costs",
-    copy: "One setup price and one monthly price, both in writing.",
+    copy: "Three plans, with the setup and monthly price of each.",
     href: "/pricing",
   },
 ];

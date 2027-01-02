@@ -1,180 +1,123 @@
-/* ============================================================
-   Brand film section
-   Cobalt & Ice: white card on the ice ground, one cobalt accent.
-   ============================================================ */
-
-.sara-video {
-  scroll-margin-top: var(--navbar-h);
-  padding: clamp(36px, 4vw, 62px) 0;
-  background:
-    radial-gradient(ellipse at 82% 10%, #e3effd, transparent 58%),
-    linear-gradient(170deg, #fafcff, #f2f7ff);
-  color: #101d38;
-}
-
-.sara-video h2 {
-  text-align: center;
-  font-weight: 760;
-  letter-spacing: -0.022em;
-  font-size: clamp(30px, 3.4vw, 46px);
-  line-height: 1.12;
-}
-
-.sara-video-sub {
-  margin: 14px auto 0;
-  max-width: 54ch;
-  text-align: center;
-  color: #42536e;
-  font-size: clamp(15px, 1.2vw, 17px);
-  line-height: 1.65;
-}
-
-/* The frame reserves the 16:9 box before anything loads, so the page never
-   jumps when the poster arrives. */
-.sara-video-frame {
+/* The film: poster, play button, and the script as text. */
+.film-frame {
   position: relative;
   aspect-ratio: 16 / 9;
-  width: min(100%, 880px);
-  margin: clamp(22px, 3vw, 36px) auto 0;
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: #0b1524;
-  box-shadow:
-    0 1px 1px #284b8721,
-    0 18px 40px -18px #1b365f4d;
+  background: #020617;
 }
 
-.sara-video-frame video {
+.film-frame video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* Covers the poster entirely, so the whole image is the target rather than a
-   small button floating on it. */
-.sara-video-play {
+.film-play {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+  align-items: flex-end;
   width: 100%;
   border: 0;
+  background: transparent;
+  color: var(--home-ink);
+  text-align: left;
   cursor: pointer;
-  color: #fff;
-  font: inherit;
-  font-weight: 650;
-  font-size: clamp(15px, 1.3vw, 17px);
-  text-align: center;
-  padding: 16px;
-  background: linear-gradient(
-    180deg,
-    rgba(8, 17, 32, 0.28),
-    rgba(8, 17, 32, 0.62)
-  );
-  transition: background var(--dur-base) var(--ease-out-expo);
 }
 
-.sara-video-play span {
+.film-play > span,
+.film-play > b {
   display: grid;
+  align-content: center;
+  height: 76px;
+  background: var(--slip);
+}
+
+.film-play > span {
   place-items: center;
-  /* 64px: comfortably past the 44px minimum target on touch. */
-  width: 64px;
-  height: 64px;
-  margin-bottom: 8px;
-  border-radius: var(--radius);
-  background: var(--brand-primary);
-  box-shadow: 0 10px 24px -8px #184ccbcc;
-  transition: transform var(--dur-base) var(--ease-out-expo);
-}
-
-.sara-video-play small {
-  font-weight: 500;
-  font-size: 13px;
-  opacity: 0.86;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sara-video-play:hover {
-    background: linear-gradient(
-      180deg,
-      rgba(8, 17, 32, 0.2),
-      rgba(8, 17, 32, 0.56)
-    );
-  }
-  .sara-video-play:hover span {
-    transform: scale(1.06);
-  }
-}
-
-.sara-video-play:focus-visible {
-  outline: 3px solid var(--brand-primary);
-  outline-offset: -5px;
-}
-
-.sara-video-error {
-  margin: 16px auto 0;
-  max-width: 54ch;
-  text-align: center;
-  font-size: 15px;
-  color: #9b1c2c;
-}
-
-.sara-video-script {
-  width: min(100%, 880px);
-  margin: 20px auto 0;
-  border: 1px solid #dde7f5;
-  border-radius: var(--radius);
+  width: 76px;
   background: #fff;
+  color: var(--brand-primary);
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast);
 }
 
-.sara-video-script summary {
-  cursor: pointer;
-  padding: 14px 18px;
-  font-weight: 620;
-  font-size: 15px;
-  color: #1b3058;
+.film-play > b {
+  padding: 0 var(--space-5);
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-size: 1.1rem;
+  line-height: 1.25;
 }
 
-.sara-video-script summary:focus-visible {
-  outline: 2px solid var(--brand-primary);
-  outline-offset: 2px;
+.film-play small {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
-.sara-video-script ol {
-  list-style: none;
+.film-play:is(:hover, :focus-visible) > span {
+  background: var(--home-ink);
+  color: #fff;
+}
+
+.film-play:focus-visible {
+  outline: 3px solid var(--slip);
+  outline-offset: 3px;
+}
+
+.film-error {
   margin: 0;
-  padding: 0 18px 18px;
-  display: grid;
-  gap: 12px;
-}
-
-.sara-video-script li {
-  display: grid;
-  grid-template-columns: 52px 1fr;
-  gap: 12px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: #3c4c66;
-}
-
-.sara-video-script b {
-  font-variant-numeric: tabular-nums;
+  padding: var(--space-3) var(--space-4);
+  background: #fff;
+  color: #b42318;
   font-weight: 600;
-  font-size: 13px;
-  color: #6b7a90;
-  padding-top: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sara-video-play,
-  .sara-video-play span {
-    transition: none;
+.film-script > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.film-script ol {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.film-script li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  color: #e6ecff;
+  line-height: 1.5;
+}
+
+.film-script b {
+  color: var(--slip);
+}
+
+@media (max-width: 479px) {
+  .film-play > span,
+  .film-play > b {
+    height: 60px;
   }
-  .sara-video-play:hover span {
-    transform: none;
+
+  .film-play > span {
+    width: 60px;
+  }
+
+  .film-play > b {
+    padding: 0 var(--space-4);
+    font-size: 1rem;
   }
 }

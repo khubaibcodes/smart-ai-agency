@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 /* ============================================
-   SMART AI SOLUTIONS — COBALT & ICE
-   Bright ice ground + cobalt primary + teal secondary
+   SMART AI SOLUTIONS — THE MESSAGE SLIP
+   White ground + cobalt + the pink "while you were out" slip
 
-   Concept: clean studio light on #F7FAFF. Depth from
-   white cards, soft cobalt shadows, and ice-blue rings.
+   Concept: Sara’s product is a note, so the site is made of one.
+   Square corners, ruled lines, tick boxes, perforated edges.
    ============================================ */
 
 :root {
-  --background: #F7FAFF;
+  --background: #FFFFFF;
   --foreground: #122038;
   --card: #FFFFFF;
   --card-foreground: #122038;
@@ -43,7 +43,7 @@
   --brand-text: #122038;
   --brand-text-muted: #516078;
   /* Quiet supporting text — still ≥4.5:1 on ice ground. */
-  --brand-text-dim: #6B7A90;
+  --brand-text-dim: #5A687E;
   --navbar-h: 4.5rem;
 
   /* Screen accent stays teal-adjacent for product mockups only. */
@@ -73,10 +73,10 @@
 
   /*
    * ---- elevation ladder (solid tones) ----
-   * Ice ground → soft panels → white cards → lifted white.
+   * White ground → soft cobalt panels → white cards.
    */
-  --elev-0: #F7FAFF;
-  --elev-1: #EEF4FC;
+  --elev-0: #FFFFFF;
+  --elev-1: #F1F4FD;
   --elev-2: #FFFFFF;
   --elev-3: #FFFFFF;
 
@@ -84,10 +84,12 @@
   --surface-1: rgba(255, 255, 255, 0.82);
   --surface-2: rgba(255, 255, 255, 0.94);
   --hairline: rgba(18, 32, 56, 0.1);
-  --hairline-strong: rgba(18, 32, 56, 0.16);
+  --hairline-strong: rgba(18, 32, 56, 0.22);
 
-  /* Homepage surfaces: warm white ground, dark navy ink, cobalt tint. */
-  --home-warm: #FFFCF7;
+  /* The message slip: pink paper, the sheet behind it, and its printed ink. */
+  --slip: #FFC6D6;
+  --slip-deep: #F0A0B8;
+  --slip-ink: #8C2F4C;
   --home-ink: #0A1734;
   --home-tint: #EEF3FF;
 }
@@ -140,9 +142,9 @@
   --spacing-space-8: var(--space-8);
   --spacing-space-9: var(--space-9);
 
-  --font-sans: Inter, "Segoe UI", system-ui, sans-serif;
-  --font-display: Manrope, Inter, "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --font-sans: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-display: Archivo, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Courier Prime", "Courier New", ui-monospace, monospace;
 
   --radius-xs: var(--radius);
   --radius-sm: var(--radius);
@@ -174,7 +176,6 @@
 
   body {
     @apply bg-brand-bg text-[var(--brand-text)] antialiased font-sans overflow-x-hidden;
-    font-feature-settings: "cv11", "ss01";
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -185,7 +186,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight leading-tight text-balance;
-    font-variation-settings: "wdth" 100;
+    font-stretch: 110%;
   }
 
   p {
@@ -217,10 +218,21 @@
   }
 
   .gradient-text {
-    background: linear-gradient(100deg, #3B82F6 0%, #184CCB 55%, #155E75 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--brand-primary);
+  }
+
+  /* The page ends like a pad: one more slip, perforated along the top. */
+  .site-footer {
+    padding-top: 20px;
+    background-color: var(--slip);
+    background-image: radial-gradient(circle at 10px 10px, #fff 0 4px, transparent 4.5px);
+    background-size: 20px 20px;
+    background-repeat: repeat-x;
+    color: var(--home-ink);
+  }
+
+  .site-footer .text-muted-foreground {
+    color: inherit;
   }
 
   /* Section rhythm comes off the spacing scale, not per-section values. */
@@ -250,7 +262,7 @@
   /* ---------- instrumentation typography ---------- */
 
   .mono-label {
-    @apply font-mono text-xs font-medium uppercase tracking-[0.18em] text-brand-dim;
+    @apply text-sm font-semibold text-brand-dim;
   }
 
   .mono-value {

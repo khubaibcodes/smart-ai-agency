@@ -36,14 +36,14 @@ export default function ContactDetails({ variant = "stack", className }: Contact
             href={AGENCY.whatsapp.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-brand-primary"
+            className="-my-3 inline-flex min-h-11 items-center hover:text-brand-primary"
           >
             {AGENCY.whatsapp.label}
           </a>
         </li>
         <li className="flex items-start justify-center gap-2 sm:justify-start">
           <Mail className="mt-0.5 size-4 shrink-0 text-brand-primary" aria-hidden="true" />
-          <a href={`mailto:${AGENCY.email}`} className="hover:text-brand-primary">
+          <a href={`mailto:${AGENCY.email}`} className="-my-3 inline-flex min-h-11 items-center hover:text-brand-primary">
             {AGENCY.email}
           </a>
         </li>

@@ -26,36 +26,39 @@ export const HOME_CALL = {
 } as const;
 
 export const HOME_HERO = {
-  kicker: "AI receptionist for small businesses",
-  headline: "Who answers when your team is already with a customer?",
+  /** Two short lines. The second is Sara's. */
+  headline: ["Your hands are full.", "Sara takes the call."],
   subline:
-    "Hear Sara take a call, ask what the caller needs and send a note, so you can ring back ready.",
-  cta: "Hear Sara answer a call",
-  demoLabel: "Scripted plumbing demo",
-  /** The three moments of the call. Each lights up when the recording reaches it. */
-  moments: [
-    { label: "Caller needs", value: "Help with a leaking tap", at: 4.3 },
-    { label: "Sara asks", value: "Which suburb, and where the leak is", at: 7.4 },
-    { label: "Your note", value: "Kitchen tap leaking in Richmond. Please call back.", at: 14.4 },
-  ],
+    "Sara is an AI receptionist for small businesses. She answers when you can’t, asks what you’d ask, and sends you a note so you can ring back.",
+  cta: "Watch how it works",
+} as const;
+
+/** The sample call, and the note it makes. `at` is when each part is heard. */
+export const HEAR_CALL = {
+  heading: "Hear a call. Watch the note fill in.",
+  lead: "A customer with a leaking tap rings a plumber who’s out on a job. Sara answers.",
+  note: {
+    title: "While you were busy",
+    rows: [
+      { label: "Job", value: "Leaking tap", at: 5.6 },
+      { label: "Where", value: "Richmond, in the kitchen", at: 11.6 },
+      { label: "Phone", value: "The number they give", at: 16.5 },
+    ],
+    ticks: [
+      { label: "Phoned", at: 1 },
+      { label: "Please call back", at: 17.6 },
+    ],
+  },
 } as const;
 
 export const HOME_USE_CASES = {
-  eyebrow: "Business use cases",
-  heading: "Calls Sara can take for your business",
-  lead: "These are examples, not customer stories. In each one, you ring back and agree the job yourself.",
-} as const;
-
-export const HOME_PRICING = {
-  eyebrow: "Pricing",
-  heading: "What will it cost?",
-  lead: "One setup price, then one monthly price, in US dollars. You’ll have everything in writing before you pay.",
+  heading: "What could be on your notes",
+  lead: "These are examples, not customer stories. Each time, you ring back and agree the job yourself.",
 } as const;
 
 export const HOME_CONTACT = {
-  eyebrow: "Contact",
-  heading: "Talk to the team that sets Sara up",
-  lead: "Call us, or book a free 30-minute call and bring a call you often miss.",
+  heading: "Which call would you like Sara to take?",
+  lead: "Book a free 30-minute call and bring one you often miss. We’ll show you how Sara would answer it, and you can decide if it’s useful.",
   book: { label: "Book a free call", href: "/contact#book" },
   message: { label: "Send a message", href: "/contact#enquiry" },
 } as const;
@@ -65,7 +68,6 @@ export const HOME_CONTACT = {
  * How it works page: you keep your number, and you ring the customer back.
  */
 export const HOW_SARA_WORKS = {
-  eyebrow: "How it works",
   heading: "Three steps, and you keep your number",
   steps: [
     {

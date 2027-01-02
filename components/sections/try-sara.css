@@ -1,19 +1,14 @@
 .try-sara {
   scroll-margin-top: var(--navbar-h);
-  padding: clamp(32px, 4vw, 64px) 0;
-  background: #f4f7ff;
-  color: #0a1734;
+  padding: var(--space-8) 0;
+  background: #fff;
+  color: var(--home-ink);
 }
 .try-shell {
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: white;
-  border: 1px solid #d9e4ff;
-  border-radius: var(--radius);
-  box-shadow:
-    0 28px 60px -32px #17398755,
-    0 4px 0 #e2eaff;
-  padding: 9px;
+  border: 2px solid var(--home-ink);
 }
 .try-stage,
 .try-panel {
@@ -21,31 +16,10 @@
   padding: clamp(26px, 4vw, 60px);
 }
 .try-stage {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   color: white;
-  background:
-    radial-gradient(ellipse at 76% 65%, #628aff 0%, transparent 56%),
-    linear-gradient(150deg, #081c54, #174de3 75%, #699eff);
-  border-radius: var(--radius);
+  background: var(--brand-primary);
   display: flex;
   flex-direction: column;
-}
-.try-stage::before,
-.try-stage::after {
-  content: "";
-  position: absolute;
-  inset: 45% -15% -10%;
-  border: 1px solid #ffffff38;
-  border-radius: var(--radius);
-  transform: rotate(-22deg);
-  z-index: -1;
-  box-shadow: inset 0 0 42px #ffffff14;
-}
-.try-stage::after {
-  inset: 53% -10% -5%;
-  transform: rotate(20deg);
 }
 .try-tag,
 .try-note small,
@@ -62,17 +36,16 @@
   letter-spacing: 0.04em;
 }
 .try-tag {
-  background: #ffffff14;
-  border: 1px solid #ffffff40;
-  border-radius: var(--radius);
-  padding: 7px 14px;
   align-self: flex-start;
+  padding: 7px 14px;
+  background: var(--slip);
+  color: var(--home-ink);
 }
 .try-stage h2 {
-  font-size: clamp(36px, 4.3vw, 66px);
-  font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -0.022em;
+  font-size: clamp(34px, 3.8vw, 58px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   margin: 24px 0 17px;
   color: white;
 }
@@ -83,32 +56,25 @@
 }
 .try-visual {
   margin: auto 0;
-  perspective: 850px;
-  padding-top: 28px;
+  padding-block: 28px;
 }
 .try-visual img {
-  margin: 0 auto -18px;
-  border-radius: var(--radius);
-  border: 5px solid #b3cdff;
-  box-shadow: 0 0 0 9px #ffffff24, 0 0 60px #c5dcff80;
-  filter: drop-shadow(0 16px 20px #031b7770);
-  width: clamp(124px, 14vw, 180px);
+  display: none;
 }
 .try-note {
-  background: linear-gradient(140deg, #fff, #edf3ff);
-  border: 1px solid white;
-  border-radius: var(--radius);
-  box-shadow:
-    0 5px 0 #acbff4,
-    0 28px 44px #061c7744;
-  color: #102551;
-  padding: 22px;
-  transform: rotateY(6deg) rotateX(5deg) rotateZ(-2deg);
+  rotate: -1.2deg;
+  padding: 40px 24px 24px;
+  background-color: var(--slip);
+  background-image: radial-gradient(circle at 10px 10px, var(--brand-primary) 0 4px, transparent 4.5px);
+  background-size: 20px 20px;
+  background-repeat: repeat-x;
+  box-shadow: 7px 7px 0 var(--slip-deep);
+  color: var(--home-ink);
   overflow-wrap: anywhere;
 }
 .try-note small {
-  color: #174de3;
   margin-bottom: 8px;
+  color: var(--slip-ink);
 }
 .try-note p {
   font-size: clamp(16px, 1.4vw, 20px);
@@ -171,27 +137,24 @@
   width: 18px;
   height: 18px;
   flex: none;
-  accent-color: #174de3;
+  accent-color: var(--brand-primary);
   margin-top: 2px;
 }
 .try-panel button {
   justify-content: center;
   border-radius: var(--radius);
   padding: 14px;
-  background: #174de3;
+  background: var(--brand-primary);
   color: white;
   font-weight: 650;
   cursor: pointer;
-  box-shadow:
-    0 4px #0c34a7,
-    0 10px 20px #174de329;
 }
 .try-preview{grid-column:1/-1;display:grid;gap:9px;padding:14px;background:#eef4ff;border-radius:var(--radius);overflow-wrap:anywhere}
 .try-panel .try-preview button{background:#fff;color:#163d99;margin:0;box-shadow:none;border:1px solid #b0c7fc;min-height:44px;padding:9px}
 .try-panel .try-preview button:hover{background:#d6e4ff}
 .try-preview p:last-child{font-size:12px}
 .try-panel button:hover {
-  background: #123fc4;
+  background: var(--home-ink);
 }
 .try-panel button:disabled {
   opacity: 0.65;
@@ -205,7 +168,7 @@
   gap: 18px;
 }
 .try-panel a {
-  color: #174de3;
+  color: var(--brand-primary);
   text-decoration: underline;
 }
 .try-foot {
@@ -216,8 +179,6 @@
 @media (max-width: 800px) {
   .try-shell {
     grid-template-columns: 1fr;
-    border-radius: var(--radius);
-    padding: 6px;
   }
   .try-panel {
     padding: 28px 16px;
@@ -229,12 +190,8 @@
   .try-stage h2 br {
     display: none;
   }
-  .try-visual img {
-    width: 112px;
-  }
   .try-note {
-    padding: 16px;
-    transform: none;
+    padding: 36px 16px 18px;
   }
   .try-note p {
     min-height: 4.35em;

@@ -3,8 +3,8 @@ import {
   AGENCY,
   PROMO_TRANSCRIPT_TEXT,
   PROMO_VIDEO,
-  SARA_PRICE,
-  SARA_PRICE_FULL,
+  SARA_CURRENCY,
+  SARA_PLANS,
   SARA_SCOPE,
   TEAM_MEMBERS,
 } from "@/lib/constants";
@@ -202,26 +202,27 @@ export function SoftwareApplicationSchema() {
           "Sara is an AI receptionist from Smart AI Solutions. She answers the calls a business can’t take, asks the owner’s questions and sends a note.",
         url: absoluteUrl("/#talk-to-sara"),
         provider: { "@id": ORG_ID },
-        offers: {
+        offers: SARA_PLANS.map((plan) => ({
           "@type": "Offer",
+          name: plan.name,
           url: absoluteUrl("/pricing"),
-          description: SARA_PRICE_FULL,
+          description: plan.who,
           priceSpecification: [
             {
               "@type": "UnitPriceSpecification",
               name: "Setup, once",
-              price: SARA_PRICE.setup,
-              priceCurrency: SARA_PRICE.currency,
+              price: plan.setupNow,
+              priceCurrency: SARA_CURRENCY,
             },
             {
               "@type": "UnitPriceSpecification",
               name: "Monthly, after the first 30 days",
-              price: SARA_PRICE.monthly,
-              priceCurrency: SARA_PRICE.currency,
+              price: plan.monthlyNow,
+              priceCurrency: SARA_CURRENCY,
               unitCode: "MON",
             },
           ],
-        },
+        })),
         featureList: SARA_SCOPE.now,
       }}
     />
@@ -263,11 +264,11 @@ export function ArticleSchema({
 }
 
 /**
- * The brand film.
+ * The film on the home page.
  *
  * `transcript` carries the spoken script, which is the part an answer engine
  * can actually read — the captions in the film itself are pixels. `contentUrl`
- * points at the MP4 rather than the smaller AV1 file because every crawler can
+ * points at the MP4 rather than the smaller WebM file because every crawler can
  * decode H.264.
  */
 export function VideoSchema() {
@@ -282,8 +283,8 @@ export function VideoSchema() {
         thumbnailUrl: absoluteUrl(PROMO_VIDEO.poster),
         uploadDate: PROMO_VIDEO.uploadDate,
         duration: PROMO_VIDEO.durationIso,
-        contentUrl: absoluteUrl("/video/sara-promo.mp4"),
-        embedUrl: `${AGENCY.domain}/#how-sara-works`,
+        contentUrl: absoluteUrl(PROMO_VIDEO.sources[1].src),
+        embedUrl: `${AGENCY.domain}/#film`,
         transcript: PROMO_TRANSCRIPT_TEXT,
         publisher: { "@id": ORG_ID },
         isFamilyFriendly: true,

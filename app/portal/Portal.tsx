@@ -291,8 +291,7 @@ export default function Portal() {
               <small>PRIVATE WORKSPACE</small>
               <h1>Your calls, in good hands.</h1>
               <p>
-                Shape how your receptionist sounds, what it knows and when it
-                can book.
+                Shape how your receptionist sounds and what it knows.
               </p>
             </div>
           </div>

@@ -23,7 +23,7 @@ function buildDocument(): string {
 
 > ${AGENCY.name} sets up Sara, an AI receptionist for small businesses that miss calls while they work. Based in Pakistan. Works remotely with small businesses overseas.
 
-Sara answers the calls a business can’t take, says she’s an AI assistant, asks the questions the owner chose and sends a note so the owner can ring back. The company is new and is starting with three plumbing businesses.
+Sara answers the calls a business can’t take, says she’s an AI assistant, asks the questions the owner chose and sends a note so the owner can ring back. The company is new, and its first 10 customers get 25% off.
 
 ## What Sara does now
 

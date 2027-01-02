@@ -41,7 +41,7 @@ export default function BrandLogo({
 
   if (asLink) {
     return (
-      <Link href="/" className="inline-flex shrink-0 items-center" aria-label={`${AGENCY.name} home`}>
+      <Link href="/" className="inline-flex min-h-11 shrink-0 items-center" aria-label={`${AGENCY.name} home`}>
         {content}
       </Link>
     );

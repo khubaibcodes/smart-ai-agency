@@ -1,6 +1,6 @@
 import type { FaqItem } from "@/lib/types";
 import { FAQ_ITEMS } from "./content";
-import { SARA_PRICE, SARA_PRICE_FULL } from "./pricing";
+import { SARA_PLANS, SARA_PRICE_FULL, SARA_PRICE_LINE } from "./pricing";
 
 /**
  * Text for the search landing pages and FAQs.
@@ -490,7 +490,7 @@ export const COST_PAGE: SeoLandingContent = {
   badge: "Cost guide",
   h1: "How much does an AI receptionist cost in NZ?",
   lead: "Real published prices, what changes them, and how to work out if it pays for itself.",
-  answerFirst: `Seven New Zealand providers we checked publish prices from NZ$79.99 to about NZ$730 a month. Setup runs from free to about NZ$1,500. Our own receptionist, Sara, is US$${SARA_PRICE.setup} to set up with the first ${SARA_PRICE.trialDays} days included, then US$${SARA_PRICE.monthly} a month.`,
+  answerFirst: `Seven New Zealand providers we checked publish prices from NZ$79.99 to about NZ$730 a month. Setup runs from free to about NZ$1,500. Our own receptionist, Sara, is priced in US dollars. ${SARA_PRICE_LINE}`,
   checked: "2026-12-31",
   sections: [
     {
@@ -522,7 +522,7 @@ export const COST_PAGE: SeoLandingContent = {
     },
     {
       heading: "What Sara costs",
-      body: `${SARA_PRICE_FULL} That’s in US dollars. Sara takes messages for you. Some of the plans above also book jobs, which she doesn’t do yet.`,
+      body: `${SARA_PRICE_FULL} That’s in US dollars, and US$1 was about NZ$1.87 on 31 December 2026. So our ${SARA_PLANS[1].minutes}-minute plan is about NZ$${Math.round(SARA_PLANS[1].monthlyNow * 1.8728)} a month with the offer, which is more than some of the plans above. Some of those also book jobs, which Sara doesn’t do yet. With us, we set her up, test her and make the changes for you.`,
       link: { label: "See what’s included", href: "/pricing" },
     },
     {

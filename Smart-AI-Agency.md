@@ -14,7 +14,7 @@ Marketing website for **Smart AI Solutions** — AI automation agency serving in
 smart-ai-agency/
 ├── app/
 │   ├── layout.tsx                 # Root layout, 3 fonts, global SEO, JSON-LD
-│   ├── globals.css                # Brand design system (near-black + violet)
+│   ├── globals.css                # Brand design system (message pad)
 │   ├── sitemap.ts                 # Dynamic sitemap
 │   ├── robots.ts                  # Dynamic robots.txt (AI crawlers named explicitly)
 │   ├── llms.txt/route.ts          # Plain-language brief for AI answer engines
@@ -83,34 +83,23 @@ smart-ai-agency/
 
 ## Design system
 
-Near-black ground + a single violet accent, dark only. Tokens live in
+The public site looks like a phone message pad. Cobalt, white and ink carry the
+page, and one pink slip marks a note or the offer. Tokens live in
 `app/globals.css` and are exposed to Tailwind via `@theme inline`.
 
-**Typography:** Bricolage Grotesque (display/headings) · Inter (body/UI) ·
-JetBrains Mono (instrumentation, console, micro-labels).
+**Typography:** Archivo, wide (headings) · Instrument Sans (body and buttons) ·
+Courier Prime (what is written on a note).
 
-**Depth language:** `.panel` — hairline border, inner top highlight, backdrop
-blur, **no drop shadows**. `Card` builds on `.panel`, so section cards inherit it.
-`.spotlight` adds a cursor-tracked rim light; `.conic-ring` a rotating border
-(one element per view).
+**Shapes:** square corners, punched holes (`.slip`), tick boxes (`.tick`) and
+ruled lines. Flat colour with no gradients, glows or rounded cards. The admin
+and portal screens keep their own styles.
 
-**One layout idea per section.** The bento grid, the pipeline diagram, the
-industries row-list, the call demo and the voice capability bands are each a
-distinct shape on purpose. Adding a sixth card grid is how the page starts
-reading as one template repeated — reach for a new layout before reaching for
-another grid of tiles.
+**One layout idea per section.** The film, the call that fills in a note, the
+tick-box form, the pinned slips and the rate card are each a distinct shape on
+purpose. Reach for a new layout before another grid of tiles.
 
-**Accent discipline.** The accent is reserved for primary CTAs, active states,
-key data and glow. Body copy, labels and surfaces stay neutral so the colour
-still means something when it appears. It has two steps and the split is
-load-bearing: `--brand-primary` (#7C87E8) for text, icons and borders, where AA
-needs 4.5:1, and `--brand-primary-dark` (#5E6AD2) for fills and glows, where
-the bar is 3:1. Using the fill tone for small text fails contrast.
-
-**Contrast:** all five text tokens verified WCAG AA against all four surfaces
-(weakest is `--brand-text-dim` at 4.90:1 on `--brand-elevated`). Re-run the
-check if any token changes. Text sitting *over* the shader field is not
-statically verifiable — check those visually.
+**Colour use.** `--slip-ink` is for small text on pink, `--home-ink` for
+everything else on pink. Body text needs 4.5:1, so check it if a token changes.
 
 **Motion primitives:** `ShaderField` (WebGL aurora, no 3D engine), `Tilt`
 (pointer 3D tilt), `KineticText` (word-mask reveal), `AnimateOnScroll`,
@@ -128,7 +117,7 @@ All content is static TypeScript — no CMS.
 | `content.ts` | `HOME_HERO`, `SARA_SCOPE`, `FOUNDER_NOTE`, `SOLUTION_CATALOG`, `POSITIONING`, `HOME_SERVICE_HIGHLIGHTS`, `CLAUDE_*`, `RESOURCE_CARDS`, `RESOURCE_REQUESTS`, `TEAM_MEMBERS`, `FAQ_ITEMS` | Home, About, Contact |
 | `services.ts` | `SERVICES` (incl. `short` blurbs) | Not shown since January 2027 (the site leads with Sara) |
 | `demo.ts` | `AGENT_TRACES`, `BOOKING_TRACE`, `WORKFLOW_NODES`, `WORKFLOW_EDGES` | AgentConsole, WorkflowGraph |
-| `pricing.ts` | `SARA_PRICE`, `SARA_PRICE_LINE`, `SARA_PRICE_FULL`, `PRICING` | Pricing, home, FAQs, llms.txt, JSON-LD |
+| `pricing.ts` | `SARA_PLANS`, `SARA_OFFER`, `SARA_PRICE_LINE`, `SARA_PRICE_FULL`, `PRICING` | Pricing, home, FAQs, llms.txt, JSON-LD |
 | `examples.ts` | `ILLUSTRATIVE_EXAMPLES` | ExamplesSection — **read the labelling rule at the top of the file** |
 | `voice.ts` | `VOICE_PAGE`, `VOICE_CAPABILITIES`, `VOICE_MOMENTS`, `VOICE_TRACE`, `VOICE_HANDOFF`, `CALL_SCRIPTS`, `VOICE_FAQ_ITEMS`, `DEMO_AGENT_NAME` | /voice-agents, VoiceDemo |
 | `media.ts` | `HERO_MEDIA`, `ABOUT_MEDIA`, `SERVICE_MEDIA` | Optional imagery; absent keys fall back to icons |
@@ -138,7 +127,7 @@ All content is static TypeScript — no CMS.
 - `HOME_SERVICE_HIGHLIGHTS` — built from a `SERVICES` subset (keep at seven; bento spans match)
 - `SOLUTION_CATALOG` — all `SERVICES` as chip links under the home bento
 
-**Homepage story arc:** Hero and sample call → What Sara does now → Example calls → Price → Founder's note → Contact → Live demo → FAQ.
+**Homepage story arc:** Headline and film → Sample call and its note → What Sara does now → Example notes → Plans → Founder's note → Contact → Live demo → FAQ.
 
 ---
 
@@ -166,8 +155,8 @@ Ordered so the channels clients ask for by name come first.
 
 | Route | Purpose |
 |-------|---------|
-| `/` | Home — one headline, a sample call, what Sara does now and not yet, example calls, price, founder's note, contact, live demo, FAQ |
-| `/pricing` | Sara's setup and monthly price, and how payment works |
+| `/` | Home — one headline, a 48-second film, a sample call, what Sara does now and not yet, example notes, plans, founder's note, contact, live demo, FAQ |
+| `/pricing` | Sara's three plans, the first-customer offer, and how payment works |
 | `/voice-agents` | Flagship voice page — missed-call moments, interactive call demo, live call trace, inbound/outbound/connected capabilities, handoff, voice FAQ |
 | `/services` | Sara first, then one line for websites and automations |
 | `/about` | Story, mission, team |
@@ -176,8 +165,9 @@ Ordered so the channels clients ask for by name come first.
 | `/terms` | Terms of Service |
 | `/llms.txt` | Plain-text brief for AI answer engines, generated from the same constants |
 
-**One published price.** Sara has one setup price and one monthly price, kept in
-`lib/constants/pricing.ts`. Other work is quoted in writing.
+**Three plans, one file.** Sara's plans and the first-customer offer are in
+`lib/constants/pricing.ts`, and every page reads them from there. Offer prices
+are worked out from the standard prices. Other work is quoted in writing.
 
 ---
 
@@ -261,6 +251,7 @@ npm run lint     # ESLint  ⚠️ currently fails to start, see Known issues
 | Aug 2026 | **AI-native visual rebuild** — shader hero, live agent console, bento services, pipeline graph, display/mono typography, `.panel` depth system; removed PageLoader |
 | Aug 2026 | **Repositioning** — outcome-first copy, pricing page removed, voice/WhatsApp/email/managed services added, model version strings purged, generated OG card, contact hardening |
 | Sep 2026 | **Technical SEO + interactive demo** — env-driven domain, title duplication fixed, linked JSON-LD graph (LocalBusiness/Service/Breadcrumb/FAQ), llms.txt, AI crawler rules, visible FAQs, zero-stat rendering bug fixed, honest resource CTAs, "Talk to Sara" call demo, near-black + violet palette |
+| Jan 2027 | **Honest copy and message-pad redesign**: Pakistan location, what Sara does today, three plans with a first-customer offer, and a new film on the home page |
 
 ---
 

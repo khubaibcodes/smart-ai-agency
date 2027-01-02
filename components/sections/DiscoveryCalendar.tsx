@@ -257,7 +257,7 @@ export default function DiscoveryCalendar() {
               <Button
                 type="submit"
                 disabled={busy}
-                className="w-full rounded-full"
+                className="w-full"
               >
                 {busy ? "Checking…" : "Email me a booking link"}
               </Button>

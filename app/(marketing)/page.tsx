@@ -3,7 +3,8 @@ import BusinessExamples from "@/components/sections/BusinessExamples";
 import { createPageMetadata, DEFAULT_TITLE } from "@/lib/seo";
 import HomeHero from "@/components/sections/HomeHero";
 import HomePricing from "@/components/sections/HomePricing";
-import HomeContact from "@/components/sections/HomeContact";
+import HearCall from "@/components/sections/HearCall";
+import CTASection from "@/components/sections/CTASection";
 import PilotScope from "@/components/sections/PilotScope";
 import FounderNote from "@/components/sections/FounderNote";
 import CreateYourReceptionist from "@/components/sections/CreateYourReceptionist";
@@ -13,6 +14,7 @@ import { HOME_USE_CASES } from "@/lib/constants/home";
 import {
   ServiceSchema,
   SoftwareApplicationSchema,
+  VideoSchema,
 } from "@/components/ui/json-ld";
 
 export const metadata = createPageMetadata({
@@ -23,16 +25,16 @@ export const metadata = createPageMetadata({
 });
 
 /**
- * Order follows the four questions a busy owner asks:
- * what Sara does and how she sounds (hero demo, then what she does now and
- * doesn't do yet) → example calls → what it costs → who you'll deal with and
- * how to reach them. Everything after contact is
- * for visitors who want to go deeper.
+ * Order follows what a busy owner asks: what is this (the film) → how does she
+ * sound, and what do I get (the call and its note) → what can she do, and not
+ * do → would it suit my trade → what does it cost → who are you, and how do I
+ * reach you. Everything after contact is for visitors who want to go deeper.
  */
 export default function HomePage() {
   return (
     <>
       <SoftwareApplicationSchema />
+      <VideoSchema />
       <ServiceSchema
         id="ai-voice-receptionist"
         name="AI Voice Receptionist (Sara)"
@@ -40,16 +42,12 @@ export default function HomePage() {
         path="/"
       />
       <HomeHero />
+      <HearCall />
       <PilotScope />
-      <BusinessExamples
-        eyebrow={HOME_USE_CASES.eyebrow}
-        heading={HOME_USE_CASES.heading}
-        lead={HOME_USE_CASES.lead}
-        link={{ label: "See what it costs", href: "#pricing" }}
-      />
+      <BusinessExamples heading={HOME_USE_CASES.heading} lead={HOME_USE_CASES.lead} />
       <HomePricing />
       <FounderNote />
-      <HomeContact />
+      <CTASection />
       <TrySara />
       <details className="sara-extra">
         <summary>Personalise a demo using your website</summary>

@@ -32,12 +32,11 @@ Key rules:
 ## Development Standards
 
 - Match existing Tailwind + shadcn patterns before adding new abstractions
-- Near-black ground with a single violet accent — brand colors in
-  `app/globals.css`. Extend `.panel` rather than introducing a second surface
-  style. The accent has two steps and the split is load-bearing:
-  `--brand-primary` (#7C87E8) for text, icons and borders, where AA needs
-  4.5:1; `--brand-primary-dark` (#5E6AD2) for fills and glows, where the bar
-  is 3:1. Using the fill tone for small text fails contrast
+- The public site looks like a phone message pad: cobalt, white, ink and one
+  pink slip, with square corners, punched holes and tick boxes. Colors are
+  `--brand-primary`, `--home-ink`, `--slip`, `--slip-deep` and `--slip-ink` in
+  `app/globals.css`. Pink means a note or the offer, so don't use it as plain
+  decoration. No gradients, glows or rounded cards on public pages
 - Use Lucide icons (brand icons like LinkedIn: inline SVG if not in Lucide)
 - Per-page SEO via `createPageMetadata()` from `lib/seo.ts`
 - Never hardcode Supabase keys in client code — use server env vars only
@@ -51,9 +50,13 @@ Key rules:
   "GPT-4"). They go stale within months. Say "Anthropic's most advanced models"
   and keep it in `lib/constants/`, not in JSX
 - Avoid unqualified absolutes ("never hallucinates", "100% accurate")
-- Sara has one published price (setup, then monthly), approved by Khubaib in
-  January 2027. It lives only in `lib/constants/pricing.ts`. Don't add tiers or
-  budget bands, and don't type the numbers anywhere else
+- Sara has three plans, all in `lib/constants/pricing.ts`. Don't type the
+  numbers anywhere else. The offer (a percentage off for the first customers)
+  must stay real: charge the standard price afterwards, and take the offer down
+  when its places are gone
+- The home page film (`promoVideo.ts`) must match what Sara does today. Update
+  its transcript with it. The older `sara-promo` film says she books jobs, so
+  don't link it
 - **Only say what Sara does today.** `SARA_SCOPE` in `content.ts` lists it. She
   takes details and the owner rings back. She doesn't book, text, transfer or
   change appointments yet, so no page, sample or schema may say she does. Move
@@ -105,8 +108,8 @@ Key rules:
   Zealand" on the site describes customers, or the WhatsApp number, never the team
 - Free-call times are Pakistan windows, shown in the visitor's own time zone
   (`lib/meeting-times.ts`)
-- Lead service: Sara, the AI receptionist, starting with three plumbing
-  businesses. Websites and automations get one line, "Ask us"
+- Lead service: Sara, the AI receptionist, for small service businesses.
+  Websites and automations get one line, "Ask us"
 
 ---
 

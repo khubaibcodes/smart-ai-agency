@@ -1,7 +1,6 @@
 import { createPageMetadata } from "@/lib/seo";
 import LegalDocument from "@/components/layout/LegalDocument";
 import PageHero from "@/components/sections/PageHero";
-import SectionBadge from "@/components/ui/section-badge";
 import { TERMS_SECTIONS } from "@/lib/constants";
 
 export const metadata = createPageMetadata({
@@ -16,7 +15,6 @@ export default function TermsPage() {
     <>
       <PageHero
         art="shield"
-        badge={<SectionBadge>Legal</SectionBadge>}
         title="Terms of Service"
         description="Terms governing use of our website and engagement of our services."
       />
