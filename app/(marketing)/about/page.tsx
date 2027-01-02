@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { AGENCY, TEAM_MEMBERS } from "@/lib/constants";
+import { AGENCY, TEAM_MEMBERS, TEAM_PHONES } from "@/lib/constants";
 import { createPageMetadata } from "@/lib/seo";
 import PageHero from "@/components/sections/PageHero";
 import TeamSection from "@/components/sections/TeamSection";
 import MissionSection from "@/components/sections/MissionSection";
 import CTASection from "@/components/sections/CTASection";
+import HowSaraWorks from "@/components/sections/HowSaraWorks";
 
 export const metadata = createPageMetadata({
   title: "About Smart AI Solutions",
@@ -19,7 +20,18 @@ const FACTS: [string, React.ReactNode][] = [
   ["Founder", TEAM_MEMBERS[0].name],
   ["Where we work", `${AGENCY.location.full}. We work with businesses in any country.`],
   ["First step", `A ${AGENCY.discoveryCall}.`],
-  ["Contact", <><a className="text-blue-700" href={`mailto:${AGENCY.email}`}>{AGENCY.email}</a> or <a className="text-blue-700" href={`tel:${AGENCY.phoneTel}`}>{AGENCY.phone}</a></>],
+  [
+    "Contact",
+    <>
+      <a className="text-blue-700" href={`mailto:${AGENCY.email}`}>{AGENCY.email}</a>
+      {TEAM_PHONES.map((phone) => (
+        <span key={phone.id}>
+          {" · "}
+          <a className="text-blue-700" href={`tel:${phone.tel}`}>{phone.international}</a>
+        </span>
+      ))}
+    </>,
+  ],
 ];
 
 export default function AboutPage() {
@@ -29,7 +41,12 @@ export default function AboutPage() {
         art="orb"
         action={["/contact", "Contact the team"]}
         title="About Smart AI Solutions"
-        description="A remote team in Pakistan and New Zealand serving clients worldwide. Real builds — AI that answers the phone and books the work, available worldwide."
+        description="A small remote team in Pakistan and New Zealand. We set up Sara, an AI receptionist that answers the phone and books the work for small businesses in any country."
+        points={[
+          "You talk to the people who build your setup",
+          "A free 30-minute call before anything is built",
+          "A fixed written quote before you commit",
+        ]}
       />
       <section className="container-site py-14" aria-labelledby="facts">
         <div className="mx-auto max-w-3xl">
@@ -44,10 +61,11 @@ export default function AboutPage() {
           </dl>
         </div>
       </section>
+      <HowSaraWorks heading="What we set up for you" />
       <MissionSection />
       <TeamSection />
       <section className="container-site py-12">
-        <div className="mx-auto max-w-3xl rounded-3xl bg-blue-50 p-8">
+        <div className="mx-auto max-w-3xl border border-[var(--hairline-strong)] bg-white p-8">
           <h2 className="text-2xl font-bold">Inside our own booking process</h2>
           <p className="my-4">Our team works across time zones. To avoid back-and-forth emails, our site shows you local appointment times and holds your choice for 15 minutes. When you confirm by email, the calendar reserves your slot and alerts our team. The same private link lets you cancel.</p>
           <Link className="font-semibold text-blue-700" href="/contact#book">See the live calendar →</Link>

@@ -9,6 +9,7 @@ import IndustriesSection from "@/components/sections/IndustriesSection";
 import ServiceDirectory from "@/components/sections/ServiceDirectory";
 import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
+import HowSaraWorks from "@/components/sections/HowSaraWorks";
 
 export const metadata = createPageMetadata({
   title: "AI Agents for Business — Voice, WhatsApp & Automation",
@@ -26,6 +27,11 @@ export default function ServicesPage() {
         action={["#solutions", "Explore services"]}
         title="Less admin. More time for clients."
         description="Start with the calls or messages you miss. Connect bookings, email and documents as your business grows."
+        points={[
+          "Sara answers the calls you can’t take",
+          "Replies to WhatsApp messages and arranges bookings",
+          "Set up and looked after by our team",
+        ]}
       />
       <section id="solutions" className="container-site studio-options">
         {[
@@ -61,9 +67,10 @@ export default function ServicesPage() {
           </Link>
         ))}
       </section>
+      <HowSaraWorks />
       <ServiceDirectory />
-      <details className="my-5">
-        <summary className="container-site cursor-pointer rounded-2xl bg-blue-50 p-5 font-semibold text-blue-700">Explore workflows, booking websites and industries</summary>
+      <details className="sara-extra">
+        <summary>Explore workflows, booking websites and industries</summary>
         <SystemFlowSection />
         <BookingWebsites />
         <IndustriesSection />

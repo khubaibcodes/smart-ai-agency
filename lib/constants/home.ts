@@ -42,3 +42,26 @@ export const HOME_CONTACT = {
   book: { label: "Book a free call", href: "/contact#book" },
   message: { label: "Send a message", href: "/contact#enquiry" },
 } as const;
+
+/**
+ * The three steps every page uses to explain the service. Same facts as the
+ * How it works page: you keep your number, calendar booking is optional.
+ */
+export const HOW_SARA_WORKS = {
+  eyebrow: "How it works",
+  heading: "Three steps, and you keep your number",
+  steps: [
+    {
+      heading: "You divert the calls you miss",
+      body: "Callers ring the number they already know. Calls you can’t answer go to Sara instead of voicemail.",
+    },
+    {
+      heading: "Sara answers and asks your questions",
+      body: "She follows your hours, services and booking rules. With a connected calendar she offers times you’ve marked as free.",
+    },
+    {
+      heading: "You get the booking or a clear note",
+      body: "The appointment lands in your calendar, or you get the caller’s name, number and what they need.",
+    },
+  ],
+} as const;

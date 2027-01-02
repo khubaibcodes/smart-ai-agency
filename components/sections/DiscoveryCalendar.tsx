@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
-import { AGENCY } from "@/lib/constants";
+import { AGENCY, CALL_LABEL, TEAM_PHONES } from "@/lib/constants";
+import PhoneNumber from "@/components/common/PhoneNumber";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -61,6 +62,9 @@ export default function DiscoveryCalendar() {
       warn("");
       select(0);
       if (ref) document.getElementById("book")?.scrollIntoView();
+      // Never leave the visitor on "Checking availability…": if the calendar
+      // hasn't answered in 12 seconds, show the other ways to reach us.
+      const slow = window.setTimeout(() => controller.abort(), 12000);
       fetch("/api/meetings", {
         signal,
         cache: "no-store",
@@ -84,8 +88,11 @@ export default function DiscoveryCalendar() {
           set(ref ? result.state : result.slots.length ? "choose" : "offline");
         })
         .catch(() => {
-          if (!signal.aborted) set("offline");
-        });
+          // An abort from our own timeout still needs the fallback; an abort
+          // from a newer load does not (it has already reset the state).
+          if (controller.signal === signal) set("offline");
+        })
+        .finally(() => window.clearTimeout(slow));
     }
     load();
     window.addEventListener("hashchange", load);
@@ -148,11 +155,33 @@ export default function DiscoveryCalendar() {
         </div>
         <div
           aria-live="polite"
-          className="min-w-0 space-y-4 rounded-3xl bg-white p-5 shadow-sm"
+          className="min-w-0 space-y-4 border border-[var(--hairline)] bg-white p-5"
         >
           {state === "loading" && "Checking availability…"}
-          {state === "offline" &&
-            "No times available right now. Please send us a message."}
+          {state === "offline" && (
+            <div className="space-y-3">
+              <p className="font-semibold">
+                The calendar isn’t showing times right now.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Call us, or send a message and we’ll reply {AGENCY.responseTime}.
+              </p>
+              <p className="text-sm font-semibold">{CALL_LABEL}</p>
+              {TEAM_PHONES.map((phone) => (
+                <PhoneNumber
+                  key={phone.id}
+                  phone={phone}
+                  className="flex min-h-11 items-center border border-[var(--hairline-strong)] px-4 font-semibold hover:border-[var(--brand-primary)]"
+                />
+              ))}
+              <a
+                href="#enquiry"
+                className="flex min-h-11 items-center justify-center bg-[var(--brand-primary)] px-4 font-semibold text-white"
+              >
+                Send a message
+              </a>
+            </div>
+          )}
           {state === "expired" && (
             <>
               This link has expired.{" "}
