@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo";
 import PageHero from "@/components/sections/PageHero";
+import HowSaraWorks from "@/components/sections/HowSaraWorks";
 import PilotScope from "@/components/sections/PilotScope";
 import SeoHubLinks from "@/components/sections/SeoHubLinks";
 import FaqSection from "@/components/sections/FaqSection";
@@ -43,6 +44,11 @@ export default function ServicesPage() {
         action={["#solutions", "See what Sara does"]}
         title="Sara takes the calls you can’t"
         description="She asks what the caller needs and sends you a note, so you can ring back ready."
+        points={[
+          "You keep your number",
+          "You choose the questions she asks",
+          "Set up and looked after by the people who built her",
+        ]}
       />
       <section id="solutions" className="container-site studio-options">
         {CARDS.map(({ art, name, copy, href }) => (
@@ -59,8 +65,9 @@ export default function ServicesPage() {
           </Link>
         ))}
       </section>
+      <HowSaraWorks />
       <PilotScope />
-      <section className="container-site pb-14 text-center text-lg">
+      <section className="container-site py-14 text-center text-lg">
         <p>
           We also build websites and automations.{" "}
           <Link

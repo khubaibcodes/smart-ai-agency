@@ -35,6 +35,10 @@ export default function ContactPage() {
           </>
         }
         description={`Book a ${AGENCY.discoveryCall} or send a message. Khubaib reads every one and replies ${AGENCY.responseTime}.`}
+        points={[
+          "Times are shown in your own time zone",
+          "Bring one call you often miss, and we’ll show how Sara would answer it",
+        ]}
       />
 
       <DiscoveryCalendar />

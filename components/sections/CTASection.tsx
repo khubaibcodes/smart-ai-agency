@@ -1,30 +1,40 @@
 import Link from "next/link";
-import { AGENCY } from "@/lib/constants";
-import { Magnetic } from "@/components/ui/motion-primitives";
-import { Button } from "@/components/ui/button";
+import { AGENCY, CALL_LABEL, TEAM_PHONES } from "@/lib/constants";
+import PhoneNumber from "@/components/common/PhoneNumber";
+import "./home.css";
 
+/**
+ * Closing band on inner pages: the next step in plain words, with the team
+ * numbers from TEAM_PHONES so a visitor can call straight away.
+ */
 export default function CTASection() {
   return (
-    <section
-      id="contact"
-      className="studio-close section-padding"
-    >
-      <div className="container-site text-center">
-        <h2 className="text-3xl font-bold tracking-[-0.02em] md:text-[2.6rem]">
-          Which call would you like Sara to take?
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-          Bring a real example to your {AGENCY.discoveryCall}. We’ll walk through how it could work.
-        </p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <Magnetic className="w-full sm:w-auto">
-            <Button asChild size="lg" variant="white" className="w-full rounded-full sm:w-auto">
-              <Link href="/contact#book">Book a Free Call</Link>
-            </Button>
-          </Magnetic>
-          <Button asChild size="lg" variant="outline" className="w-full rounded-full sm:w-auto">
-            <Link href="/#talk-to-sara">Hear a sample call</Link>
-          </Button>
+    <section id="contact" className="close-band" aria-labelledby="close-heading">
+      <div className="container-site close-band-grid">
+        <div>
+          <p className="home-eyebrow">Next step</p>
+          <h2 id="close-heading">Which call would you like Sara to take?</h2>
+          <p>
+            Bring one call you often miss to a {AGENCY.discoveryCall}. We’ll show
+            you how Sara would answer it, and you can decide if it’s useful.
+          </p>
+        </div>
+        <div className="close-band-actions">
+          <Link className="btn-square btn-primary" href="/contact#book">
+            Book a free call
+          </Link>
+          <Link className="btn-square btn-outline" href="/#talk-to-sara">
+            Hear a sample call first
+          </Link>
+          <p className="close-band-call">{CALL_LABEL}</p>
+          {TEAM_PHONES.map((phone) => (
+            <PhoneNumber
+              key={phone.id}
+              phone={phone}
+              label={phone.id === "primary" ? "Main line" : "Alternate"}
+              className="call-number"
+            />
+          ))}
         </div>
       </div>
     </section>

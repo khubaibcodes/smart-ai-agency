@@ -28,6 +28,11 @@ export const PRICING = {
   description: `Sara, our AI receptionist, costs ${setup} to set up with the first ${SARA_PRICE.trialDays} days included, then ${monthly} a month for up to ${minutes} minutes of calls.`,
   h1: "One setup price. One monthly price.",
   lead: "Prices are in US dollars. You’ll have everything in writing before you pay.",
+  heroPoints: [
+    `Your first ${SARA_PRICE.trialDays} days are included in the setup price`,
+    "You pay the second half after you’ve heard the test calls",
+    "Stop at the end of any month",
+  ],
   plans: [
     {
       price: setup,

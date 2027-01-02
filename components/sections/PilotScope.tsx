@@ -1,51 +1,39 @@
 import { Check, Clock } from "lucide-react";
 import { SARA_SCOPE } from "@/lib/constants/content";
+import "./home.css";
 
 /** What Sara does now, next to what she doesn't do yet. */
 export default function PilotScope() {
   return (
-    <section
-      id="what-sara-does"
-      className="scroll-mt-[var(--navbar-h)] py-12 md:py-16"
-      aria-labelledby="scope-heading"
-    >
+    <section id="what-sara-does" className="home-section" aria-labelledby="scope-heading">
       <div className="container-site">
-        <div className="mx-auto max-w-4xl">
-          <h2
-            id="scope-heading"
-            className="text-center text-2xl font-bold tracking-[-0.03em] md:text-3xl"
-          >
-            {SARA_SCOPE.title}
-          </h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <div className="rounded-3xl border border-brand-primary/25 bg-white p-6 md:p-8">
-              <h3 className="text-lg font-bold">In the pilot</h3>
-              <ul className="mt-4 space-y-3">
-                {SARA_SCOPE.now.map((item) => (
-                  <li key={item} className="flex gap-3 leading-relaxed">
-                    <Check
-                      className="mt-1 size-4 shrink-0 text-brand-primary"
-                      aria-hidden="true"
-                    />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-3xl border border-border bg-slate-50 p-6 md:p-8">
-              <h3 className="text-lg font-bold">Not yet</h3>
-              <ul className="mt-4 space-y-3 text-muted-foreground">
-                {SARA_SCOPE.later.map((item) => (
-                  <li key={item} className="flex gap-3 leading-relaxed">
-                    <Clock className="mt-1 size-4 shrink-0" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 border-t border-border pt-5 text-sm leading-relaxed">
-                {SARA_SCOPE.note}
-              </p>
-            </div>
+        <div className="home-section-head">
+          <p className="home-eyebrow">What you get</p>
+          <h2 id="scope-heading">{SARA_SCOPE.title}</h2>
+        </div>
+        <div className="home-pricing-grid">
+          <div className="price-panel">
+            <h3>In the pilot</h3>
+            <ul className="price-points">
+              {SARA_SCOPE.now.map((item) => (
+                <li key={item}>
+                  <Check aria-hidden="true" strokeWidth={3} />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="price-panel scope-later">
+            <h3>Not yet</h3>
+            <ul className="price-points">
+              {SARA_SCOPE.later.map((item) => (
+                <li key={item}>
+                  <Clock aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p className="price-note">{SARA_SCOPE.note}</p>
           </div>
         </div>
       </div>

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
-import { AGENCY } from "@/lib/constants";
+import { AGENCY, CALL_LABEL, TEAM_PHONES } from "@/lib/constants";
 import { daytimeSlots } from "@/lib/meeting-times";
+import PhoneNumber from "@/components/common/PhoneNumber";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -64,6 +65,9 @@ export default function DiscoveryCalendar() {
       warn("");
       select(0);
       if (ref) document.getElementById("book")?.scrollIntoView();
+      // Never leave the visitor on "Checking availability…": if the calendar
+      // hasn't answered in 12 seconds, show the other ways to reach us.
+      const slow = window.setTimeout(() => controller.abort(), 12000);
       fetch("/api/meetings", {
         signal,
         cache: "no-store",
@@ -88,8 +92,11 @@ export default function DiscoveryCalendar() {
           set(ref ? result.state : times.length ? "choose" : "offline");
         })
         .catch(() => {
-          if (!signal.aborted) set("offline");
-        });
+          // An abort from our own timeout still needs the fallback; an abort
+          // from a newer load does not (it has already reset the state).
+          if (controller.signal === signal) set("offline");
+        })
+        .finally(() => window.clearTimeout(slow));
     }
     load();
     window.addEventListener("hashchange", load);
@@ -140,7 +147,7 @@ export default function DiscoveryCalendar() {
   }
   return (
     <section id="book" className="scroll-mt-24 px-4 py-12">
-      <div className="mx-auto grid max-w-5xl gap-7 rounded-[2rem] border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-6 shadow-xl shadow-blue-950/5 md:grid-cols-2 md:p-10">
+      <div className="mx-auto grid max-w-5xl gap-7 border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-6 shadow-xl shadow-blue-950/5 md:grid-cols-2 md:p-10">
         <div>
           <CalendarDays className="mb-4 size-9 text-blue-700" />
           <h2 className="text-3xl font-bold">Book a free 30-minute call</h2>
@@ -158,11 +165,33 @@ export default function DiscoveryCalendar() {
         </div>
         <div
           aria-live="polite"
-          className="min-w-0 space-y-4 rounded-3xl bg-white p-5 shadow-sm"
+          className="min-w-0 space-y-4 border border-[var(--hairline)] bg-white p-5"
         >
           {state === "loading" && "Checking availability…"}
-          {state === "offline" &&
-            "No times available right now. Please send us a message."}
+          {state === "offline" && (
+            <div className="space-y-3">
+              <p className="font-semibold">
+                The calendar isn’t showing times right now.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Call us, or send a message and we’ll reply {AGENCY.responseTime}.
+              </p>
+              <p className="text-sm font-semibold">{CALL_LABEL}</p>
+              {TEAM_PHONES.map((phone) => (
+                <PhoneNumber
+                  key={phone.id}
+                  phone={phone}
+                  className="flex min-h-11 items-center border border-[var(--hairline-strong)] px-4 font-semibold hover:border-[var(--brand-primary)]"
+                />
+              ))}
+              <a
+                href="#enquiry"
+                className="flex min-h-11 items-center justify-center bg-[var(--brand-primary)] px-4 font-semibold text-white"
+              >
+                Send a message
+              </a>
+            </div>
+          )}
           {state === "expired" && (
             <>
               This link has expired.{" "}
@@ -260,7 +289,7 @@ export default function DiscoveryCalendar() {
                 <a className="underline" href={AGENCY.whatsapp.url}>
                   open WhatsApp
                 </a>{" "}
-                and call {AGENCY.phone}. Keep your email to manage this booking.
+                and call {AGENCY.whatsapp.display}. Keep your email to manage this booking.
               </p>
               <a
                 className="block font-semibold text-blue-700"

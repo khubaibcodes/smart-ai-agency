@@ -1,4 +1,4 @@
-import { AGENCY, AEO_FAQ_ITEMS, SARA_PRICE_FULL, SARA_SCOPE } from "@/lib/constants";
+import { AGENCY, AEO_FAQ_ITEMS, SARA_PRICE_FULL, SARA_SCOPE, TEAM_PHONES } from "@/lib/constants";
 import industries from "@/lib/industries.json";
 import { TRADE_SEARCH } from "@/lib/constants/tradeFaqs";
 import { absoluteUrl } from "@/lib/site-url";
@@ -43,7 +43,8 @@ ${SARA_PRICE_FULL} Prices are in US dollars. Half of the setup price is due afte
 
 - Website: ${AGENCY.domain}
 - Email: ${AGENCY.email}
-- Phone and WhatsApp: ${AGENCY.phone} (a New Zealand number, answered from Pakistan)
+- Phone (call our team): ${TEAM_PHONES.map((p) => p.international).join(" or ")}
+- WhatsApp: ${AGENCY.whatsapp.url} (a New Zealand number, answered from Pakistan)
 - Location: ${AGENCY.location.country}
 - Typical response time: ${AGENCY.responseTime}
 - First step: a ${AGENCY.discoveryCall}

@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { SeoLandingContent } from "@/lib/constants/aeo";
+import { HOW_SARA_WORKS } from "@/lib/constants/home";
 import PageHero from "@/components/sections/PageHero";
 import HomeStoryGallery from "@/components/sections/HomeStoryGallery";
 import SaraVideo from "@/components/sections/SaraVideo";
+import HowSaraWorks from "@/components/sections/HowSaraWorks";
 import FaqSection from "@/components/sections/FaqSection";
 import CTASection from "@/components/sections/CTASection";
 import SectionBadge from "@/components/ui/section-badge";
@@ -28,6 +30,18 @@ export default function SeoLandingPage({
    */
   showVideo?: boolean;
 }) {
+  const howItWorks = content.path === "/how-it-works";
+  // The How it works page shows its own numbered sections as the steps; phone
+  // pages get the shared three steps. Pages about price or WhatsApp skip them.
+  const noSteps = ["/ai-receptionist-cost", "/services/whatsapp-ai-agents"];
+  const steps = howItWorks
+    ? content.sections.map((section) => ({
+        heading: section.heading.replace(/^\d+\.\s*/, ""),
+        body: section.body,
+      }))
+    : noSteps.includes(content.path)
+      ? undefined
+      : HOW_SARA_WORKS.steps;
   const art: Record<string, string> = {
     "/industries/home-services": "hvac",
     "/industries/salons-gyms": "gym",
@@ -64,10 +78,18 @@ export default function SeoLandingPage({
         badge={<SectionBadge>{content.badge}</SectionBadge>}
         title={content.h1}
         description={content.lead}
+        points={content.bullets}
       />
 
       {showVideo ? <SaraVideo /> : null}
 
+      {steps ? (
+        <HowSaraWorks
+          steps={steps}
+          heading={howItWorks ? "What happens on every call" : undefined}
+          eyebrow={howItWorks ? "Step by step" : undefined}
+        />
+      ) : null}
       {showStory ? <HomeStoryGallery /> : null}
 
       <section className="studio-details py-12 md:py-16">
@@ -93,7 +115,7 @@ export default function SeoLandingPage({
             ) : null}
 
             <div className="mt-10 space-y-8">
-              {content.sections.map((section) => (
+              {(howItWorks ? [] : content.sections).map((section) => (
                 <div key={section.heading}>
                   <h2 className="text-xl font-bold tracking-tight md:text-2xl">
                     {section.heading}
@@ -147,22 +169,6 @@ export default function SeoLandingPage({
               ))}
             </div>
 
-            {content.bullets?.length ? (
-              <ul className="mt-10 grid gap-3 sm:grid-cols-2">
-                {content.bullets.map((item) => (
-                  <li
-                    key={item}
-                    className="panel flex items-start gap-3 bg-card px-4 py-3 text-sm"
-                  >
-                    <Check
-                      className="mt-0.5 size-4 shrink-0 text-brand-primary"
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
 
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg" className="rounded-full">

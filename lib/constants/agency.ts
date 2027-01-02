@@ -2,6 +2,7 @@
 
 import type { Stat } from "@/lib/types";
 import { SITE_URL } from "@/lib/site-url";
+import { PRIMARY_PHONE } from "./contact";
 
 export const AGENCY = {
   name: "Smart AI Solutions",
@@ -14,16 +15,22 @@ export const AGENCY = {
    */
   domain: SITE_URL,
   email: "smrtaisolutions@gmail.com",
-  /** Display format. */
-  phone: "+64 22 086 4612",
+  /** Display format — from the shared team numbers in ./contact. */
+  phone: PRIMARY_PHONE.international,
   /** `tel:` href — E.164, no spaces. */
-  phoneTel: "+64220864612",
-  phoneNote: "This is a New Zealand number. We answer it from Pakistan.",
+  phoneTel: PRIMARY_PHONE.tel,
+  /**
+   * The existing WhatsApp line. It is a separate number from the team phones,
+   * which have no verified WhatsApp support yet.
+   */
   whatsapp: {
     /** wa.me requires digits only, country code first, no + and no spaces. */
     number: "64220864612",
     url: "https://wa.me/64220864612",
     label: "WhatsApp",
+    display: "+64 22 086 4612",
+    /** The +64 code can look like an office in New Zealand. There isn’t one. */
+    note: "Our WhatsApp is a New Zealand number. We answer it from Pakistan.",
   },
   location: {
     country: "Pakistan",

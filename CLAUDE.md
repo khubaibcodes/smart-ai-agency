@@ -102,7 +102,7 @@ Key rules:
   the sitemap, robots.txt, llms.txt and the JSON-LD graph. Unset, it falls back
   to the Vercel production URL and then `smart-ai-agency.vercel.app`
 - Location: Pakistan (the founder is in Lahore). No office anywhere else. "New
-  Zealand" on the site describes customers, or the phone number, never the team
+  Zealand" on the site describes customers, or the WhatsApp number, never the team
 - Free-call times are Pakistan windows, shown in the visitor's own time zone
   (`lib/meeting-times.ts`)
 - Lead service: Sara, the AI receptionist, starting with three plumbing

@@ -138,7 +138,7 @@ All content is static TypeScript — no CMS.
 - `HOME_SERVICE_HIGHLIGHTS` — built from a `SERVICES` subset (keep at seven; bento spans match)
 - `SOLUTION_CATALOG` — all `SERVICES` as chip links under the home bento
 
-**Homepage story arc:** Hero and sample call → What Sara does now → Live demo → Example calls → Founder's note → FAQ → Book a free call.
+**Homepage story arc:** Hero and sample call → What Sara does now → Example calls → Price → Founder's note → Contact → Live demo → FAQ.
 
 ---
 
@@ -166,7 +166,7 @@ Ordered so the channels clients ask for by name come first.
 
 | Route | Purpose |
 |-------|---------|
-| `/` | Home — one headline, a sample call, what Sara does now and not yet, live demo, example calls, founder's note, FAQ |
+| `/` | Home — one headline, a sample call, what Sara does now and not yet, example calls, price, founder's note, contact, live demo, FAQ |
 | `/pricing` | Sara's setup and monthly price, and how payment works |
 | `/voice-agents` | Flagship voice page — missed-call moments, interactive call demo, live call trace, inbound/outbound/connected capabilities, handoff, voice FAQ |
 | `/services` | Sara first, then one line for websites and automations |

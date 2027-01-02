@@ -1,66 +1,72 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   AudioLines,
   ArrowUpRight,
+  Car,
   Sparkles,
   CheckCircle2,
   Droplets,
+  Dumbbell,
   HeartPulse,
   Pause,
-  PhoneCall,
   Play,
   Scissors,
   Snowflake,
 } from "lucide-react";
-import pages from "@/lib/industries.json";
-import { SARA_PRICE_LINE } from "@/lib/constants/pricing";
-import { sampleLines, sampleNote } from "@/lib/sara-demo";
+import { SARA_BUSINESS_DEMOS } from "@/lib/constants/saraDemo";
 import "./sara.css";
 
-/**
- * The photo, sample call and note for each trade. `slug` picks the recording
- * and its words from industries.json. Only trades with a callback recording
- * belong here: the older samples end with Sara booking a job, which she can't
- * do for customers yet.
- */
 const industries = [
   {
     id: "plumbing",
-    slug: "plumbers",
     name: "Plumbing",
     icon: Droplets,
-    note: ["Leaking kitchen tap, Richmond", "Please call back tomorrow morning"],
-  },
-  {
-    id: "hvac",
-    slug: "hvac",
-    name: "Heating & AC",
-    icon: Snowflake,
-    note: ["Split system service", "Friday afternoon would suit"],
-  },
-  {
-    id: "carpet",
-    slug: "cleaners",
-    name: "Cleaning",
-    icon: Sparkles,
-    note: ["End-of-lease clean, two bedrooms", "Please call back with a quote"],
+    lead: "Stay on the tools.",
+    result: "Sara books the next job.",
   },
   {
     id: "salon",
-    slug: "salons",
     name: "Hair salon",
     icon: Scissors,
-    note: ["Colour appointment", "Saturday morning, if possible"],
+    lead: "Keep styling.",
+    result: "Sara books the next cut.",
   },
   {
     id: "dental",
-    slug: "dentists",
     name: "Dental clinic",
     icon: HeartPulse,
-    note: ["Check-up, first visit", "Thursday morning would suit"],
+    lead: "Focus on care.",
+    result: "Sara books the next visit.",
+  },
+  {
+    id: "hvac",
+    name: "Heating & AC",
+    icon: Snowflake,
+    lead: "Stay on the job.",
+    result: "Sara books the next visit.",
+  },
+  {
+    id: "gym",
+    name: "Fitness studio",
+    icon: Dumbbell,
+    lead: "Keep coaching.",
+    result: "Sara books the next tour.",
+  },
+  {
+    id: "car-wash",
+    name: "Auto detailing",
+    icon: Car,
+    lead: "Keep polishing.",
+    result: "Sara books the next detail.",
+  },
+  {
+    id: "carpet",
+    name: "Carpet cleaning",
+    icon: Sparkles,
+    lead: "Keep cleaning.",
+    result: "Sara books the next job.",
   },
 ];
 function IndustryTrack({
@@ -163,15 +169,17 @@ export default function HomeShortHero() {
   const continuePlayback = useRef(false);
   const stage = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const page = pages.find((p) => p.slug === industry.slug)!;
-  const [job, callback] = industry.note;
+  const demo = SARA_BUSINESS_DEMOS.find((d) => d.id === industry.id)!;
+  const [service, slot] = demo.confirmation.lines;
   const sampleSection = useRef<HTMLElement>(null);
   const sampleControl = useRef<HTMLButtonElement>(null);
+  const transcript = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [error, setError] = useState(false);
+  const active = demo.turns.filter((turn) => turn.at <= time).length - 1;
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -248,6 +256,26 @@ export default function HomeShortHero() {
     });
   }, [index]);
 
+  // Follow the conversation within the transcript without moving the page.
+  useEffect(() => {
+    const panel = transcript.current;
+    if (!panel) return;
+    const line = panel.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!line) {
+      panel.scrollTop = 0;
+      return;
+    }
+    const above = line.offsetTop < panel.scrollTop;
+    const below =
+      line.offsetTop + line.offsetHeight > panel.scrollTop + panel.clientHeight;
+    if (above || below) {
+      panel.scrollTo({
+        top: line.offsetTop - (panel.clientHeight - line.offsetHeight) / 2,
+        behavior: reduced ? "instant" : "smooth",
+      });
+    }
+  }, [active, playing, industry, reduced]);
+
   function toggleFromHero() {
     if (audio.current?.paused) {
       if (window.location.hash !== "#talk-to-sara") {
@@ -288,7 +316,7 @@ export default function HomeShortHero() {
       <audio
         ref={audio}
         preload="none"
-        src={"/sara/" + industry.slug + ".mp3"}
+        src={demo.audioSrc}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
@@ -366,10 +394,9 @@ export default function HomeShortHero() {
         <div className="container-site sara-frame">
           <div className="sara-copy">
             <div className="industry-line">
-              <span className="sara-kicker">
-                <AudioLines aria-hidden="true" /> AI receptionist for plumbers
-                and small service businesses
-              </span>
+              <h1 className="sara-kicker">
+                <AudioLines aria-hidden="true" /> AI receptionist for small businesses
+              </h1>
               {!reduced && (
                 <button
                   type="button"
@@ -391,13 +418,20 @@ export default function HomeShortHero() {
                 </button>
               )}
             </div>
-            <h1 className="sara-headline">
-              An AI receptionist for the calls <span>you can’t answer</span>
-            </h1>
+            <div className="sara-headline">
+              {industries.map((item) => (
+                <span
+                  key={item.id}
+                  className="industry-title"
+                  aria-hidden={item !== industry}
+                >
+                  {item.lead} <span>{item.result}</span>
+                </span>
+              ))}
+            </div>
             <p>
-              When you’re busy, Sara picks up, asks what the caller needs and
-              sends you a note. You ring back already knowing the job, the
-              suburb and the best time to call.
+              Sara answers calls when you’re busy, takes messages and checks
+              your calendar for available times.
             </p>
             <div className="sara-actions">
               <button onClick={toggleFromHero} aria-controls="talk-to-sara">
@@ -405,12 +439,9 @@ export default function HomeShortHero() {
                 {label}
               </button>
               <a href="#try-sara">
-                Try it with your business name <ArrowUpRight size={18} />
+                Try a free demo <ArrowUpRight size={18} />
               </a>
             </div>
-            <Link className="sara-price" href="/pricing">
-              {SARA_PRICE_LINE}
-            </Link>
             {error && (
               <p role="alert">
                 Audio unavailable.{" "}
@@ -434,11 +465,11 @@ export default function HomeShortHero() {
               key={industry.id}
               className={previous === null ? undefined : "receipt-enter"}
             >
-              <small>{playing ? "Playing sample" : "Example note"}</small>
-              <strong>{job}</strong>
+              <small>{playing ? "Playing sample" : "Example booking"}</small>
+              <strong>{service.split(" — ")[1]}</strong>
               <span>
-                <PhoneCall size={16} />
-                {callback}
+                <CheckCircle2 size={16} />
+                {slot}
               </span>
             </div>
           </a>
@@ -523,23 +554,26 @@ export default function HomeShortHero() {
                 }
               />
             )}
-            <p className="sara-sample-note">{sampleNote}</p>
           </div>
           <div
             className="sara-script"
+            ref={transcript}
             role="region"
             aria-label="Sample call transcript"
             tabIndex={0}
           >
             <h3>Call transcript</h3>
-            {sampleLines(page).map((line, i) => (
-              <p key={line}>
-                <b>{i % 2 ? "Caller" : "Sara"}</b>
-                {line}
+            {demo.turns.map((turn, i) => (
+              <p
+                key={turn.at}
+                aria-current={(playing || time > 0) && active === i}
+              >
+                <b>{turn.speaker === "agent" ? "Sara" : "Caller"}</b>
+                {turn.text}
               </p>
             ))}
             <strong>
-              <CheckCircle2 size={18} /> Your note: {page.summary}
+              <CheckCircle2 size={18} /> {demo.confirmation.title} · {slot}
             </strong>
           </div>
         </div>
