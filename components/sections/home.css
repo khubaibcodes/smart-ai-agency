@@ -450,6 +450,10 @@
   font-weight: 800;
 }
 
+.price-panel .price-subhead {
+  margin-top: var(--space-6);
+}
+
 .price-bands {
   display: grid;
   margin: var(--space-4) 0 0;

@@ -49,7 +49,7 @@ export default function HomePricing({
                 </Link>
               ))}
             </div>
-            <h3 className="mt-8">Monthly price</h3>
+            <h3 className="price-subhead">Monthly price</h3>
             <p className="price-note">{MONTHLY_PRICE_NOTE}</p>
             <div className="price-links">
               <Link className="btn-square btn-primary" href="/contact#book">

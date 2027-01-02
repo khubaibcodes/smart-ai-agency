@@ -15,11 +15,13 @@ export const metadata: Metadata = {
 export default function NewYearPreviewPage() {
   return (
     <div className="pt-[var(--navbar-h)]">
-      <p className="container-site mt-8 border border-dashed border-amber-500 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-        {NEW_YEAR_OFFER.status === "approved"
-          ? "This offer is approved and shows on the live pricing page."
-          : "Preview for approval. Visitors to the live site do not see this offer until it is approved."}
-      </p>
+      <div className="container-site mt-8">
+        <p className="border border-dashed border-amber-600 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+          {NEW_YEAR_OFFER.status === "approved"
+            ? "This offer is approved and shows on the live pricing page."
+            : "Preview for approval. Visitors to the live site do not see this offer until it is approved."}
+        </p>
+      </div>
       <HomePricing forceOffer headingLevel="h1" />
     </div>
   );
