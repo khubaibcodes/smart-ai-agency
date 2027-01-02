@@ -94,6 +94,7 @@ export default function SeoLandingPage({
         <HowSaraWorks
           steps={steps}
           heading={howItWorks ? "What happens on every call" : undefined}
+          eyebrow={howItWorks ? "Step by step" : undefined}
         />
       ) : null}
       {pricing && <HomePricing />}
