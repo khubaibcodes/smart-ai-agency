@@ -13,4 +13,3 @@ export * from "./aeo";
 export * from "./promoVideo";
 export * from "./contact";
 export * from "./pricing";
-export * from "./home";
