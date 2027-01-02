@@ -80,7 +80,7 @@ export const SARA_STARTER: SaraPlan = {
     "Booking into one connected calendar",
     "Setup and changes done by our team",
   ],
-  status: "preview",
+  status: "approved",
 };
 
 /** Proposed Happy New Year offer — preview until approved. */
@@ -98,7 +98,7 @@ export const NEW_YEAR_OFFER: Offer = {
     "One business location and one phone number",
     "Sign up between the offer dates",
   ],
-  status: "preview",
+  status: "approved",
 };
 
 export function formatMoney(money: Money) {
